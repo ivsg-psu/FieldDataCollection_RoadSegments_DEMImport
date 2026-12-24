@@ -1,0 +1,13 @@
+[
+  {
+    "Name": "DebugTools",
+    "URL": "https://github.com/ivsg-psu/Errata_Tutorials_DebugTools",
+    "Subfolders": ["Functions", "Data"]
+  },
+  {
+    "Name": "PlotRoad",
+    "URL": "https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad",
+    "Subfolders": ["Functions", "Data", "DemoScripts"],
+    "Prefix": "plotRoad"
+  }
+]
