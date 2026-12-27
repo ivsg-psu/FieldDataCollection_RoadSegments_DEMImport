@@ -1,5 +1,5 @@
 # Work queue: DEMImport   (updated 2026-12-27)
-Next IDs: Q010 · S001 · W014 · D005 · T002 · B001 · L001 · R001
+Next IDs: Q011 · S001 · W015 · D005 · T002 · B001 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -15,7 +15,7 @@ Next IDs: Q010 · S001 · W014 · D005 · T002 · B001 · L001 · R001
 - **Download guard**: `fcn_DEMImport_downloadFile`, which stops unless downloads are allowed by a setting.
 
 ## Priorities
-*As of: 2026-12-27 04:45*
+*As of: 2026-12-27 04:47*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
 ### #1 The corrected elevation code is also checked on real PASDA files
@@ -51,7 +51,25 @@ Next IDs: Q010 · S001 · W014 · D005 · T002 · B001 · L001 · R001
   - T001 (Sean, light): does the README read well, and is anything wrong or missing for a new user?
   - W009 (Claude, waiting): leftover files are out of the repo; notes below. Resumes when: Q009 is answered
 
-### #3 The remaining wishes of the demo's TO-DO list are done
+### #3 The repo is on template v1.10, with its demos as panels, and can be released
+*Compared with the template on 2026-12-27: 18 changes, listed in Documents/Documentation_DEMImport_templateUpdate.md. None is made yet.*
+- **Status:** Waiting
+- **Goal:** G2
+- **What:** The main demo with the standard start-up block and a menu, three demos as panels, standard test checks, a release section in the README.
+- **Why:** Needed before any merge or release request (the Kit, 2026-12-27); a new user finds the same layout as in every other repo of the lab.
+- **How:** In the order of section 4 of the change list, each step tested.
+- **Then:** Sean tries one demo on screen; then the others are built the same way.
+- **Next by:** Sean
+- **Next:** Answer Q010 (approve the change list?)
+- **Sean's part:** Light: approve the list, 5 min; try the demos, 15 min
+- **Duration:** Claude 2 h (a guess), Sean 20 min
+- **Can start:** when Q010 is answered
+- **Waits on:** Sean's answer to Q010
+- **As of:** 2026-12-27 04:47
+- **W-items:**
+  - W014 (Claude, waiting): the changes C1 to C18; next: C10, the four functions that use gca or gcf. Resumes when: Q010 is answered
+
+### #4 The remaining wishes of the demo's TO-DO list are done
 *Four older TO-DO entries are still open, and one function has no working test.*
 - **Status:** Someday
 - **Goal:** G1
@@ -73,6 +91,7 @@ Next IDs: Q010 · S001 · W014 · D005 · T002 · B001 · L001 · R001
 *Self-contained: files, items, options (recommended first), what each leads to.*
 - **Q008** (asked in this repo's chat): May Claude download five files, 113 MB together, from the PASDA website into its own work folder, to run the DEMImport tests that need real files? They are tiles 17002190PAN, 32001260PAS, 21001790PAN and 38002680PAN (21 to 23 MB each) and laser scan file 13736E388029N (25 MB). (A) Yes, all five. (B) Only tile 32001260PAS (22 MB), the one with wrong limits. (C) No: made-up tiles are enough. Not included: ten more tiles, about 220 MB, for one test with PennDOT points that checks only sizes.
 - **Q009** (through the Kit): May Claude remove these leftover files of other work from the DEMImport repo? The Laps pictures in `Images/`, `Documents/LapsLibrary.pptx`, the release checklist of the Laps repo in `Documents/`, `tempXML.xml` and the empty `tempDownloadOfDEM.zip.html`. (A) Yes, all; they stay in git history. (B) Only the two temporary files. (C) No.
+- **Q010** (asked in this repo's chat): May Claude bring DEMImport to the lab's current template (v1.10), as listed in Documents/Documentation_DEMImport_templateUpdate.md? The main demo gets the standard start-up block and a menu, three demos play as panels, tests and README follow the standard; no function, input or result changes its name. (A) Yes, the whole list; removing files still waits for Q009. (B) Only the functions and tests first (C8 to C13), the demos later. (C) No, or changes to the list.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
