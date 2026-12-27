@@ -221,14 +221,40 @@
 %   %   % mode
 %
 % (new release)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_downloadFile, and its test script
+%   % * New: the only function that downloads files. It stops, and says
+%   %   % what to do, unless downloads are allowed by a setting
+% - In fcn_DEMImport_fillSampleTile, and its test script
+%   % * New: makes small made-up tiles, so tests need no download
+% - In fcn_DEMImport_queryElevations
+%   % * Fixed bug where mergeMethod and localRootFolder were ignored in
+%   %   % fast mode, and where calls with 4 or 5 inputs stopped
+%   % * Added a warning if some points did not get an elevation
+% - In fcn_DEMImport_queryElevationsFromSingleTile
+%   % * Fixed bug where good points were rejected in a tile whose XML file
+%   %   % states wrong limits (32001260PAS_dem)
+%   % * Fixed bug where cells without data gave a huge negative elevation,
+%   %   % in tiles that do not name their fill value
+% - In fcn_DEMImport_importZipFromURL
+%   % * Renamed the file to match the capital letters used in all calls
+% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Added optional input rootOfLargeDataPath
+%   % * Fixed bug where lists of fewer than 5 entries stopped
+% - In fcn_DEMImport_extractLimitsFromZipFile
+%   % * Fixed bug where the temporary folder was often not removed
+% - In script_demo_DEMImport
+%   % * Fixed the errors that stopped the demo; parts that need a file that
+%   %   % is not here are skipped, and say so
+%   % * Added an elevation query to case 10007
+%   % * Removed the installs of PathClassLibrary and GetUserInputPath: no
+%   %   % function here uses them
+% - In all functions and tests
+%   % * Elevation files are looked for in this repo's LargeData folder,
+%   %   % not on one computer's drive
 
 % TO-DO:
-%
-% 2026_04_10 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_assignTilesToQueryPoints
-%   % * Need to be able to handle cases where the input,
-%   overlappingLatLonLimits, may be empty. This happens when the user might
-%   do a query over a location where there is no limit definition files.
 %
 % 2026_04_13 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
@@ -285,14 +311,6 @@ clear dependencyURLs dependencySubfolders
 ith_repo = 0;
 
 ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath';
-dependencySubfolders{ith_repo} = {''};
-
-ith_repo = ith_repo+1;
 dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
 dependencySubfolders{ith_repo} = {'Functions','Data'};
 
@@ -342,6 +360,13 @@ end
 % These are values to set if we want to check inputs or do debugging
 setenv('MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS','1');
 setenv('MATLABFLAG_DEMIMPORT_FLAG_DO_DEBUG','0');
+
+%% Set environment flag for downloads
+% Elevation files come from the PASDA website, about 22 MB per tile.
+% With '0', nothing is downloaded: the demo skips, and says so, the parts that
+% need a file that is not on this computer. Set to '1' to allow downloads into
+% the LargeData folder.
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
 
 %% Set environment flags that define the ENU origin
 % This sets the "center" of the ENU coordinate system for all plotting
@@ -440,10 +465,18 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 % figure(figNum); clf;
 
 URLtoImport = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2007/30000000/38002090PAN_dem.zip';
-estimatedBytesPerSecond = [];
+estimatedSeconds = [];
+expectedBytes = 18335485; % if a file of this size is already here, it is not loaded again
+PASDA_URL_Prefix = [];    % default
+rootOfLargeDataPath = fullfile(pwd,'LargeData','download'); % change this to use an external drive
 
 % Call the function
-fcn_DEMImport_importZipFromURL.m(URLtoImport, (estimatedBytesPerSecond), (figNum));
+if strcmp(getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS'),'1')
+    fcn_DEMImport_importZipFromURL(URLtoImport, ...
+        (estimatedSeconds), (expectedBytes), (PASDA_URL_Prefix), (rootOfLargeDataPath), (figNum));
+else
+    fprintf(1,'\tSKIPPED: downloads are off, see "Set environment flag for downloads" above.\n');
+end
 
 %% DEMO: process ALL data scraped under pamap_lidar folder
 % This cycles through all downloaded data and builds a database of "limits"
@@ -459,8 +492,8 @@ titleString = sprintf('DEMO case: process ALL data scraped under pamap_lidar fol
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-% Change this folder to match the one on the external drive
-rootPathName = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\pamap_lidar\';
+% Change this folder to match the one on the external drive, if one is used
+rootPathName = fullfile(pwd,'LargeData','download','pamap','pamap_lidar');
 
 finalLimitsFileName = fullfile(pwd,'Data','latlonLimits_pamap_lidar.mat');
 
@@ -488,18 +521,20 @@ else
     flagIgnoreLoadFiles = 1;
 
     warning('This function takes roughly 8 HOURS to run and requires an external attached drive with roughly 10 TB of PASDA data downloaded (see previous steps). You must manually edit this code to FORCE the operation to occur.')
-    if 1==1
+    if 1==0
     	% Call the function
     	[LatLonLimits, zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles(rootPathName, (flagIgnoreLoadFiles), (figNum));
-        % sourceLimitsFileName = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\pamap_lidar\';
 
         % FIX BUG IN PASDA data!
         LatLonLimits(contains(zipPaths,'2006\30000000\32001260PAS_dem.zip'),1:2)= [40.156390500000001  40.184612999999999];
 
         % Save results
         save(finalLimitsFileName, 'LatLonLimits', 'zipPaths', 'FtLimits');
+    else
+        error('The limits file is missing: %s. The rest of the demo needs it.', finalLimitsFileName);
     end
 end
+
 %% DEMO: show how to pull out zip locations
 figNum = 10005;
 titleString = sprintf('DEMO case: show how to pull out zip locations');
@@ -618,13 +653,31 @@ rng(1);
 LLAdata = fcn_INTERNAL_generateRandomInRange(mins,maxs,Nrows);
 [matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, ...
     multipleMatchFlags, numMatchesPerPoint] = ...
-    fcn_DEMImport_assignTilesToQueryPoints(queryLatLon, overlappingLatLonLimits, figNum);
+    fcn_DEMImport_assignTilesToQueryPoints(LLAdata, overlappingLatLonLimits, figNum);
 
 %% DEMO: Show how to query elevation
 figNum = 10007;
 titleString = sprintf('DEMO case: Show how to query elevation');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+
+% Three points on the Penn State test track, as [latitude longitude]
+queryLatLon = [ ...
+    40.8623058681026  -77.8365273044571
+    40.8642921349303  -77.8309797211076
+    40.8657166946469  -77.8325351582776];
+
+requiredStrings = {'\DEM\', '\North\ or \South\'}; % which files to use
+mergeMethod = 'first';                             % if several tiles have the point
+localRootFolder = fullfile(pwd,'LargeData');       % where the tiles are, or go
+
+testTrackTile = fullfile(localRootFolder,'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\26001940PAN_dem.zip');
+if isfile(testTrackTile) || strcmp(getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS'),'1')
+    elevationsInMeters = fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, ...
+        (requiredStrings), (mergeMethod), (localRootFolder), (-1));
+    fprintf(1,'\tLatitude %.6f, longitude %.6f: %.2f meters above sea level\n', [queryLatLon elevationsInMeters]');
+else
+    fprintf(1,'\tSKIPPED: the tile of the test track is not here, and downloads are off.\n');
+end
 
 %% PennDOT Elevation
 % Calculates elevation for PennDOT segments
@@ -642,7 +695,7 @@ figure(figNum); clf;
 
 sourceDataFileName = 'PennDOT_LLcoordinates';
 sourceDataFilePath = fullfile(pwd,'Data',cat(2,sourceDataFileName,'.mat'));
-if 1==1 && flag_loadDataFilesWhenPossible && exist(sourceDataFilePath,'file')
+if exist(sourceDataFilePath,'file')
     load(sourceDataFilePath,'PennDOT_LLSegments_matrix','PennDOT_LLSegments_cellArray','usableTableRows');
 else
 	error('Unable to find the PennDOT segments file inside the Data folder. This can be obtained form the PennDOTSHP repo.');
@@ -670,14 +723,20 @@ end
 
 files = {'255019425.las','255019450.las','257519425.las','257519450.las'};
 
-cameraViewfilename = fullfile('C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport','Data','pcshow_cameraview.mat');
+% Put the files in this folder; they are not downloaded by the demo
+lasFolder = fullfile(pwd,'LargeData','LAS_testTrack');
+cameraViewfilename = fullfile(pwd,'Data','pcshow_cameraview.mat');
+flag_exportFigures = 0; % set to 1 to save the picture used in the README
 
+if ~all(isfile(fullfile(lasFolder,files)))
+    fprintf(1,'Test track plotting SKIPPED: the LAS files are not in %s\n', lasFolder);
+else
 
 loc = [];
 intensity = [];
 for ith_file = 1:length(files)
 	thisFile = files{ith_file};
-	filepath = fullfile('C:\Users\snb10\Desktop\To_DeleteTemp\',thisFile);
+	filepath = fullfile(lasFolder,thisFile);
 
 	lasReader = lasFileReader(filepath);
 
@@ -788,7 +847,7 @@ fcn_INTERNAL_setCameraView(s.cam);
 if flag_exportFigures
 	h_fig = gcf;
 	figFileName = fullfile(pwd,'Images','testTrackDEM_Intensity.png');
-	exportgraphics(h_fig,figFileName,'Resolution',300)
+	exportgraphics(h_fig,figFileName,'Resolution',100) % 300 gave a file of 55 MB
 end
 
 
@@ -852,6 +911,7 @@ colormap(parula)
 s = load(cameraViewfilename);      % contains cam
 fcn_INTERNAL_setCameraView(s.cam);
 
+end % Ends the test track plotting, if the LAS files are here
 
 %% Functions follow
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

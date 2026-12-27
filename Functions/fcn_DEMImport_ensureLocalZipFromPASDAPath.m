@@ -3,7 +3,9 @@ function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, 
 % 
 % Ensures that a PASDA zip file exists locally. If the file is not already
 % present under the local root folder, this function reconstructs the PASDA
-% download URL from the path entry and downloads the zip file.
+% download URL from the path entry and downloads the zip file, if downloads
+% are allowed (see fcn_DEMImport_downloadFile); if not, it stops with an
+% error that names the file.
 %
 % FORMAT:
 % 
@@ -30,7 +32,7 @@ function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, 
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_downloadFile
 %
 % EXAMPLES:
 %
@@ -51,6 +53,11 @@ function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, 
 % - In fcn_DEMImport_queryElevationsFromMatchedTiles
 %   % * Fixed bug where localRootFolder was not being appended correctly to
 %   %   % file path
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_ensureLocalZipFromPASDAPath
+%   % * Downloads now go through fcn_DEMImport_downloadFile, which stops
+%   %   % unless downloads are allowed
 
 % TO-DO:
 %
@@ -174,12 +181,6 @@ if exist(localZipFile, 'file')
     return;
 end
 
-% Ensure the containing folder exists before downloading
-localZipFolder = fileparts(localZipFile);
-if ~exist(localZipFolder, 'dir')
-    mkdir(localZipFolder);
-end
-
 % Convert the relative path into a PASDA-compatible URL path:
 %   backslashes -> forward slashes
 relativeURLPath = strrep(relativePASDAPath, '\', '/');
@@ -190,17 +191,10 @@ relativeURLPath = regexprep(relativeURLPath, '^/+', '');
 % Build the full PASDA URL
 fullURL = ['https://www.pasda.psu.edu/' relativeURLPath];
 
-% Download the missing zip file
-fprintf(1, 'Downloading missing DEM zip from PASDA:\n%s\n', fullURL);
-try
-    websave(localZipFile, fullURL);
-catch ME
-    error(['Failed to download DEM zip from PASDA.\n' ...
-        'URL: %s\n' ...
-        'Local target: %s\n' ...
-        'Reason: %s'], ...
-        fullURL, localZipFile, ME.message);
-end
+% Download the missing zip file. This stops with an error, and says what to
+% do, unless downloads are allowed (see fcn_DEMImport_downloadFile).
+fcn_DEMImport_downloadFile(fullURL, localZipFile);
+fprintf(1, 'Downloaded missing DEM zip from PASDA:\n%s\n', fullURL);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

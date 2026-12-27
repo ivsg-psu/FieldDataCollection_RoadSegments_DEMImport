@@ -33,7 +33,9 @@ function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = 
 %              'first'
 %    
 %      localRootFolder: Folder used to store local DEM zip files downloaded
-%      from PASDA. Default: fullfile(pwd,'LargeData')
+%      from PASDA. Default: fullfile(pwd,'LargeData'). A tile that is not
+%      there is downloaded only if downloads are allowed; if not, the
+%      function stops and says so (see fcn_DEMImport_downloadFile).
 %
 %      figNum: a figure number to plot results. If set to -1,
 %      skips any input checking or debugging, no figures will be generated,
@@ -86,6 +88,13 @@ function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = 
 % 2026_04_15 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_queryElevations
 %   % * Fixed bug where input arguments were not being passed in correctly
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevations
+%   % * Fixed bug where mergeMethod and localRootFolder were ignored in
+%   %   % fast mode
+%   % * Fixed bug where calls with 4 or 5 inputs stopped with an error
+%   % * Added a warning if some points did not get an elevation
 
 %% Debugging and Input checks
 
@@ -160,7 +169,7 @@ end
 
 % Does user want to specify mergeMethod
 mergeMethod = 'first';
-if (0==flag_max_speed) && (4 <= nargin)
+if (5 <= nargin)
     temp = varargin{2};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         mergeMethod = temp;
@@ -170,7 +179,7 @@ end
 
 % Does user want to specify localRootFolder
 localRootFolder = fullfile(pwd,'LargeData');
-if (0==flag_max_speed) && (4 <= nargin)
+if (6 <= nargin)
     temp = varargin{3};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         localRootFolder = temp;
@@ -290,6 +299,16 @@ else
         queryLatLon, newMatchingTileIndexMatrix, newOverlappingZipPaths, ...
         mergeMethod, localRootFolder, -1);
 end
+
+% Say so if some points did not get an elevation. Points given as NaN, used
+% to separate segments, do not count.
+flagsNoElevation = isnan(mergedElevations) & ~any(isnan(queryLatLon),2);
+if any(flagsNoElevation)
+    warning('DEMImport:pointsWithoutElevation', ...
+        '%d of %d query points have no elevation (NaN): no tile covers them, or the tile has no data there.', ...
+        sum(flagsNoElevation), sum(~any(isnan(queryLatLon),2)));
+end
+
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _

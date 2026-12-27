@@ -18,6 +18,12 @@
 % 2026_04_17 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
 %   % * Fixed minor error in assertion so script would complete correctly
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
+%   % * Files are downloaded only if downloads are allowed, into this
+%   %   % repo's LargeData folder
+%   % * Added cases 20005 and 20006, with made-up tiles: no download needed
 
 %% Set up the workspace
 close all
@@ -58,15 +64,8 @@ fcn_DebugTools_makeDirectory(lasDirectory);
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 % LLA Data at the LTI test track (PennState)
@@ -140,15 +139,8 @@ fcn_DebugTools_makeDirectory(lasDirectory);
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 % LLA Data at the LTI test track (PennState)
@@ -230,7 +222,7 @@ titleString = sprintf('TEST case: Multiple images exist in the file and their si
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-localZipFilePath = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\pamap_lidar\cycle1\DEM\North\2008\10000000\17002190PAN_dem.zip';
+localZipFilePath = fcn_DEMImport_ensureLocalZipFromPASDAPath('download\pamap\pamap_lidar\cycle1\DEM\North\2008\10000000\17002190PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 % Reference 
 [limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
@@ -284,15 +276,8 @@ fcn_DebugTools_makeDirectory(lasDirectory);
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 thisTileLimitsLatLon = [40.852772999999999  40.880246999999997 -77.853061999999994 -77.816872000000004];
@@ -356,15 +341,8 @@ fcn_DebugTools_makeDirectory(lasDirectory);
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 thisTileLimitsLatLon = [40.852772999999999  40.880246999999997 -77.853061999999994 -77.816872000000004];
@@ -425,7 +403,7 @@ titleString = sprintf('TEST case: 32001260PAS_dem with bad data');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-localZipFilePath = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\pamap_lidar\cycle1\DEM\South\2006\30000000\32001260PAS_dem.zip';
+localZipFilePath = fcn_DEMImport_ensureLocalZipFromPASDAPath('download\pamap\pamap_lidar\cycle1\DEM\South\2006\30000000\32001260PAS_dem.zip', fullfile(pwd,'LargeData'));
 
 % Reference 
 [limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
@@ -463,6 +441,61 @@ assert(isequal(size(limitsLatLon), size(limitsLatLon_ref)));
 assert(isequal(get(gcf,'Number'),figNum));
 
 
+%% TEST case: made-up tile whose XML file states wrong limits
+figNum = 20005;
+titleString = sprintf('TEST case: made-up tile whose XML file states wrong limits');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = tempname;
+localZipFilePath = fullfile(testFolder,'99990001PAN_dem.zip');
+wrongLimits = [41.00 41.03 -77.853 -77.817]; % latitudes are of another place
+trueLimits = fcn_DEMImport_fillSampleTile(localZipFilePath, 1000*ones(50,50), StatedLimits=wrongLimits);
+insidePoint = [mean(trueLimits(1:2)) mean(trueLimits(3:4))];
+outsidePoint = [41.015 insidePoint(2)]; % inside the wrong limits only
+queryLatLon = [insidePoint; outsidePoint];
+
+lastwarn('');
+[elevationsInMeters, insideTileFlag, limitsLatLon] = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, 'extrapolate', (-1));
+[~, warningID] = lastwarn;
+rmdir(testFolder,'s');
+
+assert(strcmp(warningID,'DEMImport:wrongTileLimits'));
+assert(max(abs(limitsLatLon - trueLimits)) < 1e-6);
+assert(isequal(insideTileFlag,[true; false]));
+assert(abs(elevationsInMeters(1) - 1000/3.2808398950131) < 1e-3);
+
+%% TEST case: made-up tile with cells without data
+figNum = 20006;
+titleString = sprintf('TEST case: made-up tile with cells without data');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The west half has data, the east half holds the fill value. Try a fill value
+% named in the file, and the usual one of PASDA without a name in the file.
+for ith_case = 1:2
+    testFolder = tempname;
+    localZipFilePath = fullfile(testFolder,'99990001PAN_dem.zip');
+    elevationsInFeet = 1000*ones(50,50);
+    if ith_case==1
+        elevationsInFeet(:,26:50) = -9999;
+        trueLimits = fcn_DEMImport_fillSampleTile(localZipFilePath, elevationsInFeet, MissingDataIndicator=-9999);
+    else
+        elevationsInFeet(:,26:50) = -realmax('single');
+        trueLimits = fcn_DEMImport_fillSampleTile(localZipFilePath, elevationsInFeet);
+    end
+    midLatitude = mean(trueLimits(1:2));
+    lonWidth = diff(trueLimits(3:4));
+    queryLatLon = [midLatitude trueLimits(3)+0.25*lonWidth; midLatitude trueLimits(3)+0.75*lonWidth];
+
+    for queryMode = ["interpolate","extrapolate"]
+        [elevationsInMeters, insideTileFlag] = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, char(queryMode), (-1));
+        assert(all(insideTileFlag));
+        assert(abs(elevationsInMeters(1) - 1000/3.2808398950131) < 1e-3);
+        assert(isnan(elevationsInMeters(2)));
+    end
+    rmdir(testFolder,'s');
+end
+
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -497,15 +530,8 @@ fcn_DebugTools_makeDirectory(lasDirectory);
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 % LLA Data at the LTI test track (PennState)
@@ -579,15 +605,8 @@ fcn_DebugTools_makeDirectory(lasDirectory);
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 % LLA Data at the LTI test track (PennState)
@@ -662,15 +681,8 @@ fcn_DebugTools_makeDirectory(lasDirectory);
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 % LLA Data at the LTI test track (PennState)

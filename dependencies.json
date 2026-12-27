@@ -9,5 +9,10 @@
     "URL": "https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad",
     "Subfolders": ["Functions", "Data", "DemoScripts"],
     "Prefix": "plotRoad"
+  },
+  {
+    "Name": "GPSClass",
+    "URL": "https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass",
+    "Subfolders": ["Functions"]
   }
 ]

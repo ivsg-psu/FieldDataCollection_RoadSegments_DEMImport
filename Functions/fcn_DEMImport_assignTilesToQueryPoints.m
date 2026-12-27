@@ -68,11 +68,8 @@ function [matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, 
 
 % TO-DO:
 %
-% 2026_03_21 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_assignTilesToQueryPoints
-%   % * Need to be able to handle cases where the input,
-%   overlappingLatLonLimits, may be empty. This happens when the user might
-%   do a query over a location where there is no limit definition files.
+% - (add items here) An empty overlappingLatLonLimits (a query where there are
+%   no tiles) works: case 20005 of script_test_fcn_DEMImport_queryElevations
 
 
 %% Debugging and Input checks

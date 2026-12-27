@@ -36,8 +36,8 @@ function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles
 %      zipPaths - a string array of the paths used to obtain the LatLon
 %      limits
 %
-%      FtLimits - the feet limits of the DEM as given by [west east south
-%      north]
+%      FtLimits - the feet limits of the DEM as given by [south north west
+%      east]
 %
 % DEPENDENCIES:
 %
@@ -64,6 +64,10 @@ function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles
 % 2026_04_03 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_buildLatLonLimitFiles
 %   % * Added -1 option for allowing ONLY file loads, if available
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_buildLatLonLimitFiles
+%   % * Corrected the header: the order of the feet limits
 
 % TO-DO:
 %

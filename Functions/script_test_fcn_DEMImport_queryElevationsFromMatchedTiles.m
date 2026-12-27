@@ -15,6 +15,10 @@
 %  2026_04_15 by Sean Brennan, sbrennan@psu.edu
 %  - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
 %    % * Added a test case to specify localRootFolder
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
+%   % * Case 20001 uses this repo's LargeData folder, not the G: drive
 
 %% DEMO Case: Query LTI test-track elevations using matched DEM tiles
 
@@ -240,7 +244,7 @@ requiredStrings = {'\DEM\','\North\'};
 mergeMethod = 'first';
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 [mergedElevations, rawElevationMatrix, queryStatus] = ...
     fcn_DEMImport_queryElevationsFromMatchedTiles( ...

@@ -49,6 +49,8 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 %   This is an axis-aligned geographic bounding box of the tile.
 %   It is NOT guaranteed that the four synthetic bbox corners
 %   [lat_min/max, lon_min/max] lie exactly on the raster boundary.
+%   These are the limits stated in the tile's XML file or, if those do not
+%   match the grid, the limits of the grid (with a warning).
 %
 %   trueTileCornerLatLon: 1 x 4 matrix [lat_min lat_max lon_min lon_max]
 %   True geographic corner locations of the raster tile, computed from the
@@ -110,6 +112,13 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 % - In fcn_DEMImport_queryElevationsFromSingleTile
 %   % * Shut off printing if data outside of DEM bounds, except in debug
 %   %   % mode
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevationsFromSingleTile
+%   % * Fixed bug where cells without data gave a huge negative elevation,
+%   %   % in tiles that do not name their fill value
+%   % * Fixed bug where good points were rejected in a tile whose XML file
+%   %   % states wrong limits: the limits of the grid are then used
 
 % TO-DO:
 %
@@ -249,10 +258,16 @@ end
 [Z, Rmap] = readgeoraster(DEM_TIFF_filename);
 Z = double(Z);
 
-% handle no-data if present
-if isfield(Rmap,'MissingDataIndicator')
-    Z(Z==Rmap.MissingDataIndicator) = NaN;
+% Cells without data hold a fill value, not an elevation: make them NaN. If the
+% file names its fill value, readgeoraster does this itself for grids of
+% decimal numbers (seen in R2025b), but not for grids of whole numbers. Values
+% below -1E30 are also fill values, for files that do not name one.
+rasterInformation = georasterinfo(DEM_TIFF_filename);
+missingDataIndicator = double(rasterInformation.MissingDataIndicator);
+if ~isempty(missingDataIndicator)
+    Z(ismember(Z,missingDataIndicator)) = NaN;
 end
+Z(Z < -1E30) = NaN;
 
 % Uncomment this to getinfo of the following
 
@@ -282,6 +297,32 @@ try
     projCRS = fcn_INTERNAL_determineProjectedCRSfromGeoTiffInfo(gtinfo);
 catch
     projCRS = fcn_INTERNAL_determineProjectedCRSfromFileName(DEM_TIFF_filename);
+end
+
+% Determine true raster tile corners in lat/lon
+xIntrinsicCorners = [Rmap.XIntrinsicLimits(1);
+    Rmap.XIntrinsicLimits(2);
+    Rmap.XIntrinsicLimits(1);
+    Rmap.XIntrinsicLimits(2)];
+yIntrinsicCorners = [Rmap.YIntrinsicLimits(1);
+    Rmap.YIntrinsicLimits(1);
+    Rmap.YIntrinsicLimits(2);
+    Rmap.YIntrinsicLimits(2)];
+
+[xWorldCorners, yWorldCorners] = intrinsicToWorld(Rmap, xIntrinsicCorners, yIntrinsicCorners);
+[latCorners, lonCorners] = projinv(projCRS, xWorldCorners, yWorldCorners);
+trueTileCornerLatLon = [min(latCorners), max(latCorners), min(lonCorners), max(lonCorners)];
+
+% The limits stated in the tile's XML file can be wrong or missing (known
+% case: 32001260PAS_dem). The grid itself is right, so if the two disagree by
+% more than about 200 meters, use the limits of the grid.
+toleranceInDegrees = 0.002;
+limitDifferences = abs(limitsLatLon - trueTileCornerLatLon);
+if ~all(limitDifferences <= toleranceInDegrees) % also true if any is NaN
+    warning('DEMImport:wrongTileLimits', ...
+        ['The latitude/longitude limits stated in the XML file of this tile do not match its grid; ' ...
+        'the limits of the grid are used:\n\t%s'], localZipFilePath);
+    limitsLatLon = trueTileCornerLatLon;
 end
 
 N = size(queryLatLon,1);
@@ -334,22 +375,6 @@ switch lower(queryMode)
     otherwise
         error('Unsupported queryMode. Use interpolate or extrapolate');
 end
-
-
-% Determine true raster tile corners in lat/lon -- Can delete it or move it inside the conditional statement below
-xIntrinsicCorners = [Rmap.XIntrinsicLimits(1);
-    Rmap.XIntrinsicLimits(2);
-    Rmap.XIntrinsicLimits(1);
-    Rmap.XIntrinsicLimits(2)];
-yIntrinsicCorners = [Rmap.YIntrinsicLimits(1);
-    Rmap.YIntrinsicLimits(1);
-    Rmap.YIntrinsicLimits(2); 
-    Rmap.YIntrinsicLimits(2)];
-
-[xWorldCorners, yWorldCorners] = intrinsicToWorld(Rmap, xIntrinsicCorners, yIntrinsicCorners);
-[latCorners, lonCorners] = projinv(projCRS, xWorldCorners, yWorldCorners);
-% tileCornerLatLon = [latCorners, lonCorners];
-trueTileCornerLatLon = [min(latCorners), max(latCorners), min(lonCorners), max(lonCorners)];
 
 
 % Make sure all are inside

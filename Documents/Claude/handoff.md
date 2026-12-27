@@ -1,10 +1,11 @@
-# Handoff — 2026-12-27 04:18 ET
-Was doing: first setup session (skill bc-setup, broadcast BC011); done: CLAUDE.md and the records are filled in from the code. No code was changed and nothing was run.
-Files touched (uncommitted): none after the setup commit on branch `claude/2026-12-27-kit-add` (see git log)
+# Handoff — 2026-12-27 04:45 ET
+Was doing: the Kit's list after setup (W001 to W012): fixed, tested without downloads, committed on `claude/2026-12-27-kit-add` (see git log)
+Files touched (uncommitted): none after that commit
 Running now: nothing
-Next step: W003, a small test of fcn_DEMImport_queryElevations: call it with 4 inputs, then compare fast mode (-1) with normal mode using 'mean'. Load skills matlab-ivsg-style and matlab-from-claude first.
-Open questions: Q001 to Q007 (put to Sean by the Kit, not in this repo's chat)
-Waiting on the user: Q001 to Q007
-Gotchas found this session: none as L-items; CLAUDE.md "Gotchas" lists what each run writes, deletes or downloads
-Commit message ready: none (used by the setup commit)
-Context not carried over: none. Every finding is from reading; those marked "suspected" need the test named in their item note.
+Next step: when Q008 is answered, download the allowed files into Claude's sandbox only, and rerun the test sections that need them (W004 first)
+Open questions: Q008, Q009
+Waiting on the user: Q008 (this chat), Q009 (through the Kit), T001 (README review)
+Gotchas found this session: MATLAB's TestSuite.fromFile makes the test's own folder current; run tests with testsuite('<name>') from the repo root or a sandbox. CLAUDE.md is behind the code: see work_queue.md, Item notes.
+How the tests were run: `C:\Users\snb10\Desktop\Claude\Project_DEMImport\scratch\sandboxTests.m`, with a folder that blocks websave first on the path
+Commit message ready: none (used by the commit)
+Context not carried over: none

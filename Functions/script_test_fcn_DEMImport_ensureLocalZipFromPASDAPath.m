@@ -11,6 +11,10 @@
 % 2026_04_15 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_ensureLocalZipFromPASDAPath
 %   % * Fixed script formatting to standard form
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_ensureLocalZipFromPASDAPath
+%   % * Case 20001 uses this repo's LargeData folder, not the G: drive
 
 
 %% DEMO Case 1: Download or confirm local existence of a known PASDA DEM zip
@@ -98,7 +102,7 @@ zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\260019
 % thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 % Call the function
 localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, localRootFolder, (figNum));
@@ -106,7 +110,7 @@ localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, localRoot
 % Assertions
 
 % Build expected local path manually
-expectedLocalZipFile = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\26001940PAN_dem.zip';
+expectedLocalZipFile = fullfile(pwd,'LargeData','download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\26001940PAN_dem.zip');
 
 % Check output type
 assert(ischar(localZipFile) || isstring(localZipFile));

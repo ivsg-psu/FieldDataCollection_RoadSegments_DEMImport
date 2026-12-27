@@ -52,6 +52,11 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFi
 % 2026_04_17 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_extractLimitsFromZipFile
 %   % * Added special case handling where zip file may be corrupt
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLimitsFromZipFile
+%   % * Fixed bug where the temporary folder was not removed in normal mode
+%   %   % without a figure, and in fast mode
 
 % TO-DO:
 %
@@ -242,7 +247,7 @@ end
 % end
 
 % Ensure cleanup on function exit
-if figNum~=-2
+if ~isequal(figNum,-2) % not figNum~=-2: that is false if figNum is empty
 	rmdir(tmpFolder, 's');
 end
 

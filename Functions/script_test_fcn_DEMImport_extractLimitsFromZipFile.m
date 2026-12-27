@@ -11,6 +11,11 @@
 % - In script_test_fcn_DEMImport_extractLimitsFromZipFile
 %   % * Added test case for DEM imports where fields are missing. See Test
 %   %   % case 20003
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_extractLimitsFromZipFile
+%   % * Files are downloaded only if downloads are allowed
+%   % * Added case 20004, with a made-up tile: no download needed
 
 % TO-DO:
 %
@@ -56,15 +61,8 @@ lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
 fcn_DebugTools_makeDirectory(lasDirectory);
 zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime);
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 % Call the function
@@ -159,15 +157,8 @@ lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
 fcn_DebugTools_makeDirectory(lasDirectory);
 zipFile = fullfile(lasDirectory,'21001790PAN_dem.zip');
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 
@@ -227,15 +218,8 @@ zipFile = fullfile(lasDirectory,'38002680PAN_dem.zip');
 % zipFile = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\pamap_lidar\cycle1\DEM\North\2008\30000000\38002680PAN_dem.zip';
 
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 
@@ -271,6 +255,27 @@ assert(isequal(get(gcf,'Number'),figNum));
 
 
 
+%% TEST case: a made-up tile, in every mode
+figNum = 20004;
+titleString = sprintf('TEST case: a made-up tile, in every mode');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = tempname;
+zipFile = fullfile(testFolder,'99990001PAN_dem.zip');
+trueLimits = fcn_DEMImport_fillSampleTile(zipFile, 1000*ones(5,5));
+tmpFolder = fullfile(pwd,'TempExtract');
+
+% [] is normal mode, -1 is fast mode, -2 keeps the unzipped files
+for thisFigNum = {[], -1, -2}
+    [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, thisFigNum{1});
+    assert(isequal(size(limitsLatLon),[1 4]));
+    assert(max(abs(limitsLatLon - trueLimits)) < 1e-6);
+    assert(isequal(limitsFt,[250000 260000 1940000 1950000])); % south north west east
+    assert(isfolder(tmpFolder)==isequal(thisFigNum{1},-2));
+end
+rmdir(tmpFolder,'s');
+rmdir(testFolder,'s');
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -301,15 +306,8 @@ lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
 fcn_DebugTools_makeDirectory(lasDirectory);
 zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 % Call the function
@@ -342,15 +340,8 @@ lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
 fcn_DebugTools_makeDirectory(lasDirectory);
 zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 % Call the function
@@ -383,15 +374,8 @@ lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
 fcn_DebugTools_makeDirectory(lasDirectory);
 zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
 if ~exist(zipFile,'file')
-	try
-		tic
-		websave(zipFile, thisURL);
-		saveTime = toc;
-		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-	catch
-		fprintf(1,'Unable to download file: %s \t', tempfile);
-		error('Unable to continue!');
-	end
+	% Stops here unless downloads are allowed
+	fcn_DEMImport_downloadFile(thisURL, zipFile);
 end
 
 

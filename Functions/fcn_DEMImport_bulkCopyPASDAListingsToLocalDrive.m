@@ -4,7 +4,10 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %
 % FORMAT:
 %
-%      fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(URLtoImport, (estimatedSeconds), (figNum));
+%      fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, dataStringToExtract, (rootOfLargeDataPath), (figNum));
+%
+%      The older form without rootOfLargeDataPath still works:
+%      fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, dataStringToExtract, (figNum));
 %
 % INPUTS:
 %
@@ -15,6 +18,10 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %      example, 'pamap')
 %
 %      (OPTIONAL INPUTS)
+%
+%      rootOfLargeDataPath - the folder that mirrors PASDA's "download"
+%      folder. Default: fullfile(pwd,'LargeData','download'). To use a big
+%      external drive, give its folder here.
 %
 %      figNum - a figure number to plot results. If set to -1,
 %      skips any input checking or debugging, no figures will be generated,
@@ -50,6 +57,12 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 % 2026_04_17 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
 %   % * Updated call to fcn_DEMImport_importZipFromURL for new format
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Added optional input rootOfLargeDataPath; the default is this repo's
+%   %   % LargeData, not one computer's drive
+%   % * Fixed bug where lists of fewer than 5 entries stopped with an error
 
 % TO-DO:
 %
@@ -65,9 +78,16 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 % Check if flag_max_speed set. This occurs if the figNum variable input
 % argument (varargin) is given a number of -1, which is not a valid figure
 % number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+
+% Older form: the third input is the figure number, not a folder
+if nargin==3 && isnumeric(varargin{1})
+    varargin = {[], varargin{1}};
+end
+flagFigNumGiven = length(varargin)==2;
+
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if (flagFigNumGiven && isequal(varargin{end},-1))
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -144,9 +164,15 @@ end
 %     end
 % end
 
+% Does the user want to specify rootOfLargeDataPath?
+rootOfLargeDataPath = fullfile(pwd,'LargeData','download'); % Default value
+if ~isempty(varargin) && ~isempty(varargin{1})
+    rootOfLargeDataPath = varargin{1};
+end
+
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
+if (0==flag_max_speed) && flagFigNumGiven
     temp = varargin{end};
     if ~isempty(temp) % Did the user NOT give an empty figure number?
         figNum = temp; %#ok<NASGU>
@@ -176,7 +202,7 @@ isemptyFlags = cellfun(@isempty, allURLs);
 goodListings = scrapeDirectoryResult(~isemptyFlags,:);
 
 listingsToDownload = fcn_INTERNAL_extractSpecificString(goodListings, dataStringToExtract);
-Nlistings = length(listingsToDownload);
+Nlistings = size(listingsToDownload,1); % not length: that gives 5, the number of columns, for short lists
 bytesVector = cell2mat(listingsToDownload(:,4));
 totalGBytes = fcn_DebugTools_number2string(sum(bytesVector)/1E9);
 totalTime = sum(bytesVector)/estimatedBytesPerSecond;
@@ -211,7 +237,6 @@ if 1==flag_keepGoing
     		estimatedSeconds = bytesToCopy/estimatedBytesPerSecond;
             expectedBytes = bytesToCopy;
     		PASDA_URL_Prefix = [];
-    		rootOfLargeDataPath = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download';
     		saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, (estimatedSeconds), (expectedBytes), (PASDA_URL_Prefix), (rootOfLargeDataPath), (-1));
 
     		% If the file is large, update copy estimate

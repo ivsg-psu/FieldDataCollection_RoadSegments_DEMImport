@@ -11,6 +11,10 @@
 % - In script_test_fcn_DEMImport_buildLatLonLimitFiles
 %   % * Cleaned up test script.
 %   % * Modified main demo case to work on Dr. B's office computer.
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_buildLatLonLimitFiles
+%   % * Added case 20002, with made-up tiles
 
 % TO-DO:
 %
@@ -180,6 +184,34 @@ end
 % % Make sure plot opened up
 % assert(isequal(get(gcf,'Number'),figNum));
 
+
+%% TEST case: limits of made-up tiles in two folders
+figNum = 20002;
+titleString = sprintf('TEST case: limits of made-up tiles in two folders');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = tempname;
+rootPathName = fullfile(testFolder,'LargeData','download');
+file1 = fullfile(rootPathName,'North','99990001PAN_dem.zip');
+file2 = fullfile(rootPathName,'South','99990002PAS_dem.zip');
+trueLimits1 = fcn_DEMImport_fillSampleTile(file1, 1000*ones(5,5));
+trueLimits2 = fcn_DEMImport_fillSampleTile(file2, 1000*ones(5,5), LowerLeftFt=[1500000 300000]);
+
+flagIgnoreLoadFiles = 1; % read the tiles, not earlier results
+[LatLonLimits, zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles(rootPathName, (flagIgnoreLoadFiles), (-1));
+
+% The results are also saved in the folder; read them from there only
+[savedLimits, savedPaths, savedFtLimits] = fcn_DEMImport_buildLatLonLimitFiles(rootPathName, (-1), (-1));
+rmdir(testFolder,'s');
+
+assert(isequal(size(LatLonLimits),[2 4]));
+assert(isequal(size(FtLimits),[2 4]));
+assert(max(abs(LatLonLimits - [trueLimits1; trueLimits2]),[],'all') < 1e-6);
+assert(isequal(FtLimits,[250000 260000 1940000 1950000; 300000 310000 1500000 1510000])); % south north west east
+assert(isequal(string(zipPaths(:)), ["\download\North\99990001PAN_dem.zip"; "\download\South\99990002PAS_dem.zip"]));
+assert(isequal(savedLimits, LatLonLimits));
+assert(isequal(savedPaths, zipPaths));
+assert(isequal(savedFtLimits, FtLimits));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -23,7 +23,7 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XML
 %      by [lat_low lat_high lon_low lon_high]
 %
 %      limitsFt - the ft limits of the DEM as given
-%      by [ west_ft east_ft south_ft north_ft]
+%      by [south_ft north_ft west_ft east_ft]
 %
 % DEPENDENCIES:
 %
@@ -46,6 +46,10 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XML
 % 2026_04_03 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_extractLatLonLimitsFromXML
 %   % * Added limitsFt output
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Corrected the header: the order of the feet limits
 
 % TO-DO:
 %

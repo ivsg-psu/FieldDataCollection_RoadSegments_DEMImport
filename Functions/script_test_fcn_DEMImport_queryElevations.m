@@ -18,6 +18,12 @@
 % 2026_04_20 by Sean Brennan, sbrennan@psu.edu
 %  - In script_test_fcn_DEMImport_queryElevations
 %    % * Fixed bug with variable loading not working
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevations
+%   % * Added cases 20004 and 20005, with made-up tiles: no download needed
+%   % * Tiles are looked for in this repo's LargeData folder
+%   % * Case 10005 is skipped if its file is not here
 
 % TO-DO:
 %
@@ -184,7 +190,7 @@ requiredStrings = [];
 mergeMethod = [];
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 
 
@@ -269,7 +275,7 @@ requiredStrings = {'\DEM\', '\North\ or \South\'};
 mergeMethod = 'mean';
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 [queriedElevationsInMeters] = ...
 	fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths,...
@@ -377,7 +383,7 @@ requiredStrings = {'\DEM\', '\North\ or \South\'};
 mergeMethod = 'mean';
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 warning('backtrace','on');
 warning('The following command may take a LONG time (hours). The user must uncomment to continue');
@@ -465,13 +471,18 @@ flag_loadDataFilesWhenPossible = 1;
 PreviousDataFileName = 'PennDOT_Subsegments_ECEF';
 PreviouseDataFilePath = fullfile(pwd,'LargeData',cat(2,PreviousDataFileName,'.mat'));
 
-matlabFileObject = matfile(PreviouseDataFilePath);
-vars = who(matlabFileObject);
-expectedVariables = {...
-    'PennDOT_XYZSegments_cellArray', ...
-    'PennDOT_XYZsubSegments_cellArray', ...
-    'PennDOT_LLSegments_cellArray', ...
-    'PennDOT_LLsubSegments_cellArray'};
+if isfile(PreviouseDataFilePath)
+    matlabFileObject = matfile(PreviouseDataFilePath);
+    vars = who(matlabFileObject);
+    expectedVariables = {...
+        'PennDOT_XYZSegments_cellArray', ...
+        'PennDOT_XYZsubSegments_cellArray', ...
+        'PennDOT_LLSegments_cellArray', ...
+        'PennDOT_LLsubSegments_cellArray'};
+else
+    fprintf(1,'SKIPPED: this case needs a file from the PennDOTSHP repo: %s\n', PreviouseDataFilePath);
+    expectedVariables = {};
+end
 
 for ith_expectedVariable = 1:length(expectedVariables)
     thisExpectedVariable = expectedVariables{ith_expectedVariable};
@@ -510,7 +521,7 @@ if 1==0
     mergeMethod = 'mean';
 
     % This folder is where the PASDA zip files will be stored locally
-    localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+    localRootFolder = fullfile(pwd,'LargeData');
 
     % Initialize output cell array
     PennDOT_LLAsubSegments_cellArray = PennDOT_LLsubSegments_cellArray;
@@ -705,7 +716,7 @@ requiredStrings = [];
 mergeMethod = [];
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 
 
@@ -738,6 +749,78 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
+
+%% TEST case: optional inputs work in every mode, with two made-up tiles
+figNum = 20004;
+titleString = sprintf('TEST case: optional inputs work in every mode, with two made-up tiles');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Two tiles over the same place, 1000 and 2000 feet high, in a folder that is
+% not the default one
+localRootFolder = tempname;
+zipPaths = {'\download\A\DEM\North\99990001PAN_dem.zip'; '\download\B\DEM\North\99990002PAN_dem.zip'};
+trueLimits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(50,50));
+fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{2}), 2000*ones(50,50));
+LatLonLimits = [trueLimits; trueLimits];
+queryLatLon = [mean(trueLimits(1:2)) mean(trueLimits(3:4))];
+metersPerFoot = 1/3.2808398950131;
+
+% Same answers in normal mode ([]) and in fast mode (-1)
+for thisFigNum = {[], -1}
+    firstElevation = fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, [], 'first', localRootFolder, thisFigNum{1});
+    meanElevation = fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, [], 'mean', localRootFolder, thisFigNum{1});
+    assert(abs(firstElevation - 1000*metersPerFoot) < 1e-3);
+    assert(abs(meanElevation - 1500*metersPerFoot) < 1e-3);
+end
+
+% Every number of inputs works. With 3 to 5 inputs the tiles are looked for in
+% the default folder, where they are not: the function must say so.
+oldSetting = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+allInputs = {queryLatLon, LatLonLimits, zipPaths, {'\DEM\'}, 'mean', localRootFolder};
+errorIDs = strings(1,6);
+for Ninputs = 3:6
+    try
+        meanElevation = fcn_DEMImport_queryElevations(allInputs{1:Ninputs});
+    catch ME
+        errorIDs(Ninputs) = ME.identifier;
+    end
+end
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting);
+rmdir(localRootFolder,'s');
+assert(all(errorIDs(3:5)=="DEMImport:downloadNotAllowed"));
+assert(errorIDs(6)=="");
+assert(abs(meanElevation - 1500*metersPerFoot) < 1e-3);
+
+%% TEST case: a point without elevation gives NaN and a warning
+figNum = 20005;
+titleString = sprintf('TEST case: a point without elevation gives NaN and a warning');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+localRootFolder = tempname;
+zipPaths = {'\download\A\DEM\North\99990001PAN_dem.zip'};
+trueLimits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(50,50));
+insidePoint = [mean(trueLimits(1:2)) mean(trueLimits(3:4))];
+
+% A point in the tile, a separator between segments, a point outside
+queryLatLon = [insidePoint; nan nan; insidePoint + [1 0]];
+lastwarn('');
+elevations = fcn_DEMImport_queryElevations(queryLatLon, trueLimits, zipPaths, [], [], localRootFolder, -1);
+[~, warningID] = lastwarn;
+assert(isequal(isnan(elevations),[false; true; true]));
+assert(strcmp(warningID,'DEMImport:pointsWithoutElevation'));
+
+% All points far from every tile: NaN too, and no error
+elevations = fcn_DEMImport_queryElevations(insidePoint + [5 0; 5 0.1], trueLimits, zipPaths, [], [], localRootFolder, -1);
+assert(isequal(size(elevations),[2 1]));
+assert(all(isnan(elevations)));
+
+% No warning when only the separator has no elevation
+lastwarn('');
+fcn_DEMImport_queryElevations(queryLatLon(1:2,:), trueLimits, zipPaths, [], [], localRootFolder, -1);
+[~, warningID] = lastwarn;
+rmdir(localRootFolder,'s');
+assert(isempty(warningID));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -21,7 +21,9 @@ function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
 %
 %      PASDA_URL_Prefix = 'https://www.pasda.psu.edu/download/';
 %
-%      rootOfLargeDataPath = 'D:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download';
+%      rootOfLargeDataPath - the folder that mirrors PASDA's "download"
+%      folder. Default: fullfile(pwd,'LargeData','download'). To use a big
+%      external drive, give its folder here.
 %
 %      figNum - a figure number to plot results. If set to -1,
 %      skips any input checking or debugging, no figures will be generated,
@@ -29,11 +31,12 @@ function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
 %
 % OUTPUTS:
 %
-%      saveTime: the actual number of seconds the download required
+%      saveTime: the actual number of seconds the download required, or -1
+%      if the file was already there with the expected size
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_downloadFile (stops unless downloads are allowed)
 %
 % EXAMPLES:
 %
@@ -63,6 +66,16 @@ function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
 % - In fcn_DEMImport_importZipFromURL
 %   % * Added expectedBytes input
 %   % * Added skip of files if they exist and have expected bytes
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_importZipFromURL
+%   % * Renamed the file from ...ImportZipFromURL: MATLAB matches capital
+%   %   % letters exactly, so no call found it
+%   % * Downloads go through fcn_DEMImport_downloadFile, which stops
+%   %   % unless downloads are allowed
+%   % * Default folder is this repo's LargeData, not one computer's drive
+%   % * Removed the unused function fcn_INTERNAL_downloadWithProgress; an
+%   %   % older draft of it stays below as a comment
 
 % TO-DO:
 %
@@ -167,7 +180,7 @@ end
 
 
 % Does the user want to specify rootOfLargeDataPath?
-rootOfLargeDataPath = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download';
+rootOfLargeDataPath = fullfile(pwd,'LargeData','download'); % Default value
 if 5 <= nargin
     temp = varargin{4};
     if ~isempty(temp)
@@ -207,7 +220,7 @@ folderPathLargeData = fcn_INTERNAL_buildAndCheckFolderPathFromURL(rootOfLargeDat
 
 % Make sure function worked
 if ~exist(folderPathLargeData,'dir')
-    error('Path does not exist: %s',pathToFolder);
+    error('Path does not exist: %s',folderPathLargeData);
 end
 
 % Is an estimate provided?
@@ -238,25 +251,19 @@ else
         fprintf(1,'Already completed for %s \n', fileName);
         saveTime = -1;
     else
-        % Attempt to save results to a temp zip file
-        tempfile = fullfile(pwd,'tempDownloadOfDEM.zip');
-
         try
-
-            if 1==1
-                websave(tempfile, URLtoImport);
-            else
-                % Does not work
-                fcn_INTERNAL_downloadWithProgress(tempfile, URLtoImport);
-            end
-
+            % Stops with an error unless downloads are allowed
+            fcn_DEMImport_downloadFile(URLtoImport, outfile);
             saveTime = toc;
             fprintf(1,'Success for %s (%.2f sec) \n', fileName, saveTime)
 
-            % Move temp file to permanent file
-            movefile(tempfile, outfile)
-
         catch ME
+            if strcmp(ME.identifier,'DEMImport:downloadNotAllowed')
+                rethrow(ME);
+            end
+
+            % Any other failure is only reported, so that a copy of many
+            % files goes on with the next one
             fprintf(1,'Fail for %s. Returned error: %s\n', fileName, ME.message);
             saveTime = toc;
         end
@@ -341,22 +348,6 @@ end % Ends main function
 % in.close();
 % fos.close();
 % end % Ends fcn_INTERNAL_downloadWithProgress
-
-%% fcn_INTERNAL_downloadWithProgress
-function fcn_INTERNAL_downloadWithProgress(outFile, urlStr)
-
-req = matlab.net.http.RequestMessage('GET');
-progressFn = @(bytesRead, totalBytes) fprintf(1, 'Downloaded %d / %d bytes (%.1f%%)\n', ...
-    bytesRead, totalBytes, 100*bytesRead/max(1,totalBytes));
-options = matlab.net.http.HTTPOptions('ProgressMonitor', progressFn);
-resp = req.send(urlStr, options);
-% Save body if needed:
-if resp.StatusCode == 200
-    fid = fopen(outFile,'w');
-    fwrite(fid, resp.Body.Data);
-    fclose(fid);
-end
-end
 
 
 %% fcn_INTERNAL_buildAndCheckFolderPathFromURL

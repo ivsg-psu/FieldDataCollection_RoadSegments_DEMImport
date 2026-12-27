@@ -10,6 +10,10 @@
 % 2026_04_10 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_extractLatLonLimitsFromLASPRJ
 %   % * Improved output checking to handle limitsFt
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%   % * Added a case with a made-up file; all others are commented out
 
 % TO-DO:
 %
@@ -19,6 +23,33 @@
 
 %% Set up the workspace
 close all
+
+%% TEST case: a small made-up LAS file with its PRJ file
+figNum = 20001;
+titleString = sprintf('TEST case: a small made-up LAS file with its PRJ file');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Four points at the corners of a square, in Pennsylvania South feet
+testFolder = tempname;
+mkdir(testFolder);
+lasFilepath = fullfile(testFolder,'madeUp.las');
+prjFilepath = fullfile(testFolder,'madeUp.prj');
+xFt = [1373700; 1376300; 1373700; 1376300];
+yFt = [388000; 388000; 390700; 390700];
+lasWriter = lasFileWriter(lasFilepath);
+writePointCloud(lasWriter, pointCloud([xFt yFt 1000*ones(4,1)]));
+clear lasWriter
+fileID = fopen(prjFilepath,'w');
+fprintf(fileID,'%s',wktstring(projcrs(2272)));
+fclose(fileID);
+
+[limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, (-1));
+rmdir(testFolder,'s');
+
+[trueLat, trueLon] = projinv(projcrs(2272), xFt, yFt);
+assert(isequal(size(limitsLatLon),[1 4]));
+assert(max(abs(limitsLatLon - [min(trueLat) max(trueLat) min(trueLon) max(trueLon)])) < 1e-6);
+assert(max(abs(limitsFt - [388000 390700 1373700 1376300])) < 0.1); % south north west east
 
 % %% Code demos start here
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

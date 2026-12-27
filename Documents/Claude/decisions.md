@@ -16,3 +16,23 @@ Affects: <W-IDs, files, skills>
 Set up this repo from Claude_BrennanStarterKit with profiles core, matlab.
 Why: uniform behavior across projects.
 Affects: CLAUDE.md, .claude/, Documents/Claude/.
+
+## D002 · 2026-12-27 04:22 to 04:26 ET · Sean Brennan (in the Kit's chat; relayed by the Kit's session, not seen here)
+- Both goals stand (G1 correct elevations, G2 usable from the README).  ← Q001 A
+- `LargeData/` is backed up on Penn State OneDrive and on the 6 TB drive at home.  ← Q002 A
+- The 55 MB README picture is replaced by a small one; the 23 MB `Data/scrapeDirectoryResultPASDA.mat` stays, as an exception.  ← Q003 A
+- Points are latitude and longitude in degrees; elevations are in meters above sea level.  ← Q005
+Why: answers to the setup questions.
+Affects: work_queue.md, style_exceptions.md, README.md, Images/.
+
+## D003 · 2026-12-27 04:27 ET · the Kit's defaults, told to Sean (relayed by the Kit's session)
+- The Laps parts of the README are rewritten in the same layout, for Sean to review.  ← Q004 A
+- Elevation files are looked for in the repo's own `LargeData/`, with the folder as an input.  ← Q007 A
+- Feet limits stay [south north west east], as the code returns them; the headers were corrected. This order was not put to Sean.  ← Q005
+Why: the work could go on without waiting.
+Affects: W006, W007, W008.
+
+## D004 · 2026-12-27 04:39 ET · Claude, open to Sean's correction
+Downloads are off by default: one function, `fcn_DEMImport_downloadFile`, does them all, and it stops unless `MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS` is '1'. This also changes normal use: a query that needs a missing tile now stops with a message, where it used to download the tile by itself.
+Why: tests and queries downloaded files without asking (the Kit's request of 2026-12-27).
+Affects: all functions and tests that download, script_demo_DEMImport.m, README.md.

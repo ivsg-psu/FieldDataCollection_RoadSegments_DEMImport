@@ -9,15 +9,13 @@ Search for this, and you will find!
 
 ## FieldDataCollection_RoadSegments_DEMImport
 
-![main laps picture](./Images/testTrackDEM_Intensity.png)
+![Penn State test track, seen from the air, colored by laser intensity](./Images/testTrackDEM_Intensity.png)
 
 The purpose of this code is to support the import of Digital Elevation Maps (DEMs). Typically, these are obtained from the PASDA website at: 
 
 [PASDA website](https://pasda.maps.arcgis.com/apps/webappviewer/index.html?id=f8b951ee77094a81a0a3d6eaa824ebdd)
 
-<!-- a href="https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation"><strong>Explore the docs »</strong></a>
-
-[View Demo](https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/tree/main/Documents) · [Report Bug](https://github.com/ivsg-psu/Featurdata given eExtraction_Association_PointToPointAssociation/issues) · [Request Feature](https://github.com/ivsg-psu/FeatureExtraction_Association_PointToPointAssociation/issues)
+[View Demo](https://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport/blob/main/script_demo_DEMImport.m) · [Report Bug](https://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport/issues) · [Request Feature](https://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport/issues)
 
 ***
 
@@ -25,39 +23,36 @@ The purpose of this code is to support the import of Digital Elevation Maps (DEM
 <details open="open">
   <summary><h2 style="display: inline-block">Table of Contents</h2></summary>
   <ol>
-    <li>
-      <a href="#about-the-project">About the Project</a>
-    </li>
+    <li><a href="#about-the-project">About the Project</a></li>
     <li>
       <a href="#getting-started">Getting Started</a>
       <ul>
         <li><a href="#installation">Installation</a></li>
+        <li><a href="#downloads">Downloads</a></li>
       </ul>
     </li>
-    <li><a href="structure">Repo Structure</a>
+    <li>Repo Structure
       <ul>
-        <li><a href="#directories">Top-Level Directories</li>
-        <li><a href="#dependencies">Dependencies</li>
+        <li><a href="#directories">Directories</a></li>
+        <li><a href="#dependencies">Dependencies</a></li>
       </ul>
     </li>
-    <li><a href="#functions">Functions</li>
+    <li><a href="#functions">Functions</a>
       <ul>
-        <li><a href="#basic-support-functions">Basic Support Functions</li>
-        <ul>
-          <li><a href="#fcn_laps_plotlapsxy">fcn_Laps_plotLapsXY - Plotting utility for lap outputs</li>
-        </ul>
-        <li><a href="#core-functions">Core Functions</li>
-        <ul>
-          <li><a href="#fcn_laps_breakdataintolaps">fcn_Laps_breakDataIntoLaps - Core function of the repo, breaks data into laps</li>
-        </ul>
+        <li><a href="#core-functions">Core Functions</a></li>
+        <li><a href="#basic-support-functions">Basic Support Functions</a></li>
+        <li><a href="#functions-that-build-the-data-files">Functions That Build the Data Files</a></li>
       </ul>
-    <li><a href="#usage">Usage</a></li>
-     <ul>
-     <li><a href="#general-usage">General Usage</li>
-     <li><a href="#examples">Examples</li>
-     <li><a href="#definition-of-endpoints">Definition of Endpoints</li>
-     </ul>
+    </li>
+    <li><a href="#usage">Usage</a>
+      <ul>
+        <li><a href="#general-usage">General Usage</a></li>
+        <li><a href="#examples">Examples</a></li>
+        <li><a href="#definition-of-elevations-units-and-limits">Definition of Elevations, Units and Limits</a></li>
+      </ul>
+    </li>
     <li><a href="#license">License</a></li>
+    <li><a href="#major-release-versions">Major release versions</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
@@ -67,9 +62,9 @@ The purpose of this code is to support the import of Digital Elevation Maps (DEM
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 
-<!--[![Product Name Screen Shot][product-screenshot]](https://example.com)-->
-
 Typical Latitude Longitude Altitude data (LLA) from a vehicle omits altitude information. And even when that information is available, the altitude information for near-road features is generally missing. This repo supports the collection of DEM GeoTIFF files from online database sources with a focus on Pennsylvania data.
+
+Given a list of latitudes and longitudes, the code finds the elevation tiles that contain them, reads those tiles, and returns the elevation of each point.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -82,7 +77,7 @@ To get a local copy up and running follow these simple steps.
 
 ### Installation
 
-1. Make sure to run MATLAB 2020b or higher. Why? The "digitspattern" command used in the DebugTools utilities was released late 2020 and this is used heavily in the Debug routines. If debugging is shut off, then earlier MATLAB versions will likely work, and this has been tested back to 2018 releases.
+1. Make sure to run MATLAB 2023a or higher, with the Mapping Toolbox. The Lidar Toolbox and the Computer Vision Toolbox are needed only to read and draw laser scan (LAS) files. The code was last tested in R2025b.
 
 2. Clone the repo
 
@@ -90,8 +85,18 @@ To get a local copy up and running follow these simple steps.
    git clone https://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport
    ```
 
-3. Run the main code in the root of the folder (script_demo_Laps.m), this will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. This install process will only occur the first time. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
-4. Confirm it works! Run script_demo_Laps. If the code works, the script should run without errors. This script produces numerous example images such as those in this README file.
+3. Run the main code in the root of the folder (script_demo_DEMImport.m). This will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
+4. Confirm it works! If the code works, the script runs to its end without errors. Parts that need a file that is not on the computer are skipped, and the script says so.
+
+### Downloads
+
+Elevation files are large, so nothing is downloaded from PASDA unless this is allowed. If a tile is needed that is not on the computer, the code stops with a message that names the file. To allow downloads in the current MATLAB session, type:
+
+```Matlab
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','1');
+```
+
+Tiles are saved in the LargeData folder of this repo, in the same folder structure as on the PASDA website. Functions that need tiles have an optional input to use another folder, for example on an external drive.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -102,9 +107,14 @@ To get a local copy up and running follow these simple steps.
 
 The following are the top level directories within the repository:
 <ul>
- <li>/Documents folder: Descriptions of the functionality and usage of the various MATLAB functions and scripts in the repository.</li>
- <li>/Functions folder: The majority of the code for the point and patch association functionalities are implemented in this directory. All functions as well as test scripts are provided.</li>
- <li>/Utilities folder: Dependencies that are utilized but not implemented in this repository are placed in the Utilities directory. These can be single files but are most often folders containing other cloned repositories.</li>
+ <li>/Data folder: The list of tiles with the area each one covers, the list of files on the PASDA website, points along PennDOT roads, and example XML files.</li>
+ <li>/Documents folder: Notes and design documents.</li>
+ <li>/Functions folder: All functions, each with its test script. The DEPRECATED subfolder holds older versions.</li>
+ <li>/Images folder: Pictures for this README.</li>
+ <li>/Installer folder: The code that installs the dependencies.</li>
+ <li>/LargeData folder: Downloaded elevation files. It is made when needed and is not part of the repository.</li>
+ <li>/Utilities folder: Dependencies that are utilized but not implemented in this repository are placed in the Utilities directory by the installer. It is not part of the repository.</li>
+ <li>/XMLsWithProblems folder: Copies of tile description files that the code could not read, kept to improve it.</li>
 </ul>
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
@@ -115,11 +125,11 @@ The following are the top level directories within the repository:
 
 Dependencies are automatically installed by running the main demo script of the code. This must be run at least once before calling functions individually.
 
-* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions. The repo can be found at: <https://github.com/ivsg-psu/Errata_Tutorials_DebugTools>
+* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions.
 
-* [PathPlanning_PathTools_PathClassLibrary](https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary) - the PathClassLibrary contains tools used to find intersections of the data with particular line segments, which is used to find start/end/excursion locations in the functions. The repo can be found at: <https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary>
+* [FieldDataCollection_VisualizingFieldData_PlotRoad](https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad) - The PlotRoad repo is used to plot points and tile limits on a map.
 
-    Each should be installed in a folder called "Utilities" under the root folder, namely ./Utilities/DebugTools/ , ./Utilities/PathClassLibrary/ . If you wish to put these codes in different directories, the main call stack in script_demo_(reponame) can be easily modified with strings specifying the different location, but the user will have to make these edits directly.
+* [FieldDataCollection_GPSRelatedCodes_GPSClass](https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass) - The GPSClass repo converts latitude, longitude and altitude into East, North and Up coordinates, to plot a tile in 3D.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -128,34 +138,49 @@ Dependencies are automatically installed by running the main demo script of the 
 <!-- FUNCTION DEFINITIONS -->
 ## Functions
 
-### Basic Support Functions
+### Core Functions
 
-#### fcn_Laps_plotLapsXY
+#### fcn_DEMImport_queryElevations
 
-The function fcn_Laps_plotLapsXY plots the laps. For example, the function was used to make the plot below of the last Sample laps.
-<pre align="center">
-  <img src=".\Images\fcn_Laps_plotLapsXY.png" alt="fcn_Laps_plotLapsXY picture" width="400" height="300">
-  <figcaption>Fig.1 - The function fcn_Laps_plotLapsXY plots the lap outputs.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
+The main function of this repo: gives the elevation, in meters, at a list of latitudes and longitudes. It calls, in order:
+
+1. fcn_DEMImport_selectEntriesByZipPathStrings - keeps the files whose path contains given words, for example "\DEM\".
+2. fcn_DEMImport_selectEntriesByBoundingBox - keeps the tiles near the points.
+3. fcn_DEMImport_assignTilesToQueryPoints - finds the tile, or tiles, that contain each point.
+4. fcn_DEMImport_queryElevationsFromMatchedTiles - reads each tile once, and merges the results if a point is in several tiles.
+
+A point without elevation is returned as NaN, with a warning.
+
+#### fcn_DEMImport_queryElevationsFromSingleTile
+
+Gives the elevations at points within one tile, from the zip file of that tile.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
 ***
 
-### Core Functions
+### Basic Support Functions
 
-#### fcn_DEMImport_ImportDEMsFromPAMAP
+* fcn_DEMImport_downloadFile - downloads one file, only if downloads are allowed.
+* fcn_DEMImport_ensureLocalZipFromPASDAPath - gives the local path of a tile, and downloads the tile if it is missing.
+* fcn_DEMImport_importZipFromURL - copies one file from PASDA into the same folder structure on the computer.
+* fcn_DEMImport_extractLimitsFromZipFile - gives the area that a tile covers. It calls fcn_DEMImport_extractLatLonLimitsFromXML or fcn_DEMImport_extractLatLonLimitsFromLASPRJ, depending on the files in the zip file.
+* fcn_DEMImport_plotLatLonLimits - draws the area of tiles on a map.
+* fcn_DEMImport_fillSampleTile - makes a small made-up tile, for tests.
 
-The function fcn_DEMImport_ImportDEMsFromPAMAP is a core function for this repo imports the PAMAP data for the state of Pennsylvania. This dataset is about 2 TB in size and takes several days to download. This function is designed to start / stop / restart correctly, even if interrupted. 
+<a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
-This specific data set was collected over 2006 to 2008 and is separated into North and South sections. The download process follows the exact folder structure - and hence data separation - as used by the PASDA service. 
+***
 
-<pre align="center">
-  <img src=".\Images\fcn_DEMImport_ImportDEMsFromPAMAP.png" alt="fcn_DEMImport_ImportDEMsFromPAMAP picture" width="1705" height="966">
-  <figcaption>The function fcn_DEMImport_ImportDEMsFromPAMAP imports all PAMAP data from the PASDA website.</figcaption>
-  <!--font size="-2">Photo by <a href="https://unsplash.com/ko/@samuelchenard?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Samuel Chenard</a> on <a href="https://unsplash.com/photos/Bdc8uzY9EPw?utm_source=unsplash&utm_medium=referral&utm_content=creditCopyText">Unsplash</a></font -->
-</pre>
+### Functions That Build the Data Files
+
+The results of these functions are already in the Data folder. They take from 30 minutes to several days, so they are switched off in the demo.
+
+* fcn_DEMImport_scrapePASDA - lists all files on the PASDA website (about 30 minutes or more).
+* fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive - downloads all files whose address contains a given word. For the PAMAP data, this is about 9 TB and takes about 4 days. It can be stopped and started again: files that are already complete are skipped.
+* fcn_DEMImport_buildLatLonLimitFiles - reads every downloaded tile, and saves the area that each one covers (8 to 12 hours).
+
+The PAMAP data set was collected over 2006 to 2008 and is separated into North and South sections. The download follows the exact folder structure - and hence data separation - as used by the PASDA service.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -163,9 +188,6 @@ This specific data set was collected over 2006 to 2008 and is separated into Nor
 
 <!-- USAGE EXAMPLES -->
 ## Usage
-<!-- Use this space to show useful examples of how a project can be used.
-Additional screenshots, code examples and demos work well in this space. You may
-also link to more resources. -->
 
 ### General Usage
 
@@ -191,51 +213,36 @@ for any function to view function details.
 
 ### Examples
 
-1. Run the main script to set up the workspace and demonstrate main outputs, including the figures included here:
+1. Run the main script to set up the workspace and demonstrate main outputs:
 
    ```sh
-   script_demo_Laps
+   script_demo_DEMImport
    ```
 
-    This exercises the main function of this code.
+2. Then, from the root folder of the repo, ask for the elevation of a point on the Penn State test track. The tile of the test track must be in the LargeData folder, or downloads must be allowed (see [Downloads](#downloads)).
 
-2. After running the main script to define the included directories for utility functions, one can then navigate to the Functions directory and run any of the functions or scripts there as well. All functions for this library are found in the Functions sub-folder, and each has an associated test script. Run any of the various test scripts; each can work as a stand-alone script.
+   ```Matlab
+   load(fullfile('Data','latlonLimits_pamap_lidar.mat'),'LatLonLimits','zipPaths');
+   queryLatLon = [40.8623058681026 -77.8365273044571];
+   elevationInMeters = fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths)
+   ```
+
+   The result is about 366.2 meters.
+
+3. Run any of the test scripts in the Functions folder, from the root folder of the repo.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
 ***
 
-### Definition of Endpoints
+### Definition of Elevations, Units and Limits
 
-The codeset uses two types of zone definitions:
-
-1. A point location defined by the center and radius of the zone, and number of points that must be within this zone. An example of this would be "travel from home" or "to grandma's house". The point "zone" specification is given by an X,Y center location and a radius in the form of [X Y radius], as a 3x1 matrix. Whenever the path passes within the radius with a specified number of points within that radius, the minimum distance point then "triggers" the zone.
-
-    <img src=".\Images\point_zone_definition.png" alt="point_zone_definition picture" width="200" height="200">
-
-2. A line segment. An example is the start line or finish line of a race. A runner has not started or ended the race without crossing these lines. For line segment conditions, the inputs are condition formatted as: [X_start Y_start; X_end Y_end] wherein start denotes the starting coordinate of the line segment, end denotes the ending coordinate of the line segment. The direction of start/end lines of the segment are defined such that a correct crossing of the line is in the positive cross-product direction defined from the vector from start to end of the segment.
-
-    <img src=".\Images\linesegment_zone_definition.png" alt="linesegment_zone_definition picture" width="200" height="200">
-
-These two conditions can be mixed and matched, so that one could, for example, find every lap of data where someone went from a race start line (defined by a line segment) to a specific mountain peak defined by a point and radius.
-
-The two zone types above can be used to define three types of conditions:
-
-1. A start condition - where a lap starts. The lap does not end until and end condition is met.
-2. An end condition - where a lap ends. The lap cannot end until this condition is met.
-3. An excursion condition (optional) - a condition that must be met after the start point, and before the end point. The excursion condition must be met before the end point is counted.
-
-Why is an excursion point needed? Consider an example: it is common for the start line of a marathon to be quite close to the start line, sometimes even just a few hundred feet after the start line. This setup is for the practical reason that runners do not want to make long walks to/from starting locations to finish location either before, and definitely not after, such a race. As a consequence, it is common that, immediately after the start of the race, a runner will cross the finish line before actually finishing the race. This happens in field data collection when one accidentally passes a start/end station, and then backs up the vehicle to reset. In using these data recordings, we would not want these small segment to count as a complete laps, for example the 100-ish meter distance to be counted as a marathon run. Rather, one would require that the recorded data enter some excursion zone far away from the starting line for such a "lap" to count. Thus, this laps code allows one to define an excursion point as a location far out into the course that one must "hit" before the finish line is counted as the actual "finish" of the lap.
-
-* For each lap when there are repeats, the resulting laps of data include the lead-in and fade-out data, namely the datapoint immediately before the start condition was met, and the datapoint after the end condition is met. THIS CREATES REPLICATE DATA. However, this allows better merging of data for repeated laps, for example averaging data exactly from start to finish, or to more exactly calculate velocities on entry and exit of a lap by using windowed averages or filters.
-
-* Points inside the lap can be set for the point-type zones. These occur as optional input arguments in fcn_Laps_findPointZoneStartStopAndMinimum and in the core definition of a point zone as the 2nd argument. For example, the following code:
-
-  ```Matlab
-  start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0 0]
-  ```
-
-  requires 3 points to occur within the start zone area.
+* **Points** are given as [latitude longitude], in degrees.
+* **Elevations** are in meters above sea level. This is not the altitude that a GPS receiver usually gives, which is the height above an ellipsoid: at the Penn State test track, the two differ by more than 30 meters. To compare them, convert one of them, for example with MATLAB's egm96geoid function.
+* **Tiles** are squares of 10,000 by 10,000 feet. The files hold elevations in feet, on the grid of the Pennsylvania State Plane (North or South). The code converts the units.
+* **Limits in degrees** of a tile are given as [latitude_low latitude_high longitude_low longitude_high].
+* **Limits in feet** of a tile are given as [south north west east].
+* **At the edge of a tile**, the area stated for the tile is slightly larger than its grid. With "interpolate", points outside the grid are NaN; with "extrapolate", which fcn_DEMImport_queryElevations uses, they get the value found by extending the grid.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -261,9 +268,9 @@ This code is still in development (alpha testing)
 <!-- CONTACT -->
 ## Contact
 
-Sean Brennan - [sbrennan@psu.edu](sbrennan@psu.edu)
+Sean Brennan - [sbrennan@psu.edu](mailto:sbrennan@psu.edu)
 
-Project Link: [hhttps://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport](https://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport)
+Project Link: [https://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport](https://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport)
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 

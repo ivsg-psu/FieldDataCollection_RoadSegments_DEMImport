@@ -6,6 +6,10 @@
 % 2026_04_02 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
 %   % * Wrote the code originally, using script_test_scrapeDirectory as starter
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Added cases 20001 and 20002, which download nothing
 
 % TO-DO:
 %
@@ -202,12 +206,53 @@ end
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: This one returns nothing since there is no portion of the path in criteria
+%% TEST case: folders are made, files already here are skipped, no download
 figNum = 20001;
-titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
+titleString = sprintf('TEST case: folders are made, files already here are skipped, no download');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
 
+% A listing as fcn_DEMImport_scrapePASDA makes it: URL, folder URL, date,
+% bytes, scanned. The file is already "downloaded", with the right size.
+rootURL = 'https://www.pasda.psu.edu/download/';
+listing = { ...
+    [rootURL 'pamap/'],          rootURL,            '2026', 0,   1; ...
+    [rootURL 'pamap/a.zip'],     [rootURL 'pamap/'], '2026', 100, 1; ...
+    [rootURL 'otherData/b.zip'], rootURL,            '2026', 100, 1; ...
+    [], [], [], [], []};
+testFolder = tempname;
+mkdir(fullfile(testFolder,'pamap'));
+fileID = fopen(fullfile(testFolder,'pamap','a.zip'),'w');
+fwrite(fileID, zeros(1,100,'uint8'));
+fclose(fileID);
+
+oldSetting = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+
+% Only entries with 'pamap' are used, so b.zip is not asked for
+fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'pamap', testFolder, -1);
+assert(~isfolder(fullfile(testFolder,'otherData')));
+
+% b.zip is not here, so this must stop at the download guard
+caughtError = [];
+try
+    fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'otherData', testFolder, []);
+catch caughtError
+end
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting);
+rmdir(testFolder,'s');
+assert(isa(caughtError,'MException'));
+assert(strcmp(caughtError.identifier,'DEMImport:downloadNotAllowed'));
+
+%% TEST case: the older form, with the figure number as third input
+figNum = 20002;
+titleString = sprintf('TEST case: the older form, with the figure number as third input');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Nothing in the listing matches, so nothing is copied, in either form
+listing = {'https://www.pasda.psu.edu/download/x.zip', 'https://www.pasda.psu.edu/download/', '2026', 100, 1};
+fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'noSuchName');
+fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'noSuchName', -1);
+fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'noSuchName', []);
 
 
 %% Fast Mode Tests
