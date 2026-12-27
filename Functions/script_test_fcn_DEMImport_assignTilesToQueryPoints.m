@@ -10,6 +10,11 @@
 % 2026_04_10 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_assignTilesToQueryPoints
 %   % * Improved case testing
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_assignTilesToQueryPoints
+%   % * Added case 20099: wrong inputs are rejected; plot checks look in the
+%   %   % case's own figure
 
 %% DEMO Case: Assign DEM tiles to LTI test-track query points
 
@@ -129,7 +134,7 @@ assert(isequal(size(numMatchesPerPoint), [Nqueries, 1]));
 % assert(isequal(round(limitsFt/1E6,4),round([0.1900    0.2000    1.8900    1.9000],4)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 if 1==0
 	% Display results
@@ -263,7 +268,7 @@ assert(isequal(size(numMatchesPerPoint), [Nqueries, 1]));
 % assert(isequal(round(limitsFt/1E6,4),round([0.1900    0.2000    1.8900    1.9000],4)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 if 1==0
 	% Display results
@@ -286,6 +291,40 @@ end
 
 
 
+
+%% TEST case: wrong inputs are rejected, here and in the other functions
+figNum = 20099;
+titleString = sprintf('TEST case: wrong inputs are rejected, here and in the other functions');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+goodPoints = [40.5 -77.5; 40.6 -77.4];
+goodLimits = [40 41 -78 -77];
+paths = {'\DEM\a.zip'};
+badTables = {[], zeros(0,2), [1 2 3], 'ab', true(1,2), {1,2}, struct('a',1), ones(2,2,2)};
+expectError = @(f) isa(fcn_INTERNAL_catchError(f),'MException');
+
+% Good inputs give no error; a separator row of NaN is allowed
+assert(~expectError(@() fcn_DEMImport_assignTilesToQueryPoints([goodPoints; nan nan], goodLimits)));
+assert(~expectError(@() fcn_DEMImport_selectEntriesByBoundingBox(goodLimits, goodLimits, paths)));
+assert(~expectError(@() fcn_DEMImport_selectEntriesByZipPathStrings({'DEM'}, goodLimits, paths)));
+
+for ith_table = 1:length(badTables)
+    bad = badTables{ith_table}; % none of these has 2 columns of numbers, nor 4
+    points = @(f) strcmp(fcn_INTERNAL_catchError(f).identifier,'DEMImport:badQueryLatLon');
+    limits = @(f) strcmp(fcn_INTERNAL_catchError(f).identifier,'DEMImport:badLimits');
+    assert(points(@() fcn_DEMImport_assignTilesToQueryPoints(bad, goodLimits)));
+    assert(limits(@() fcn_DEMImport_assignTilesToQueryPoints(goodPoints, bad)));
+    assert(points(@() fcn_DEMImport_queryElevations(bad, goodLimits, paths)));
+    assert(limits(@() fcn_DEMImport_queryElevations(goodPoints, bad, paths)));
+    assert(points(@() fcn_DEMImport_queryElevationsFromMatchedTiles(bad, 1, paths)));
+    assert(points(@() fcn_DEMImport_queryElevationsFromSingleTile('a.zip', bad)));
+    assert(limits(@() fcn_DEMImport_selectEntriesByBoundingBox(goodLimits, bad, paths)));
+    assert(limits(@() fcn_DEMImport_selectEntriesByZipPathStrings({'DEM'}, bad, paths)));
+    assert(strcmp(fcn_INTERNAL_catchError(@() fcn_DEMImport_selectEntriesByBoundingBox(bad, goodLimits, paths)).identifier,'DEMImport:badBoundingBox'));
+end
+
+% Only the single-tile function also rejects NaN
+assert(strcmp(fcn_INTERNAL_catchError(@() fcn_DEMImport_queryElevationsFromSingleTile('a.zip', [nan nan])).identifier,'DEMImport:badQueryLatLon'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -648,3 +687,13 @@ function output = fcn_INTERNAL_generateRandomInRange(mins,maxs,Nrows)
 allOnes = ones(Nrows,1);
 output = allOnes*(maxs-mins) .* rand(Nrows,length(mins)) + allOnes*mins;
 end
+
+%% fcn_INTERNAL_catchError
+function caughtError = fcn_INTERNAL_catchError(functionToCall)
+% Runs a function, and gives back the error it stops with, or [] if none
+caughtError = [];
+try
+    functionToCall();
+catch caughtError
+end
+end % Ends fcn_INTERNAL_catchError

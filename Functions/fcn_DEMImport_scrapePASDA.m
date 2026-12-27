@@ -49,6 +49,10 @@ function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
 % 2026_04_02 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_scrapePASDA
 %   % * Wrote the code originally, using script_test_scrapeDirectory as starter
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_scrapePASDA
+%   % * Moved to IVSG template v1.10: no calls to DebugTools
 
 
 % TO-DO:
@@ -228,7 +232,7 @@ while flagKeepGoing
 		NthisScan = size(newCheckList,1);
 
 		thisBytes = sum(cell2mat(cellArrayOfBytes));
-		thisGBytes = fcn_DebugTools_number2string(thisBytes/1E9);
+		thisGBytes = sprintf('%.2f',thisBytes/1E9);
 		fprintf(1,' .. GB in this folder: %s ',thisGBytes);
 
 
@@ -245,7 +249,7 @@ while flagKeepGoing
 		NfilesAndDirectories = NfilesAndDirectories + NthisScan;
 	end
 	totalBytes = totalBytes + thisBytes;
-	totalGBytes = fcn_DebugTools_number2string(totalBytes/1E9);
+	totalGBytes = sprintf('%.2f',totalBytes/1E9);
 	fprintf(1,' .. GB so far: %s\n',totalGBytes);
 end
 elapsedTime = toc;

@@ -105,6 +105,10 @@ function [mergedElevations, rawElevationMatrix, queryStatus] = ...
 % - In fcn_DEMImport_queryElevationsFromMatchedTiles
 %   % * Supressed printing if figNum is empty
 %   % * Supressed disp of results if figNum is given
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevationsFromMatchedTiles
+%   % * Moved to IVSG template v1.10: inputs are checked with MATLAB's own functions
 
 % TO-DO:
 %
@@ -168,7 +172,9 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
         % Check queryLatLon input
-        fcn_DebugTools_checkInputsToFunctions(queryLatLon, '2column_of_mixed')
+        if ~isnumeric(queryLatLon) || ~ismatrix(queryLatLon) || isempty(queryLatLon) || size(queryLatLon,2)~=2
+            error('DEMImport:badQueryLatLon','queryLatLon must be a list of points: numbers in 2 columns, latitude and longitude, with at least one row.');
+        end
 
     end
 end

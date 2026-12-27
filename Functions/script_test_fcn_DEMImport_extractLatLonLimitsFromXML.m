@@ -6,6 +6,11 @@
 % 2026_03_21 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_extractLatLonLimitsFromXML
 %   % * Wrote the code originally, using breakDataIntoLaps as starter
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Plot checks look in the case's own figure; removed commented-out
+%   %   % checks of the Laps library
 
 % TO-DO:
 %
@@ -61,7 +66,7 @@ assert(isequal(round(limitsLatLon,4),[40.6878   40.7153  -78.0332  -77.9970]));
 assert(isequal(round(limitsFt/1E6,4),round([0.1900    0.2000    1.8900    1.9000],4)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 %% DEMO case: load PAMAP_DEM_mosaic_Adams_1m
 figNum = 10002;
@@ -89,7 +94,7 @@ assert(isequal(round(limitsLatLon,4),[39.6872   40.0742  -77.4959  -76.9228]));
 assert(isequal(round(limitsFt/1E6,4),round([0.1300    0.2700    2.0400    2.2000],4)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 
@@ -171,7 +176,7 @@ assert(isequal(round(limitsLatLon,4),[40.7972   40.8248  -77.3834  -77.3471]));
 assert(isequal(round(limitsFt/1E6,4),round([0.2300    0.2400    2.0700    2.0800],4)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 %% TEST case: bup_20260404034020_17spe165280.tif.xml
@@ -200,7 +205,7 @@ assert(isequal(round(limitsLatLon,4),[39.9939   40.0077  -79.6351  -79.6178]));
 assert(all(isnan(limitsFt),'all'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 %% TEST case: all of the XML files in XMLsWithProblems
@@ -233,7 +238,7 @@ for ith_file = 1:NfilesChecked
 	% assert(all(isnan(limitsFt),'all'));
 
 	% Make sure plot opened up
-	assert(isequal(get(gcf,'Number'),figNum));
+	assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 	if all(isnan([limitsLatLon limitsFt]),'all')
 		filesBroken(ith_file,1) = true;
@@ -405,73 +410,3 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-% 
-% function INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum)
-% figure(figNum);
-% clf
-% 
-% % Make first subplot
-% subplot(1,3,1);  
-% axis square
-% hold on;
-% title('Laps');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_lap_indices)
-%     plot(tempXYdata(cell_array_of_lap_indices{ith_lap},1),tempXYdata(cell_array_of_lap_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp1 = axis;
-% 
-% % Make second subplot
-% subplot(1,3,2);  
-% axis square
-% hold on;
-% title('Entry');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_entry_indices)
-%     plot(tempXYdata(cell_array_of_entry_indices{ith_lap},1),tempXYdata(cell_array_of_entry_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp2 = axis;
-% 
-% % Make third subplot
-% subplot(1,3,3);  
-% axis square
-% hold on;
-% title('Exit');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_exit_indices)
-%     plot(tempXYdata(cell_array_of_exit_indices{ith_lap},1),tempXYdata(cell_array_of_exit_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp3 = axis;
-% 
-% % Set all axes to same value, maximum range
-% max_axis = max([temp1; temp2; temp3]);
-% min_axis = min([temp1; temp2; temp3]);
-% good_axis = [min_axis(1) max_axis(2) min_axis(3) max_axis(4)];
-% subplot(1,3,1); axis(good_axis);
-% subplot(1,3,2); axis(good_axis);
-% subplot(1,3,3); axis(good_axis);
-% 
-% 
-% end
-% 
-% %% fcn_INTERNAL_loadExampleData
-% function tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber)
-% % Call the function to fill in an array of "path" type
-% laps_array = fcn_Laps_fillSampleLaps(-1);
-% 
-% 
-% % Use the last data
-% tempXYdata = laps_array{dataSetNumber};
-% end % Ends fcn_INTERNAL_loadExampleData

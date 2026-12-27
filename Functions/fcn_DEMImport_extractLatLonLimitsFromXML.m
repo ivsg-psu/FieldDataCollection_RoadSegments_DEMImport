@@ -49,6 +49,8 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XML
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Moved to IVSG template v1.10: plotting names its axes or figure
+% - In fcn_DEMImport_extractLatLonLimitsFromXML
 %   % * Corrected the header: the order of the feet limits
 
 % TO-DO:
@@ -323,10 +325,11 @@ if flag_do_plots && ~all(isnan(limitsLatLon),'all')
     plotFormat.MarkerSize = 10;
     plotFormat.LineStyle = '-';
     plotFormat.LineWidth = 3;
-    fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
-	geolimits(limitsLatLon(1,1:2), limitsLatLon(1,3:4));
-	currentZoom = get(gca,'ZoomLevel');
-	set(gca,'ZoomLevel',currentZoom-2);
+    h_limits = fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
+	mapAxes = ancestor(h_limits(1),'geoaxes');
+	geolimits(mapAxes, limitsLatLon(1,1:2), limitsLatLon(1,3:4));
+	currentZoom = get(mapAxes,'ZoomLevel');
+	set(mapAxes,'ZoomLevel',currentZoom-2);
 end
 
 if flag_do_debug

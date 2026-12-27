@@ -60,6 +60,8 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Moved to IVSG template v1.10: no calls to DebugTools
+% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
 %   % * Added optional input rootOfLargeDataPath; the default is this repo's
 %   %   % LargeData, not one computer's drive
 %   % * Fixed bug where lists of fewer than 5 entries stopped with an error
@@ -204,10 +206,10 @@ goodListings = scrapeDirectoryResult(~isemptyFlags,:);
 listingsToDownload = fcn_INTERNAL_extractSpecificString(goodListings, dataStringToExtract);
 Nlistings = size(listingsToDownload,1); % not length: that gives 5, the number of columns, for short lists
 bytesVector = cell2mat(listingsToDownload(:,4));
-totalGBytes = fcn_DebugTools_number2string(sum(bytesVector)/1E9);
+totalGBytes = sprintf('%.2f',sum(bytesVector)/1E9);
 totalTime = sum(bytesVector)/estimatedBytesPerSecond;
 fprintf(1,'Total GB of %s data: %s\n',dataStringToExtract, totalGBytes);
-totalTimeString = fcn_DebugTools_printTimeStringFromSeconds(totalTime);
+totalTimeString = sprintf('%s (hours:minutes:seconds)', string(seconds(totalTime),'hh:mm:ss'));
 fprintf(1,'Estimated copy time, assuming all need to be copied: %s \n',totalTimeString);
 fprintf(1,'Total number of listings to transfer: %.0d files and/or folders\n',Nlistings);
 

@@ -52,7 +52,7 @@ The purpose of this code is to support the import of Digital Elevation Maps (DEM
       </ul>
     </li>
     <li><a href="#license">License</a></li>
-    <li><a href="#major-release-versions">Major release versions</a></li>
+    <li><a href="#release-notes">Release notes</a></li>
     <li><a href="#contact">Contact</a></li>
   </ol>
 </details>
@@ -85,8 +85,8 @@ To get a local copy up and running follow these simple steps.
    git clone https://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport
    ```
 
-3. Run the main code in the root of the folder (script_demo_DEMImport.m). This will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. Note: to force the install to occur again, delete the Utilities directory and clear all global variables in MATLAB (type: "clear global *").
-4. Confirm it works! If the code works, the script runs to its end without errors. Parts that need a file that is not on the computer are skipped, and the script says so.
+3. Run the main code in the root of the folder (script_demo_DEMImport.m). At the first run, this will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. An internet connection is needed for this first run. To force a fresh install, delete the Utilities folder and run the script again.
+4. Confirm it works! If the code works, a menu of three demos opens in its own window. Click a demo (or type its number) to watch it: it plays as panels, with buttons along the bottom to step back and forward, pause, change speed, and close. The demos need no elevation files from the internet.
 
 ### Downloads
 
@@ -95,6 +95,8 @@ Elevation files are large, so nothing is downloaded from PASDA unless this is al
 ```Matlab
 setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','1');
 ```
+
+script_demo_DEMImport turns this off when it starts, so type the line after running it.
 
 Tiles are saved in the LargeData folder of this repo, in the same folder structure as on the PASDA website. Functions that need tiles have an optional input to use another folder, for example on an external drive.
 
@@ -107,8 +109,9 @@ Tiles are saved in the LargeData folder of this repo, in the same folder structu
 
 The following are the top level directories within the repository:
 <ul>
- <li>/Data folder: The list of tiles with the area each one covers, the list of files on the PASDA website, points along PennDOT roads, and example XML files.</li>
- <li>/Documents folder: Notes and design documents.</li>
+ <li>/Data folder: The list of tiles with the area each one covers, the list of files on the PASDA website, points along PennDOT roads, example XML files, and a small piece of a tile for the demos.</li>
+ <li>/DemoScripts folder: Demo scripts, run from the menu of script_demo_DEMImport. Each has an explanation file, Documents/Documentation_DEMImport_DemoExplanation_&lt;topic&gt;.md. One script, testTrackLidar, needs laser scan files that are not in this repo, and is not in the menu.</li>
+ <li>/Documents folder: Explanations of the demos, how the data files are built, and design documents.</li>
  <li>/Functions folder: All functions, each with its test script. The DEPRECATED subfolder holds older versions.</li>
  <li>/Images folder: Pictures for this README.</li>
  <li>/Installer folder: The code that installs the dependencies.</li>
@@ -123,9 +126,9 @@ The following are the top level directories within the repository:
 
 ### Dependencies
 
-Dependencies are automatically installed by running the main demo script of the code. This must be run at least once before calling functions individually.
+Dependencies are listed in dependencies.json, and automatically installed by running the main demo script of the code. This must be run at least once before calling functions individually.
 
-* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, and for input checking and general debugging calls within subfunctions.
+* [Errata_Tutorials_DebugTools](https://github.com/ivsg-psu/Errata_Tutorials_DebugTools) - The DebugTools repo is used for the initial automated folder setup, for the release check, and in one test script.
 
 * [FieldDataCollection_VisualizingFieldData_PlotRoad](https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad) - The PlotRoad repo is used to plot points and tile limits on a map.
 
@@ -166,7 +169,8 @@ Gives the elevations at points within one tile, from the zip file of that tile.
 * fcn_DEMImport_importZipFromURL - copies one file from PASDA into the same folder structure on the computer.
 * fcn_DEMImport_extractLimitsFromZipFile - gives the area that a tile covers. It calls fcn_DEMImport_extractLatLonLimitsFromXML or fcn_DEMImport_extractLatLonLimitsFromLASPRJ, depending on the files in the zip file.
 * fcn_DEMImport_plotLatLonLimits - draws the area of tiles on a map.
-* fcn_DEMImport_fillSampleTile - makes a small made-up tile, for tests.
+* fcn_DEMImport_fillSampleTile - makes a small tile from given elevations, for tests and demos.
+* fcn_DEMImport_demoPanels, fcn_DEMImport_demoMenu and fcn_DEMImport_demoIcon - play the demos, and show their menu. They are copies from the IVSG template.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -174,7 +178,7 @@ Gives the elevations at points within one tile, from the zip file of that tile.
 
 ### Functions That Build the Data Files
 
-The results of these functions are already in the Data folder. They take from 30 minutes to several days, so they are switched off in the demo.
+The results of these functions are already in the Data folder. They take from 30 minutes to several days. How to run them: [Documentation_DEMImport_buildingTheData.md](Documents/Documentation_DEMImport_buildingTheData.md).
 
 * fcn_DEMImport_scrapePASDA - lists all files on the PASDA website (about 30 minutes or more).
 * fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive - downloads all files whose address contains a given word. For the PAMAP data, this is about 9 TB and takes about 4 days. It can be stopped and started again: files that are already complete are skipped.
@@ -213,11 +217,15 @@ for any function to view function details.
 
 ### Examples
 
-1. Run the main script to set up the workspace and demonstrate main outputs:
+1. Run the main script to set up the workspace and open the menu of demos:
 
    ```sh
    script_demo_DEMImport
    ```
+
+   * Demo 1, the elevation at points on the test track: [explanation](Documents/Documentation_DEMImport_DemoExplanation_queryElevation.md)
+   * Demo 2, the file that holds the ground under a point: [explanation](Documents/Documentation_DEMImport_DemoExplanation_findTiles.md)
+   * Demo 3, an elevation at the very edge of a tile: [explanation](Documents/Documentation_DEMImport_DemoExplanation_tileEdge.md)
 
 2. Then, from the root folder of the repo, ask for the elevation of a point on the Penn State test track. The tile of the test track must be in the LargeData folder, or downloads must be allowed (see [Downloads](#downloads)).
 
@@ -257,9 +265,11 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ***
 
-## Major release versions
+## Release notes
 
-This code is still in development (alpha testing)
+This code is still in development (alpha testing), and has no release yet. The changes so far are listed in the revision history at the top of script_demo_DEMImport.m. At the first release, they move here.
+
+This repo follows the IVSG template, release v1.10. How a release is made: see "Making a release" in the README of [Errata_MATLAB_Templates](https://github.com/ivsg-psu/Errata_MATLAB_Templates).
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 

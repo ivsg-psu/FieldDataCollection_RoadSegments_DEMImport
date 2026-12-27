@@ -30,7 +30,7 @@ zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\260019
 
 % Define a file name and directory to save results
 localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(localRootFolder);
+if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 % Call the function
 localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, localRootFolder, (figNum));
@@ -155,7 +155,7 @@ zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\260019
 
 % Define a file name and directory to save results
 localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(localRootFolder);
+if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 % Call the function
 localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, localRootFolder, ([]));
@@ -195,7 +195,7 @@ zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\260019
 
 % Define a file name and directory to save results
 localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(localRootFolder);
+if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 % Call the function
 localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, localRootFolder, (-1));
@@ -240,7 +240,7 @@ zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\260019
 
 % Define a file name and directory to save results
 localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(localRootFolder);
+if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 Niterations = 10;
 

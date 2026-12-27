@@ -58,7 +58,7 @@ thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/C
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
 if ~exist(zipFile,'file')
 	% Stops here unless downloads are allowed
@@ -84,7 +84,7 @@ assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
 assert(isequal(round(limitsFt/1E6,4),round([0.3880    0.3907    1.3737    1.3763],4)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 
@@ -154,7 +154,7 @@ thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 zipFile = fullfile(lasDirectory,'21001790PAN_dem.zip');
 if ~exist(zipFile,'file')
 	% Stops here unless downloads are allowed
@@ -189,7 +189,7 @@ assert(isequal(round(limitsLatLon,4),[40.7138   40.7414  -78.3941  -78.3578]));
 assert(isequal(round(limitsFt/1E6,4),round([0.2000    0.2100    1.7900    1.8000],4)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 %% TEST case: Test with a DEM that has missing info
@@ -211,7 +211,7 @@ thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 zipFile = fullfile(lasDirectory,'38002680PAN_dem.zip');
 
 % FOR DEBUGGING:
@@ -250,7 +250,7 @@ assert(isequal(round(limitsLatLon,4),[41.1522   41.1805  -75.1660  -75.1286]));
 assert(isequal(round(limitsFt/1E6,4),round([0.3700    0.3800    2.6800    2.6900],4)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 
@@ -303,7 +303,7 @@ thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/C
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
 if ~exist(zipFile,'file')
 	% Stops here unless downloads are allowed
@@ -337,7 +337,7 @@ thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/C
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
 if ~exist(zipFile,'file')
 	% Stops here unless downloads are allowed
@@ -371,7 +371,7 @@ thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/C
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
 if ~exist(zipFile,'file')
 	% Stops here unless downloads are allowed
@@ -455,73 +455,3 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-% 
-% function INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum)
-% figure(figNum);
-% clf
-% 
-% % Make first subplot
-% subplot(1,3,1);  
-% axis square
-% hold on;
-% title('Laps');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_lap_indices)
-%     plot(tempXYdata(cell_array_of_lap_indices{ith_lap},1),tempXYdata(cell_array_of_lap_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp1 = axis;
-% 
-% % Make second subplot
-% subplot(1,3,2);  
-% axis square
-% hold on;
-% title('Entry');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_entry_indices)
-%     plot(tempXYdata(cell_array_of_entry_indices{ith_lap},1),tempXYdata(cell_array_of_entry_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp2 = axis;
-% 
-% % Make third subplot
-% subplot(1,3,3);  
-% axis square
-% hold on;
-% title('Exit');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_exit_indices)
-%     plot(tempXYdata(cell_array_of_exit_indices{ith_lap},1),tempXYdata(cell_array_of_exit_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp3 = axis;
-% 
-% % Set all axes to same value, maximum range
-% max_axis = max([temp1; temp2; temp3]);
-% min_axis = min([temp1; temp2; temp3]);
-% good_axis = [min_axis(1) max_axis(2) min_axis(3) max_axis(4)];
-% subplot(1,3,1); axis(good_axis);
-% subplot(1,3,2); axis(good_axis);
-% subplot(1,3,3); axis(good_axis);
-% 
-% 
-% end
-% 
-% %% fcn_INTERNAL_loadExampleData
-% function tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber)
-% % Call the function to fill in an array of "path" type
-% laps_array = fcn_Laps_fillSampleLaps(-1);
-% 
-% 
-% % Use the last data
-% tempXYdata = laps_array{dataSetNumber};
-% end % Ends fcn_INTERNAL_loadExampleData

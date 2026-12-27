@@ -6,6 +6,10 @@
 % 2026_04_10 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_plotLatLonLimits
 %   % * Wrote this code originally
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_plotLatLonLimits
+%   % * Plot checks look in the case's own figure
 
 %% Set up the workspace
 close all
@@ -54,7 +58,7 @@ assert(isequal(size(h_geoplot),[1 1]));
 % assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 %% DEMO case: Basic demo of one limit region with user-specified plot format
@@ -88,7 +92,7 @@ assert(isequal(size(h_geoplot),[1 1]));
 % assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 %% DEMO case: Basic demo of many limit regions with user-specified plot format
 
@@ -157,7 +161,7 @@ assert(isequal(size(h_geoplot),[1 1]));
 % assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 %% Test cases start here. These are very simple, usually trivial
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -55,6 +55,10 @@ function [overlappingLatLonLimits, overlappingZipPaths, overlapEntriesFlags] = .
 % 2026_04_10 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_selectEntriesByBoundingBox
 %   % * Added plotting output using fcn_DEMImport_plotLatLonLimits
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_selectEntriesByBoundingBox
+%   % * Moved to IVSG template v1.10: inputs are checked with MATLAB's own functions
 
 % TO-DO:
 %
@@ -118,10 +122,14 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
          % Check queryBoundingBox input
-        fcn_DebugTools_checkInputsToFunctions(queryBoundingBox, '4column_of_numbers', [1 1])
+        if ~isnumeric(queryBoundingBox) || ~ismatrix(queryBoundingBox) || isempty(queryBoundingBox) || size(queryBoundingBox,2)~=4 || size(queryBoundingBox,1)~=1 || any(isnan(queryBoundingBox),'all')
+            error('DEMImport:badBoundingBox','queryBoundingBox must be one row of 4 numbers, [lat_min lat_max lon_min lon_max].');
+        end
 
         % Check matchingLatLonLimits input
-        fcn_DebugTools_checkInputsToFunctions(matchingLatLonLimits, '4column_of_mixed')
+        if ~isnumeric(matchingLatLonLimits) || ~ismatrix(matchingLatLonLimits) || isempty(matchingLatLonLimits) || size(matchingLatLonLimits,2)~=4
+            error('DEMImport:badLimits','matchingLatLonLimits must be a list of limits: numbers in 4 columns, [lat_min lat_max lon_min lon_max], with at least one row.');
+        end
 
         % Input checks
         if size(matchingLatLonLimits,1) ~= numel(matchingZipPaths)

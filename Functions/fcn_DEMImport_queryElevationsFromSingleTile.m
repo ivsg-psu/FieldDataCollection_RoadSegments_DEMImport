@@ -115,6 +115,9 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_queryElevationsFromSingleTile
+%   % * Moved to IVSG template v1.10: inputs are checked with MATLAB's own functions;
+%   %   % plotting names its axes or figure
+% - In fcn_DEMImport_queryElevationsFromSingleTile
 %   % * Fixed bug where cells without data gave a huge negative elevation,
 %   %   % in tiles that do not name their fill value
 %   % * Fixed bug where good points were rejected in a tile whose XML file
@@ -177,7 +180,9 @@ if 0==flag_max_speed
         narginchk(2,MAX_NARGIN);
         
         % Check queryLatLon input
-        fcn_DebugTools_checkInputsToFunctions(queryLatLon, '2column_of_numbers')
+        if ~isnumeric(queryLatLon) || ~ismatrix(queryLatLon) || isempty(queryLatLon) || size(queryLatLon,2)~=2 || any(isnan(queryLatLon),'all')
+            error('DEMImport:badQueryLatLon','queryLatLon must be a list of points: numbers (not NaN) in 2 columns, latitude and longitude, with at least one row.');
+        end
         
         % Check localZipFilePath
         if ~exist(localZipFilePath,'file')
@@ -515,25 +520,27 @@ if flag_do_plots
     [Epatch, Npatch, Upatch, trackDEM_ENU] = fcn_INTERNAL_plotQueryPatchAndPoints(Z, Rmap, projCRS, queryLatLon, elevationsInMeters, gps_object);
 
     % Plot 3D DEM patch with tracks
-    figure(figNum)
+    figureHandle = figure(figNum);
+    clf(figureHandle);
+    axesHandle = axes('Parent',figureHandle);
 
-    surf(Epatch, Npatch, Upatch, Upatch, 'EdgeColor', 'none');
-    hold on;
-    plot3(trackDEM_ENU(:,1), trackDEM_ENU(:,2), trackDEM_ENU(:,3), ...
+    surf(axesHandle, Epatch, Npatch, Upatch, Upatch, 'EdgeColor', 'none');
+    hold(axesHandle,'on');
+    plot3(axesHandle, trackDEM_ENU(:,1), trackDEM_ENU(:,2), trackDEM_ENU(:,3), ...
         'g.', 'LineWidth', 2, 'MarkerSize', 18);
 
     % axis equal;
-    xlabel('East [m]');
-    ylabel('North [m]');
-    zlabel('Up [m]');
+    xlabel(axesHandle,'East [m]');
+    ylabel(axesHandle,'North [m]');
+    zlabel(axesHandle,'Up [m]');
     % title('Local DEM patch with query points and elevation');
-    grid on;
-    % axis equal;
-    view(3);
-    camlight headlight
-    lighting phong
-    colorbar;
-    legend('DEM patch','DEM-sampled points','Location','best');
+    grid(axesHandle,'on');
+    view(axesHandle,3);
+    camlight(axesHandle,'headlight');
+    lighting(axesHandle,'phong');
+    colorBar = colorbar(axesHandle);
+    colorBar.Label.String = 'Up [m]';
+    legend(axesHandle,'DEM patch','DEM-sampled points','Location','best');
 
 end
 

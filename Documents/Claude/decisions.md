@@ -36,3 +36,9 @@ Affects: W006, W007, W008.
 Downloads are off by default: one function, `fcn_DEMImport_downloadFile`, does them all, and it stops unless `MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS` is '1'. This also changes normal use: a query that needs a missing tile now stops with a message, where it used to download the tile by itself.
 Why: tests and queries downloaded files without asking (the Kit's request of 2026-12-27).
 Affects: all functions and tests that download, script_demo_DEMImport.m, README.md.
+
+## D005 · 2026-12-27 about 05:00 ET · Sean Brennan (in the Kit's chat, Kit Q392 A and Q393 A; relayed by the Kit's session, not seen here)
+- The move to template v1.10 is approved without a yes for each list. Demos get the template's names and form; names, inputs and results of library functions stay.  ← Q010 A
+- Code zips and stray system files may be removed with `git rm` after a check. Elevation data zips are never removed. Any other removal, and any renamed function, still waits for Sean. (DEMImport has no code zips.)
+Why: one answer for five repos.
+Affects: W014, Q009 (still open).

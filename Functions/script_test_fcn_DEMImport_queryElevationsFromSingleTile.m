@@ -60,7 +60,7 @@ fileName = '26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
@@ -119,7 +119,7 @@ difference_InMeters = elevationsInMeters - trueAltitude_InMeters;
 assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 %% DEMO Case: Query test track LL points for elevation using a single DEM tile using extrapolate as queryMode
 
@@ -135,7 +135,7 @@ fileName = '26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
@@ -194,7 +194,7 @@ difference_InMeters = elevationsInMeters - trueAltitude_InMeters;
 assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 %% Test cases start here. These are very simple, usually trivial
@@ -255,7 +255,7 @@ assert(all(insideTileFlag),'Expected all test-track query points to be inside th
 % assert(all(abs(difference_InMeters) < 1.0,'all'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 %% TEST Case: Query tile with points near edges using INTERPOLATE (bug case)
@@ -272,7 +272,7 @@ fileName = '26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
@@ -321,7 +321,7 @@ assert(~all(insideTileFlag),'Expected some test-track query points to be OUTSIDE
 
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 %% TEST Case: Query tile with points near edges using EXTRAPOLATE
 
@@ -337,7 +337,7 @@ fileName = '26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
@@ -395,7 +395,7 @@ assert(max(abs(limitsLatLon(:)-limitsLatLon_ref(:))) < 1e-12, 'limitsLatLon does
 assert(all(~isnan(elevationsInMeters)),'Expected all query points to be extrapolated');
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 %% TEST case: 32001260PAS_dem with bad data
 figNum = 20004;
@@ -438,7 +438,7 @@ assert(isequal(size(limitsLatLon), size(limitsLatLon_ref)));
 % assert(all(abs(difference_InMeters) < 1.0,'all'));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
 %% TEST case: made-up tile whose XML file states wrong limits
@@ -526,7 +526,7 @@ fileName = '26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
@@ -601,7 +601,7 @@ fileName = '26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
@@ -677,7 +677,7 @@ fileName = '26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
 lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(lasDirectory);
+if ~isfolder(lasDirectory), mkdir(lasDirectory); end
 
 zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')

@@ -91,6 +91,8 @@ function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = 
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_queryElevations
+%   % * Moved to IVSG template v1.10: inputs are checked with MATLAB's own functions
+% - In fcn_DEMImport_queryElevations
 %   % * Fixed bug where mergeMethod and localRootFolder were ignored in
 %   %   % fast mode
 %   % * Fixed bug where calls with 4 or 5 inputs stopped with an error
@@ -145,10 +147,14 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
         % Check queryLatLon input
-        fcn_DebugTools_checkInputsToFunctions(queryLatLon, '2column_of_mixed');
+        if ~isnumeric(queryLatLon) || ~ismatrix(queryLatLon) || isempty(queryLatLon) || size(queryLatLon,2)~=2
+            error('DEMImport:badQueryLatLon','queryLatLon must be a list of points: numbers in 2 columns, latitude and longitude, with at least one row.');
+        end
 
 		% Check LatLonLimits input
-        fcn_DebugTools_checkInputsToFunctions(LatLonLimits, '4column_of_mixed');
+        if ~isnumeric(LatLonLimits) || ~ismatrix(LatLonLimits) || isempty(LatLonLimits) || size(LatLonLimits,2)~=4
+            error('DEMImport:badLimits','LatLonLimits must be a list of limits: numbers in 4 columns, [lat_min lat_max lon_min lon_max], with at least one row.');
+        end
 
 		% Check zipPaths input
         assert(size(zipPaths,1)==size(LatLonLimits,1));

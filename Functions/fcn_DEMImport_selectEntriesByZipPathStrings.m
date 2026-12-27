@@ -60,6 +60,10 @@ function [matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ...
 % 2026_04_13 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_selectEntriesByZipPathStrings
 %   % * Added ability to handle ' or ' string options
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_selectEntriesByZipPathStrings
+%   % * Moved to IVSG template v1.10: inputs are checked with MATLAB's own functions
 
 %% Debugging and Input checks
 
@@ -110,7 +114,9 @@ if 0==flag_max_speed
         narginchk(3,MAX_NARGIN);
 
         % Check LatLonLimits input
-        fcn_DebugTools_checkInputsToFunctions(LatLonLimits, '4column_of_mixed')
+        if ~isnumeric(LatLonLimits) || ~ismatrix(LatLonLimits) || isempty(LatLonLimits) || size(LatLonLimits,2)~=4
+            error('DEMImport:badLimits','LatLonLimits must be a list of limits: numbers in 4 columns, [lat_min lat_max lon_min lon_max], with at least one row.');
+        end
 
         % Input checks
         if ~(iscell(requiredStrings) || isstring(requiredStrings))

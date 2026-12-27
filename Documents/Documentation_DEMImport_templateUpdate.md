@@ -2,10 +2,16 @@
 
 *What has to change to bring this repo to the current template (v1.10, release Templates_2026_12_24b) and to prepare it for a release. Work item W014.*
 
-**Status:** PROPOSED, 2026-12-27 04:47, drafted by Claude from a read-only comparison. Nothing on this list has been changed yet. Skill `repo-migration` asks for the repo owner's approval before the first write (Q010).
+**Status:** BUILT, 2026-12-27, except C17 (waits for Q009) and C18 (belongs to the release). Approved by Sean in the Kit's chat (Kit Q392 A; D005).
 
 ## Review now
-- Q010: is this list approved? The parts to judge are the three demos (section 3) and C17, which removes files.
+- T002: the three demos on screen (section "Tests for the user").
+
+What came out differently from the list:
+- C9: DebugTools stays in `dependencies.json`. Two calls in a switched-off part of one test still use it, and the release check needs it.
+- C12: 24 checks were changed. The other 10 of the 34 counted were in commented-out code, now removed, or in `DEPRECATED/`.
+- C14: version lines are in the main demo, the demo scripts and the copied helpers. The older functions keep their layout, so they carry no line yet.
+- C16: the README's picture keeps its name, `testTrackDEM_Intensity.png`, which says what it shows.
 
 ## 1. Where the repo stands
 - The demo script has the 2025 installer style: no bootstrap block, no template lines in any file, one long script in place of a menu of demos.
@@ -61,16 +67,23 @@ Each plays as panels: goal, setup, steps, summary. No dotted lines, and a unit o
 
 ## 5. Before a release
 Not ready. Sean, on another repo (2026-12-27, 4:45 AM; relayed by the Kit): "No releases of repos that have known issues". Known and open:
-- W004: the fix for tile 32001260PAS_dem was tried only on an imitation of it (waits on Q008).
+- W004: the fix for tile 32001260PAS_dem works on the real test track tile with its limits falsified, but was not tried on that tile itself (waits on Q008).
+- The install part of the new main demo was not run by Claude, since it would download libraries. T002 runs it.
+- W015: fcn_DEMImport_plotLatLonLimits gives back 0, not the handle its header promises (waits on Q011).
 - W013: fcn_DEMImport_scrapePASDA has no test that runs it.
 - T001: Sean's review of the README. Q009: the leftover files.
 - The release check, which runs every test script, passes only with the PASDA files present.
 
 ## Tests for the user
-- None yet. The first demo gets one when it is built.
+- **T002: do the demos teach well?** (about 5 min) Claude checked that they run, end on the last panel and print nothing; the look and the pace need a person.
+  1. In MATLAB, in the repo's root folder, run `script_demo_DEMImport`. At the first run it may download newer releases of the libraries.
+  2. Press Enter in the menu for each of the three demos.
+  3. Judge: is the pace right (4 s per panel)? Is each panel clear at a glance? Is anything in the pictures too small or covered?
 
 ## Open questions
-- Q009 (leftover files) and Q010 (this list): full text in `Documents/Claude/work_queue.md`, "Waiting on the user".
+- Q009 (leftover files): full text in `Documents/Claude/work_queue.md`, "Waiting on the user".
 
 ## Change log
 - 2026-12-27 04:47, Claude: first version, after the Kit's request of 4:46 AM.
+- 2026-12-27 about 05:00, Sean Brennan (Kit Q392 A, relayed by the Kit): template work approved for five repos, this one among them, without a yes for each list. Q010 is closed by this. Names, inputs and results of library functions stay.
+- 2026-12-27, Claude: C1 to C16 built and tested, hidden. The demo tile is a cut of 800 by 800 cells, 1.1 MB, and gives the same elevations as the full tile at all 12 test track points.

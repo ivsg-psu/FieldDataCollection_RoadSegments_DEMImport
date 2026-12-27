@@ -19,6 +19,8 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
 %   % * Case 20001 uses this repo's LargeData folder, not the G: drive
+%   % * Added cases 20002 and 20003, with made-up tiles
+%   % * The fast-mode cases tested another function; new ones test this one
 
 %% DEMO Case: Query LTI test-track elevations using matched DEM tiles
 
@@ -98,7 +100,7 @@ mergeMethod = 'first';
 
 % This folder is where the PASDA zip files will be stored locally
 localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-fcn_DebugTools_makeDirectory(localRootFolder);
+if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 [mergedElevations, rawElevationMatrix, queryStatus] = ...
     fcn_DEMImport_queryElevationsFromMatchedTiles( ...
@@ -298,6 +300,70 @@ assert(all(isfinite(mergedElevations)), ...
 
 
 
+%% TEST case: merge methods, with three made-up tiles over one place
+figNum = 20002;
+titleString = sprintf('TEST case: merge methods, with three made-up tiles over one place');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Tiles of 1000, 2000 and 6000 feet over the same place
+localRootFolder = tempname;
+zipPaths = {'\download\99990001PAN_dem.zip'; '\download\99990002PAN_dem.zip'; '\download\99990003PAN_dem.zip'};
+elevationsInFeet = [1000 2000 6000];
+for ith_tile = 1:3
+    limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{ith_tile}), elevationsInFeet(ith_tile)*ones(10,10));
+end
+metersPerFoot = 1/3.2808398950131;
+
+% The first point is in all three tiles, the second only in the last one, the
+% third in none
+insidePoint = [mean(limits(1:2)) mean(limits(3:4))];
+queryLatLon = [insidePoint; insidePoint; insidePoint];
+matchingTileIndexMatrix = [1 2 3; 3 nan nan; nan nan nan];
+
+mergeMethods = {'first', 'mean', 'median'};
+expectedInFeet = [1000 3000 2000];
+for ith_method = 1:3
+    [mergedElevations, rawElevationMatrix, queryStatus] = fcn_DEMImport_queryElevationsFromMatchedTiles( ...
+        queryLatLon, matchingTileIndexMatrix, zipPaths, mergeMethods{ith_method}, localRootFolder, []);
+
+    % Check variable types
+    assert(isnumeric(mergedElevations));
+    assert(isnumeric(rawElevationMatrix));
+    assert(isstruct(queryStatus));
+
+    % Check variable sizes
+    assert(isequal(size(mergedElevations),[3 1]));
+    assert(isequal(size(rawElevationMatrix),[3 3]));
+    assert(isequal(size(queryStatus.localZipFilesUsed),[3 1]));
+
+    % Check variable values
+    assert(max(abs(mergedElevations(1:2) - [expectedInFeet(ith_method); 6000]*metersPerFoot)) < 1e-3);
+    assert(isnan(mergedElevations(3)));
+    assert(max(abs(rawElevationMatrix(1,:) - elevationsInFeet*metersPerFoot)) < 1e-3);
+    assert(isequal(queryStatus.numValidElevationsPerPoint,[3; 1; 0]));
+    assert(isequal(queryStatus.multipleMatchFlags,[true; false; false]));
+    assert(isequal(queryStatus.unmatchedPointFlags,[false; false; true]));
+    assert(strcmp(queryStatus.mergeMethod,mergeMethods{ith_method}));
+end
+rmdir(localRootFolder,'s');
+
+%% TEST case: an unknown merge method is rejected
+figNum = 20003;
+titleString = sprintf('TEST case: an unknown merge method is rejected');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+localRootFolder = tempname;
+zipPaths = {'\download\99990001PAN_dem.zip'};
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(10,10));
+caughtError = [];
+try
+    fcn_DEMImport_queryElevationsFromMatchedTiles([mean(limits(1:2)) mean(limits(3:4))], 1, zipPaths, 'largest', localRootFolder, []);
+catch caughtError
+end
+rmdir(localRootFolder,'s');
+assert(isa(caughtError,'MException'));
+assert(contains(caughtError.message,'Unknown mergeMethod'));
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -321,201 +387,65 @@ figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
-% Load LatLonLimits and zipPaths (INPUTS)
-pamap_lidar_limitsFile = fullfile(pwd,'Data','latlonLimits_pamap_lidar.mat');
+localRootFolder = tempname;
+zipPaths = {'\download\99990001PAN_dem.zip'};
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(10,10));
+queryLatLon = [mean(limits(1:2)) mean(limits(3:4))];
 
-
-if 1==0
-	% Do dumb load
-	load(pamap_lidar_limitsFile);
-else
-	% Do smart load, one variable at a time with warnings
-
-	matlabFileObject = matfile(pamap_lidar_limitsFile);        % returns matlab.io.MatFile object
-	vars = who(matlabFileObject);             % variable names in the file (no full load)
-	expectedVariables = {'LatLonLimits', 'zipPaths'};
-
-	for ith_expectedVariable = 1:length(expectedVariables)
-		thisExpectedVariable = expectedVariables{ith_expectedVariable};
-		% Read a variable only if it exists
-		if ismember(thisExpectedVariable, vars)
-			% loads only that variable/part
-			commandString = sprintf('%s = matlabFileObject.(thisExpectedVariable);',thisExpectedVariable);
-			eval(commandString);
-		else
-			warning('Variable %s not found in the limits file: %s.', thisExpectedVariable, pamap_lidar_limitsFile);
-		end
-	end
-end
-
-% INPUT
-requiredStrings = {'DEM'}; 
-
-% Call the function
-[matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ... 
-    fcn_DEMImport_selectEntriesByZipPathStrings(requiredStrings, LatLonLimits, zipPaths, ([]));
-
-% Check variable types
-assert(isnumeric(matchingLatLonLimits));
-assert(isstring(matchingZipPaths));
-assert(islogical(matchingEntriesFlags));
-
-% Check variable sizes
-Ninputs = size(LatLonLimits,1);
-Nmatches = size(matchingLatLonLimits,1);
-assert(size(matchingZipPaths,1)==Nmatches);
-assert(size(matchingEntriesFlags,1)==Ninputs);
-assert(size(matchingLatLonLimits,2)==4);
-assert(size(matchingZipPaths,2)>=0);
-assert(size(matchingEntriesFlags,2)==1);
-
-% Check variable values
-% assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
-% assert(isequal(round(limitsFt/1E6,4),round([0.1900    0.2000    1.8900    1.9000],4)));
+mergedElevations = fcn_DEMImport_queryElevationsFromMatchedTiles(queryLatLon, 1, zipPaths, [], localRootFolder, []);
+rmdir(localRootFolder,'s');
+assert(abs(mergedElevations - 1000/3.2808398950131) < 1e-3);
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
-
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
-% Load LatLonLimits and zipPaths (INPUTS)
-pamap_lidar_limitsFile = fullfile(pwd,'Data','latlonLimits_pamap_lidar.mat');
+localRootFolder = tempname;
+zipPaths = {'\download\99990001PAN_dem.zip'};
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(10,10));
+queryLatLon = [mean(limits(1:2)) mean(limits(3:4))];
 
-
-if 1==0
-	% Do dumb load
-	load(pamap_lidar_limitsFile);
-else
-	% Do smart load, one variable at a time with warnings
-
-	matlabFileObject = matfile(pamap_lidar_limitsFile);        % returns matlab.io.MatFile object
-	vars = who(matlabFileObject);             % variable names in the file (no full load)
-	expectedVariables = {'LatLonLimits', 'zipPaths'};
-
-	for ith_expectedVariable = 1:length(expectedVariables)
-		thisExpectedVariable = expectedVariables{ith_expectedVariable};
-		% Read a variable only if it exists
-		if ismember(thisExpectedVariable, vars)
-			% loads only that variable/part
-			commandString = sprintf('%s = matlabFileObject.(thisExpectedVariable);',thisExpectedVariable);
-			eval(commandString);
-		else
-			warning('Variable %s not found in the limits file: %s.', thisExpectedVariable, pamap_lidar_limitsFile);
-		end
-	end
-end
-
-% INPUT
-requiredStrings = {'DEM'}; 
-
-% Call the function
-[matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ... 
-    fcn_DEMImport_selectEntriesByZipPathStrings(requiredStrings, LatLonLimits, zipPaths, (-1));
-
-% Check variable types
-assert(isnumeric(matchingLatLonLimits));
-assert(isstring(matchingZipPaths));
-assert(islogical(matchingEntriesFlags));
-
-% Check variable sizes
-Ninputs = size(LatLonLimits,1);
-Nmatches = size(matchingLatLonLimits,1);
-assert(size(matchingZipPaths,1)==Nmatches);
-assert(size(matchingEntriesFlags,1)==Ninputs);
-assert(size(matchingLatLonLimits,2)==4);
-assert(size(matchingZipPaths,2)>=0);
-assert(size(matchingEntriesFlags,2)==1);
-
-% Check variable values
-% assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
-% assert(isequal(round(limitsFt/1E6,4),round([0.1900    0.2000    1.8900    1.9000],4)));
+mergedElevations = fcn_DEMImport_queryElevationsFromMatchedTiles(queryLatLon, 1, zipPaths, [], localRootFolder, -1);
+rmdir(localRootFolder,'s');
+assert(abs(mergedElevations - 1000/3.2808398950131) < 1e-3);
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
-
 
 %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-figure(figNum);
-close(figNum);
+figure(figNum); close(figNum);
 
-% Load LatLonLimits and zipPaths (INPUTS)
-pamap_lidar_limitsFile = fullfile(pwd,'Data','latlonLimits_pamap_lidar.mat');
+localRootFolder = tempname;
+zipPaths = {'\download\99990001PAN_dem.zip'};
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(10,10));
+queryLatLon = [mean(limits(1:2)) mean(limits(3:4))];
 
+Niterations = 5;
 
-if 1==0
-	% Do dumb load
-	load(pamap_lidar_limitsFile);
-else
-	% Do smart load, one variable at a time with warnings
-
-	matlabFileObject = matfile(pamap_lidar_limitsFile);        % returns matlab.io.MatFile object
-	vars = who(matlabFileObject);             % variable names in the file (no full load)
-	expectedVariables = {'LatLonLimits', 'zipPaths'};
-
-	for ith_expectedVariable = 1:length(expectedVariables)
-		thisExpectedVariable = expectedVariables{ith_expectedVariable};
-		% Read a variable only if it exists
-		if ismember(thisExpectedVariable, vars)
-			% loads only that variable/part
-			commandString = sprintf('%s = matlabFileObject.(thisExpectedVariable);',thisExpectedVariable);
-			eval(commandString);
-		else
-			warning('Variable %s not found in the limits file: %s.', thisExpectedVariable, pamap_lidar_limitsFile);
-		end
-	end
-end
-
-% INPUT
-requiredStrings = {'DEM'}; 
-
-
-Niterations = 10;
-
-% Do calculation without pre-calculation
+% Do calculation in normal mode
 tic;
 for ith_test = 1:Niterations
-
-	% Call the function
-	[matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ...
-		fcn_DEMImport_selectEntriesByZipPathStrings(requiredStrings, LatLonLimits, zipPaths, ([]));
-
+    fcn_DEMImport_queryElevationsFromMatchedTiles(queryLatLon, 1, zipPaths, [], localRootFolder, []);
 end
 slow_method = toc;
 
-% Do calculation with pre-calculation, FAST_MODE on
+% Do calculation in FAST mode
 tic;
 for ith_test = 1:Niterations
-
-	% Call the function
-	[matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ...
-		fcn_DEMImport_selectEntriesByZipPathStrings(requiredStrings, LatLonLimits, zipPaths, ([]));
-
+    fcn_DEMImport_queryElevationsFromMatchedTiles(queryLatLon, 1, zipPaths, [], localRootFolder, -1);
 end
 fast_method = toc;
+rmdir(localRootFolder,'s');
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
-
-% Plot results as bar chart
-figure(373737);
-clf;
-hold on;
-
-X = categorical({'Normal mode','Fast mode'});
-X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-Y = [slow_method fast_method ]*1000/Niterations;
-bar(X,Y)
-ylabel('Execution time (Milliseconds)')
-
+fprintf(1,'Normal mode: %.1f ms, fast mode: %.1f ms\n', slow_method*1000/Niterations, fast_method*1000/Niterations);
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');

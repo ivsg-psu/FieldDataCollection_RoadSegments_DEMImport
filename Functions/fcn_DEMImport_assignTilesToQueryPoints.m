@@ -65,6 +65,11 @@ function [matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, 
 % - In fcn_DEMImport_assignTilesToQueryPoints
 %   % * Modified input checking to allow mixed inputs for
 %   %   % overlappingLatLonLimits 
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_assignTilesToQueryPoints
+%   % * Moved to IVSG template v1.10: inputs are checked with MATLAB's own functions;
+%   %   % plotting names its axes or figure
 
 % TO-DO:
 %
@@ -121,10 +126,14 @@ if 0==flag_max_speed
         narginchk(2,MAX_NARGIN);
 
         % Check queryLatLon input
-        fcn_DebugTools_checkInputsToFunctions(queryLatLon, '2column_of_mixed')
+        if ~isnumeric(queryLatLon) || ~ismatrix(queryLatLon) || isempty(queryLatLon) || size(queryLatLon,2)~=2
+            error('DEMImport:badQueryLatLon','queryLatLon must be a list of points: numbers in 2 columns, latitude and longitude, with at least one row.');
+        end
 
         % Check overlappingLatLonLimits input
-        fcn_DebugTools_checkInputsToFunctions(overlappingLatLonLimits, '4column_of_mixed')
+        if ~isnumeric(overlappingLatLonLimits) || ~ismatrix(overlappingLatLonLimits) || isempty(overlappingLatLonLimits) || size(overlappingLatLonLimits,2)~=4
+            error('DEMImport:badLimits','overlappingLatLonLimits must be a list of limits: numbers in 4 columns, [lat_min lat_max lon_min lon_max], with at least one row.');
+        end
 
     end
 end
@@ -247,8 +256,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
 
-	currentAxis = gca;
-	colorOrdering = currentAxis.ColorOrder;
+	colorOrdering = get(groot,'defaultAxesColorOrder');
 	Ncolors = size(colorOrdering,1);
 
 	plotFormat.Color = [1 1 1];

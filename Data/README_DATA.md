@@ -12,15 +12,16 @@ This folder holds the small data files that the functions, tests and demo of DEM
 | PennDOT_LLcoordinates.mat | Points along PennDOT road segments: latitude, longitude | the PennDOTSHP repo |
 | PennDOT_LLAcoordinates.mat | The same points with elevations | case 10004 of script_test_fcn_DEMImport_queryElevations |
 | PennDOT_LLAsubSegment_classifications.mat | Not described yet; no function here uses it | not known |
-| pcshow_cameraview.mat | The camera position for the picture of the test track | script_demo_DEMImport |
+| pcshow_cameraview.mat | The camera position for the picture of the test track | script_demo_DEMImport_testTrackLidar |
 | test_fcn_INTERNAL_conditionallyAdd.mat | Example inputs, to debug fcn_DEMImport_buildLatLonLimitFiles | the same function, in a part that is switched off |
+| demoTiles folder | A piece of 800 by 800 cells of PASDA's tile 26001940PAN, around the Penn State test track, for the demos | fcn_DEMImport_fillSampleTile (see Documents/Documentation_DEMImport_buildingTheData.md, section 5) |
 | XMLexamples folder | Examples of the different kinds of XML files that describe tiles, used by the tests | PASDA |
 
 ---
 
 ## Getting Started
 
-* Start with script_demo_DEMImport.m in the root folder: cases 10004 to 10007 show how the limits file is loaded and used.
+* Start with script_demo_DEMImport.m in the root folder: demo 2 (findTiles) shows how the limits file is loaded and used.
 
 ---
 

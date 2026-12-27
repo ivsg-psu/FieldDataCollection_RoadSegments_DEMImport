@@ -51,6 +51,10 @@ function h_geoplot = fcn_DEMImport_plotLatLonLimits(limitsLatLon, varargin)
 % 2026_04_10 by S. Brennan
 % - In fcn_DEMImport_plotLatLonLimits
 %   % * First write of function
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_plotLatLonLimits
+%   % * Moved to IVSG template v1.10: plotting names its axes or figure
 
 
 % TO-DO:
@@ -191,14 +195,15 @@ LLplotData = reshape(temp,2,[])';
 
 if flag_do_plots == 1
 
-	fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
+	h_limits = fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
+	mapAxes = ancestor(h_limits(1),'geoaxes');
 
 	minLatLon = min(LLplotData,[],1,'omitmissing');
 	maxLatLong = max(LLplotData,[],1,'omitmissing');
 
-	geolimits([minLatLon(1) maxLatLong(1)], [minLatLon(2) maxLatLong(2)]);
-	currentZoom = get(gca,'ZoomLevel');
-	set(gca,'ZoomLevel',currentZoom-2);
+	geolimits(mapAxes,[minLatLon(1) maxLatLong(1)], [minLatLon(2) maxLatLong(2)]);
+	currentZoom = get(mapAxes,'ZoomLevel');
+	set(mapAxes,'ZoomLevel',currentZoom-2);
 end
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

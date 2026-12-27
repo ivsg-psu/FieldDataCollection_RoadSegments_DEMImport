@@ -67,6 +67,8 @@ function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_buildLatLonLimitFiles
+%   % * Moved to IVSG template v1.10: plotting names its axes or figure
+% - In fcn_DEMImport_buildLatLonLimitFiles
 %   % * Corrected the header: the order of the feet limits
 
 % TO-DO:
@@ -308,7 +310,11 @@ if flag_do_plots && ~isempty(LatLonLimits)
         LLdataToPlot(rowsToFillStart:rowsToFillEnd,:) = LLplotData;
     end
 
-    thisFigureData = get(gcf,'UserData');
+    figureHandle = findobj(groot,'Type','figure','Number',figNum);
+    if isempty(figureHandle)
+        figureHandle = figure(figNum);
+    end
+    thisFigureData = get(figureHandle,'UserData');
 
     if isempty(thisFigureData) || ~isvalid(thisFigureData.h_active) || ~isvalid(thisFigureData.h_inactive)
         clear plotFormat
@@ -329,9 +335,9 @@ if flag_do_plots && ~isempty(LatLonLimits)
         userData = struct;
         userData.h_active = h_active;
         userData.h_inactive = h_inactive;
-        set(gcf,'UserData',userData);
+        set(figureHandle,'UserData',userData);
     else
-        userData = get(gcf,'UserData');
+        userData = get(figureHandle,'UserData');
         h_active = userData.h_active;
         h_inactive = userData.h_inactive;
         oldXData = get(h_active,'LatitudeData');
