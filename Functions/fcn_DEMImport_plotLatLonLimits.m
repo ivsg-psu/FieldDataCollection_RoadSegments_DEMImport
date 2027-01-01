@@ -29,7 +29,9 @@ function h_geoplot = fcn_DEMImport_plotLatLonLimits(limitsLatLon, varargin)
 %
 % OUTPUTS:
 %
-%      h_geoplot: the handle to the geoplot result
+%      h_geoplot: the handle of the plotted line, so that it can be changed
+%      afterwards, for example: set(h_geoplot,'LineWidth',5). In fast mode
+%      (figNum of -1) nothing is plotted, and it is empty.
 %
 % DEPENDENCIES:
 %
@@ -60,6 +62,12 @@ function h_geoplot = fcn_DEMImport_plotLatLonLimits(limitsLatLon, varargin)
 % - In fcn_DEMImport_plotLatLonLimits
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_plotLatLonLimits
+%   % * Fixed bug where the output was always 0, not the handle of the plot
+%   %   % (B001)
+%   % * Fixed bug where a figure opened in fast mode (B002)
 
 % TO-DO:
 % 
@@ -130,8 +138,9 @@ if 2 <= nargin
 end
 
 
-% Default is to make a plot - this starts the plotting process
-flag_do_plots = 1;
+% Default is to make a plot, since that is what this function is for. In fast
+% mode there is no plot.
+flag_do_plots = (0==flag_max_speed);
 figNum = []; % Initialize the figure number to be empty
 if (0==flag_max_speed) && (3<= nargin)
     temp = varargin{end};
@@ -145,7 +154,7 @@ end
 
 % Is the figure number still empty? If so, then we need to open a new
 % figure
-if isempty(figNum)
+if flag_do_plots && isempty(figNum)
     % create new figure with next default index
     figNum = figure;
 end
@@ -162,7 +171,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Initialize the output
-h_geoplot = 0;
+h_geoplot = [];
 
 % Reshape matrix so that it makes boxes out of each limit corner
 LLplotDataReshaped = [...
@@ -199,8 +208,8 @@ LLplotData = reshape(temp,2,[])';
 
 if flag_do_plots == 1
 
-	h_limits = fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
-	mapAxes = ancestor(h_limits(1),'geoaxes');
+	h_geoplot = fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
+	mapAxes = ancestor(h_geoplot(1),'geoaxes');
 
 	minLatLon = min(LLplotData,[],1,'omitmissing');
 	maxLatLong = max(LLplotData,[],1,'omitmissing');

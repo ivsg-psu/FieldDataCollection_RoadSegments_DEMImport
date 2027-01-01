@@ -29,6 +29,11 @@
 % - In script_test_fcn_DEMImport_queryElevations
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevations
+%   % * With a figure number, the points must be drawn; the checks expected no
+%   %   % plot, which was the bug (B003)
 
 % TO-DO:
 %
@@ -140,9 +145,8 @@ assert(isnumeric(queriedElevationsInMeters));
 % 
 % assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
 
 
 %% DEMO case: show query using test track data, using local zip folders
@@ -225,9 +229,8 @@ assert(isequal(size(queriedElevationsInMeters),size(trueAltitude_InMeters)));
 % Check variable values
 assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
 
 %% DEMO case: show query using test track data, using local zip folders and multiple returns
 figNum = 10003;
@@ -308,9 +311,8 @@ assert(isequal(size(queriedElevationsInMeters),size(trueAltitude_InMeters)));
 % Check variable values
 assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
 
 %% DEMO case: show query using PennDOT segment data
 figNum = 10004;
@@ -667,9 +669,8 @@ assert(isnumeric(queriedElevationsInMeters));
 % Check variable sizes
 assert(isequal(size(queriedElevationsInMeters),size(LLdata(:,1))));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
 
 %% TEST case: Test with points on edge of tile (throws bugs)
 figNum = 20003;
@@ -751,9 +752,8 @@ assert(isequal(size(queriedElevationsInMeters),size(trueAltitude_InMeters)));
 % Check variable values
 assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
 
 %% TEST case: optional inputs work in every mode, with two made-up tiles
 figNum = 20004;

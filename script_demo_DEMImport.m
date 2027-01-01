@@ -86,6 +86,9 @@
 % 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Template v1.11: a fourth demo, laserScan; test scripts in the template's
 %   % layout; these notes moved to the release-notes file
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Ten bugs fixed, checked on real PASDA files
 
 % TO-DO:
 %
@@ -99,16 +102,6 @@
 %   % * Need to allow user to input margin of search, with a good
 %   %   % suggestion. Margin should be at least he size of the DEM box width in
 %   %   % the PASDA data
-%
-% 2026_04_15 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * If user selects 'first' as method, it still seems to loop through
-%   %   % ALL the DEM files, which can be VERY slow. Needs to only use first
-%   %   % valid DEM and then stop looping
-%
-% 2026_04_22 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * Need some type of graphical output, not print statements
 
 
 %% Make sure we are running out of root directory

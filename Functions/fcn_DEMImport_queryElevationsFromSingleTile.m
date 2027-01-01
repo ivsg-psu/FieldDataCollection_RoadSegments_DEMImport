@@ -127,6 +127,14 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 % - In fcn_DEMImport_queryElevationsFromSingleTile
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevationsFromSingleTile
+%   % * The tile is unzipped into a folder of its own, removed at the end, not
+%   %   % into TempExtract in the current folder (B007)
+%   % * In the plot, the queried points can be seen, and heights are elevations
+%   %   % above sea level, not meters above the base station (B010)
+%   % * An empty or damaged zip file is named in the error (B012)
 
 % TO-DO:
 %
@@ -229,8 +237,10 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Extract limits and unzip results without deleting extracted contents
-[limitsLatLon, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+% Extract limits and unzip results without deleting extracted contents. The
+% folder with the contents is removed when this function ends.
+[limitsLatLon, ~, tmpFolder] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+cleanupObject = onCleanup(@() rmdir(tmpFolder, 's'));
 
 if 1==0
     clear plotFormat
@@ -256,12 +266,12 @@ end
 
 % Build tif filename from local zip name
 [~, zipNameNoExt, ~] = fileparts(localZipFilePath);
-tmpFolder = fullfile(pwd,'TempExtract');
 tifFileName = [zipNameNoExt '.tif'];
 DEM_TIFF_filename = fullfile(tmpFolder, tifFileName);
 
 if ~exist(DEM_TIFF_filename,'file')
-    error('Expected extracted DEM tif not found:\n%s', DEM_TIFF_filename);
+    error('DEMImport:noGridInZip', ...
+        'This zip file is empty or damaged: it holds no elevation grid named %s.\n%s', tifFileName, localZipFilePath);
 end
 
 % Read DEM (GeoTIFF)
@@ -522,30 +532,31 @@ if flag_do_plots
 
     gps_object = GPS(reference_latitude, reference_longitude, reference_altitude);
 
-    [Epatch, Npatch, Upatch, trackDEM_ENU] = fcn_INTERNAL_plotQueryPatchAndPoints(Z, Rmap, projCRS, queryLatLon, elevationsInMeters, gps_object);
+    [Epatch, Npatch, patchElevations, trackDEM_ENU] = fcn_INTERNAL_plotQueryPatchAndPoints(Z, Rmap, projCRS, queryLatLon, elevationsInMeters, gps_object);
 
     % Plot 3D DEM patch with tracks
     figureHandle = figure(figNum);
     clf(figureHandle);
     axesHandle = axes('Parent',figureHandle);
 
-    surf(axesHandle, Epatch, Npatch, Upatch, Upatch, 'EdgeColor', 'none');
+    % The ground is drawn a little see-through, and looked at from higher up than
+    % usual, so that no hill hides a point
+    surf(axesHandle, Epatch, Npatch, patchElevations, patchElevations, 'EdgeColor', 'none', 'FaceAlpha', 0.7);
     hold(axesHandle,'on');
-    plot3(axesHandle, trackDEM_ENU(:,1), trackDEM_ENU(:,2), trackDEM_ENU(:,3), ...
-        'g.', 'LineWidth', 2, 'MarkerSize', 18);
+    plot3(axesHandle, trackDEM_ENU(:,1), trackDEM_ENU(:,2), elevationsInMeters, ...
+        'o', 'MarkerSize', 8, 'MarkerFaceColor', 'r', 'MarkerEdgeColor', 'w');
 
     % axis equal;
-    xlabel(axesHandle,'East [m]');
-    ylabel(axesHandle,'North [m]');
-    zlabel(axesHandle,'Up [m]');
-    % title('Local DEM patch with query points and elevation');
+    xlabel(axesHandle,'East of the test track base station [m]');
+    ylabel(axesHandle,'North of the test track base station [m]');
+    zlabel(axesHandle,'Elevation above sea level [m]');
     grid(axesHandle,'on');
-    view(axesHandle,3);
+    view(axesHandle,-37.5,60);
     camlight(axesHandle,'headlight');
     lighting(axesHandle,'phong');
     colorBar = colorbar(axesHandle);
-    colorBar.Label.String = 'Up [m]';
-    legend(axesHandle,'DEM patch','DEM-sampled points','Location','best');
+    colorBar.Label.String = 'Elevation above sea level [m]';
+    legend(axesHandle,'Ground, from the tile','Queried points','Location','northeast');
 
 end
 
@@ -567,7 +578,10 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-function [Epatch, Npatch, Upatch, trackDEM_ENU] = fcn_INTERNAL_plotQueryPatchAndPoints(Z, Rmap, projCRS, queryLatLon, elevationsInMeters, gps_object)
+%% fcn_INTERNAL_plotQueryPatchAndPoints
+function [Epatch, Npatch, patchElevations, trackDEM_ENU] = fcn_INTERNAL_plotQueryPatchAndPoints(Z, Rmap, projCRS, queryLatLon, elevationsInMeters, gps_object)
+% The ground around the queried points, for plotting: where each cell is, east
+% and north of the base station, and its elevation [m]
 
 reference_latitude = 40.86368573;
 reference_longitude = -77.83592832;
@@ -600,6 +614,7 @@ patchMask = latGrid >= lat_min_local & latGrid <= lat_max_local & ...
 
 if ~any(patchMask(:))
     warning('No DEM cells found in local patch for plotting.');
+    Epatch = nan(2); Npatch = nan(2); patchElevations = nan(2); trackDEM_ENU = nan(1,3);
     return;
 end
 
@@ -631,11 +646,11 @@ DEMpatch_ENU = gps_object.WGSLLA2ENU( ...
 % Separate patch grids for plotting
 Epatch = nan(size(latPatch));
 Npatch = nan(size(latPatch));
-Upatch = nan(size(latPatch));
+patchElevations = nan(size(latPatch));
 
 Epatch(goodPatch) = DEMpatch_ENU(:,1);
 Npatch(goodPatch) = DEMpatch_ENU(:,2);
-Upatch(goodPatch) = DEMpatch_ENU(:,3);
+patchElevations(goodPatch) = Zpatch_m(goodPatch);
 
 %% Convert DEM-sampled track to ENU
 trackDEM_ENU = gps_object.WGSLLA2ENU( ...

@@ -102,6 +102,11 @@ function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = 
 % - In fcn_DEMImport_queryElevations
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevations
+%   % * Fixed bug where nothing was drawn when a figure number was given: the
+%   %   % points are now on a map, colored by elevation (B003)
 
 % TO-DO:
 %
@@ -307,12 +312,18 @@ else
     newMatchingTileIndexMatrix(~isnan(newMatchingTileIndexMatrix)) = newIndex(matchingTileIndexMatrix(~isnan(matchingTileIndexMatrix)));
     newOverlappingZipPaths = overlappingZipPaths(flagTileWasUsed);
 
+    % If a figure number is given, the next function draws the points on a map
+    plotFigNum = -1;
+    if flag_do_plots
+        plotFigNum = figNum;
+    end
+
     %%%%%%%%%%%
     % Step 4: query elevations from matched tiles
     [mergedElevations, rawElevationMatrix, queryStatus] = ...
         fcn_DEMImport_queryElevationsFromMatchedTiles( ...
         queryLatLon, newMatchingTileIndexMatrix, newOverlappingZipPaths, ...
-        mergeMethod, localRootFolder, -1);
+        mergeMethod, localRootFolder, plotFigNum);
 end
 
 % Say so if some points did not get an elevation. Points given as NaN, used
@@ -335,24 +346,7 @@ end
 %                            __/ |
 %                           |___/
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if flag_do_plots
-
-    % figure(figNum);
-    % close(figNum);
-
-    % For debugging
-    if 1==0
-        fprintf(1,'\nMerged elevations:\n');
-        disp(mergedElevations);
-
-        fprintf(1,'\nRaw elevation matrix:\n');
-        disp(rawElevationMatrix);
-
-        fprintf(1,'\nNumber of valid elevations per point:\n');
-        disp(queryStatus.numValidElevationsPerPoint);
-    end
-
-end
+% The plot is drawn in step 4, by fcn_DEMImport_queryElevationsFromMatchedTiles
 
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

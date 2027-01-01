@@ -2,7 +2,7 @@
 
 *What had to change to bring this repo to the current template and to prepare it for a release. Work items W014 (v1.10) and W016 (v1.11). Sections 1 to 4 are the list for v1.10; section 6 is v1.11.*
 
-**Status:** v1.10 BUILT, 2026-12-27 (Kit Q392 A; D005). v1.11 BUILT, 2026-12-31 (Kit Q433; D006). Left: C17 (waits for Q009).
+**Status:** v1.10 BUILT, 2026-12-27 (Kit Q392 A; D005). v1.11 BUILT, 2026-12-31 (Kit Q433; D006). C17 done 2027-01-01 (Q009 A).
 
 ## Review now
 - T002: the four demos on screen; T003: the functions by hand (section "Tests for the user").
@@ -40,7 +40,7 @@ Strength: MUST and SHOULD as in skill `matlab-ivsg-style`. "Waits" = waits for S
 | C14 | files brought to the template's layout | Template version line in each such file | template v1.3 | SHOULD |
 | C15 | README.md | Dependencies, the menu, the DemoScripts folder; a "Release notes" section and a "Making a release" pointer. Its own layout stays | KIT-D050 | MUST |
 | C16 | Images/README_IMAGES.md | New; pictures named after their use, for example `README_testTrack.png` for the README's picture | template v1.4, v1.6 | MUST |
-| C17 | Images/, Documents/, repo root | The Laps pictures, slides and checklist, `tempXML.xml`, `tempDownloadOfDEM.zip.html`: the same files as Q009. Also `Images/fcn_DEMImport_ImportDEMsFromPAMAP.png`, which the new README no longer shows | Images keeps only pictures in use | **Waits** |
+| C17 | Images/, Documents/, repo root | The Laps pictures, slides and checklist, `tempXML.xml`, `tempDownloadOfDEM.zip.html`: the same files as Q009. Also `Images/fcn_DEMImport_ImportDEMsFromPAMAP.png`, which the new README no longer shows | Images keeps only pictures in use | Done 2027-01-01, except the picture named last, which was not in Q009 |
 | C18 | script_demo_DEMImport.m | Revision history: at release time, the full notes are cut into the README | "Making a release" | MUST |
 
 No function, input or result changes its name or meaning on this list. The XML reader still writes `tempXML.xml` in the current folder; writing it to the temporary folder is part of C17.
@@ -66,11 +66,11 @@ Each plays as panels: goal, setup, steps, summary. No dotted lines, and a unit o
 5. C15, C16, C14; C17 when Sean has answered.
 
 ## 5. Before a release
-Not ready. No release of a repo with known bugs, and a function that does not fully work, or works poorly in a person's hands, is a bug (Sean, 2026-12-30; relayed by the Kit). The open bugs are B001 to B010 in `Documents/Claude/work_queue.md`. Also open:
+Not ready. No release of a repo with known bugs, and a function that does not fully work, or works poorly in a person's hands, is a bug (Sean, 2026-12-30; relayed by the Kit). No bug is known to be open since 2027-01-01 (B001 to B012 are closed; `Documents/Claude/work_queue.md`). Still open:
 - Nobody has tried the demos or the functions by hand: T002, T003.
 - The install part of the main demo was not run by Claude, since it would download libraries. T002 runs it.
-- T001: Sean's review of the README. Q009: the leftover files.
-- The release check, which runs every test script, passes only with the PASDA files present (Q008).
+- T001: Sean's review of the README.
+- The release check, which runs every test script, needs real PASDA files in `LargeData`; ten tiles for one test are still missing (W018).
 
 ## 6. From v1.10 to v1.11 (2026-12-31, W016)
 - **Demos:** the three demos already had solid lines only, and a unit on every axis and number, so only their version line changed.
@@ -91,17 +91,18 @@ Not ready. No release of a repo with known bugs, and a function that does not fu
   root = fullfile(pwd,'Data','demoTiles');
   z = {'\download\DEM\North\testTrackPAN_dem.zip'};
   limits = fcn_DEMImport_extractLimitsFromZipFile(fullfile(root,z{1}), 11)
-  elevation = fcn_DEMImport_queryElevations([40.8623 -77.8365], limits, z, {'\DEM\'}, 'first', root, [])
-  elevation = fcn_DEMImport_queryElevationsFromSingleTile(fullfile(root,z{1}), [40.8623 -77.8365], 'extrapolate', 12)
+  elevation = fcn_DEMImport_queryElevations([40.8623 -77.8365], limits, z, {'\DEM\'}, 'first', root, 12)
+  elevation = fcn_DEMImport_queryElevationsFromSingleTile(fullfile(root,z{1}), [40.8623 -77.8365], 'extrapolate', 13)
   elevation = fcn_DEMImport_queryElevations([40.8623 -77.8365], LatLonLimits, zipPaths)
   ```
-  Judge: are figures 11 and 12 useful, and is it clear what they show? The last line stops on purpose if the full tile is not in `LargeData`: does its message tell you what to do? (The main function draws nothing when it is given a figure number: that is bug B003.)
+  Judge: are figures 11, 12 and 13 useful, and is it clear what they show? (12 is new, 13 is redrawn.) The last line stops on purpose if the full tile is not in `LargeData`: does its message tell you what to do?
 
 ## Open questions
-- Q009 (leftover files): full text in `Documents/Claude/work_queue.md`, "Waiting on the user".
+- None.
 
 ## Change log
 - 2026-12-27 04:47, Claude: first version, after the Kit's request of 4:46 AM.
 - 2026-12-27 about 05:00, Sean Brennan (Kit Q392 A, relayed by the Kit): template work approved for five repos, this one among them, without a yes for each list. Q010 is closed by this. Names, inputs and results of library functions stay.
 - 2026-12-27, Claude: C1 to C16 built and tested, hidden. The demo tile is a cut of 800 by 800 cells, 1.1 MB, and gives the same elevations as the full tile at all 12 test track points.
 - 2026-12-31, Claude: section 6 (v1.11), T002 for four demos, T003 added.
+- 2027-01-01, Sean Brennan: Q009 A, the leftover files may go. Claude: C17 done; bugs closed; T003 with the new plot.

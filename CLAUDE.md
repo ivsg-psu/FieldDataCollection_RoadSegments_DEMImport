@@ -13,12 +13,12 @@
 ## Git
 - GitHub: ivsg-psu/FieldDataCollection_RoadSegments_DEMImport
 - **Git mode: branch mode**   <!-- "branch mode" (default: Claude commits and pushes only claude/… branches; the repo owner merges into main) or "owner commits" (opt-out: Claude never commits). The two modes differ in .claude/settings.json. To switch modes, the repo owner runs the kit's update_repo_kit.ps1 -GitMode branch (or owner): it changes this line and the settings together, keeping the repo's own rules. Details: skill git-workflow. -->
-- File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand: waiting on Sean (Q002; the git-ignored `LargeData/README_rclone_locations.txt` names two copies, dated 2026-12-04); Claude reminds them after major data changes and weekly.
+- File sizes: under 20 MB may be committed; over 20 MB goes to `LargeData/` (never committed) unless the repo owner approves an exception, recorded in `Documents/Claude/style_exceptions.md` (KIT-D030). (GitHub warns at 50 MB and refuses 100 MB.) `LargeData/` is backed up by the repo owner, by hand, on Penn State OneDrive and a 6 TB drive at home (D002; `LargeData/README_rclone_locations.txt`); Claude reminds them after major data changes and weekly.
 
 ## Purpose
-MATLAB library that downloads Digital Elevation Maps (DEMs) of Pennsylvania from the PASDA website and gives the ground elevation at latitude/longitude points, since vehicle GPS data often lacks usable altitude (from README.md "About The Project"; script_demo_DEMImport.m:15-17). Main entry point: `fcn_DEMImport_queryElevations`, which picks the tiles that hold the points, downloads the missing ones and merges the results (from Functions/fcn_DEMImport_queryElevations.m:203-291). For whom: waiting on Sean (Q001).
+MATLAB library that downloads Digital Elevation Maps (DEMs) of Pennsylvania from the PASDA website and gives the ground elevation at latitude/longitude points, since vehicle GPS data often lacks usable altitude (from README.md "About The Project"). Main entry point: `fcn_DEMImport_queryElevations`, which picks the tiles that hold the points, reads them and merges the results. For whom: anyone in the group (goals G1 and G2 in `work_queue.md`; Q001 A, D002).
 
-State: in development, "alpha testing" (from README.md "Major release versions"). By reading, the demo stops at line 446 (W001).
+State: in development, alpha testing; no GitHub release yet. Follows the IVSG template release named in the header of `script_demo_DEMImport.m`. Open bugs: `work_queue.md`.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -27,44 +27,44 @@ State: in development, "alpha testing" (from README.md "Major release versions")
 - Using the Claude app instead of Claude Code: paste `Documents/Claude/claude_app_project_instructions.md` into the app project's instructions.
 
 ## Commands
-Read, not run (2026-12-27). Look at Gotchas first: running these downloads files and writes in the repo.
-- Demo: `script_demo_DEMImport` from the repo root; it also installs the dependencies into `Utilities/` (from script_demo_DEMImport.m:258-337). Stops at line 446 (W001).
-- Full test suite: `fcn_DebugTools_testRepoForRelease('_DEMImport_', 999999)`, switched off in the demo (from script_demo_DEMImport.m:363-368). It runs every `script_test_fcn_*` in `Functions/`; several need the `G:` drive (W006).
-- One function: `script_test_fcn_DEMImport_<name>` in `Functions/`, from the repo root, after the install part of the demo (from README.md "Examples").
-- Rebuild the tile limits: `fcn_DEMImport_buildLatLonLimitFiles`, 8 to 12 hours, needs the downloaded tiles (from script_demo_DEMImport.m:448-502).
-- Rebuild the PASDA listing: `fcn_DEMImport_scrapePASDA`, 30 minutes or more; it waits for a key press, so it cannot run in a batch (from Functions/fcn_DEMImport_scrapePASDA.m:167-168).
+Look at Gotchas first.
+- Demo: `script_demo_DEMImport` from the repo root: installs the dependencies into `Utilities/`, then opens a menu of four demos (`DemoScripts/`). The install part has not been run by Claude.
+- Full test suite, before a release: `fcn_DebugTools_testRepoForRelease`, switched off in the demo's section "Check if repo is ready for release". It passes only with some real PASDA files in `LargeData/` (W018).
+- One function: `script_test_fcn_DEMImport_<name>` in `Functions/`, from the repo root, after the install part of the demo.
+- Template check: skill `merge-and-release` §2; it looks at committed files only.
+- The long jobs (list the PASDA website, download 9 TB, read the tiles' limits): `Documents/Documentation_DEMImport_buildingTheData.md`. Never without a yes from Sean.
 
 ## Layout (only what differs from the profile's standard)
-- `Functions/DEPRECATED/`: older importers and trial scripts; not tested by the suite (from the file list; the suite lists `Functions/*.*` only).
-- `Data/`: tile limits, the PASDA listing, PennDOT road points, sample XML files in `XMLexamples/` (from the file list and script_demo_DEMImport.m:396, 465, 643).
-- `XMLsWithProblems/`: tile XML files the limit reader could not parse, copied there by the code (from Functions/fcn_DEMImport_extractLatLonLimitsFromXML.m:276-287).
-- `TempExtract/` (git-ignored): the last tile unzipped; deleted and remade on every query (from Functions/fcn_DEMImport_extractLimitsFromZipFile.m:180-187).
-- `LargeData/` (git-ignored): downloaded tiles, mirroring PASDA's `download/` tree (from Functions/fcn_DEMImport_ensureLocalZipFromPASDAPath.m:161-167).
+- `Functions/DEPRECATED/`: older importers, trial scripts and the old laser-scan pictures; not tested by the suite.
+- `Data/`: tile limits, the PASDA listing, PennDOT road points, sample XML files, and `demoTiles/`, a small piece of a real tile for the demos (each explained in `Data/README_DATA.md`).
+- `XMLsWithProblems/`: tile XML files the limit reader could not parse, copied there by the code.
+- `LargeData/` (git-ignored): downloaded files, in the same folders as on the PASDA website, from `download/` down (Sean, Q015).
 
 ## Single sources ("one list in one place")
-- Which tile covers which area: `Data/latlonLimits_pamap_lidar.mat` (`LatLonLimits`, `zipPaths`, `FtLimits`), made by `fcn_DEMImport_buildLatLonLimitFiles` (from script_demo_DEMImport.m:465-500).
-- What PASDA offers for download: `Data/scrapeDirectoryResultPASDA.mat`, made by `fcn_DEMImport_scrapePASDA` (from Functions/fcn_DEMImport_scrapePASDA.m:257-258).
-- XML layouts the limit reader knows: the four numbered blocks in Functions/fcn_DEMImport_extractLatLonLimitsFromXML.m:162-196.
-- Libraries to install: script_demo_DEMImport.m:284-301; `dependencies.json` is a second, different list (W010).   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
+- Which tile covers which area: `Data/latlonLimits_pamap_lidar.mat` (`LatLonLimits`, `zipPaths`, `FtLimits`), made by `fcn_DEMImport_buildLatLonLimitFiles`.
+- What PASDA offers for download, with sizes: `Data/scrapeDirectoryResultPASDA.mat`, made by `fcn_DEMImport_scrapePASDA`.
+- XML layouts the limit reader knows: the four numbered blocks at the start of the main code of `fcn_DEMImport_extractLatLonLimitsFromXML`.
+- Demos in the menu: `demoList` in `script_demo_DEMImport.m`. What changed and when: `Documents/Documentation_DEMImport_ReleaseNotes.md`.
+- Libraries to install: `dependencies.json`.   <!-- Other files point to the list instead of copying it (example: "what never goes to the student repo: README.md, 'What stays in this repo'"). -->
 
 ## Conventions for this repo
-Stated in the code; Sean's confirmation is Q005.
-- Points: [latitude longitude] in degrees; returned elevations in meters. Tiles are in feet, Pennsylvania State Plane North (EPSG 2271) or South (EPSG 2272) (from Functions/fcn_DEMImport_queryElevationsFromSingleTile.m:21, 44, 317, 624-634).
-- Elevations are heights above sea level, not GPS (ellipsoid) heights: the tests subtract `egm96geoid` from the GPS altitude before comparing, and accept 1 m (from Functions/script_test_fcn_DEMImport_queryElevationsFromSingleTile.m:87-89, 120).
-- Latitude/longitude limits: [lat_low lat_high lon_low lon_high] (from Functions/fcn_DEMImport_buildLatLonLimitFiles.m:33-34).
-- Feet limits: the code returns [south north west east]; three headers say [west east south north] (W008) (from Functions/fcn_DEMImport_extractLatLonLimitsFromXML.m:466-469, 533).
-- Plots: East-North-Up in meters around the test track base station, 40.86368573, -77.83592832, 344.189 m (from script_demo_DEMImport.m:350-352).
-- `figNum` is the last input; -1 means fast mode, no checks, no plots; -2 in `extractLimitsFromZipFile` keeps the unzipped files (from Functions/fcn_DEMImport_extractLimitsFromZipFile.m:14-18).
-- MATLAB: the README's "2020b or higher" is too old for the demo, which uses `omitmissing` (R2023a, from memory) (from script_demo_DEMImport.m:826). Toolboxes: Mapping, Lidar, Computer Vision (UNCONFIRMED, inferred from the functions called).
+Points and elevations confirmed by Sean (Q005, D002).
+- Points: [latitude longitude] in degrees; returned elevations in meters. Tiles are in feet, Pennsylvania State Plane North (EPSG 2271) or South (EPSG 2272).
+- Elevations are heights above sea level, not GPS (ellipsoid) heights: the tests subtract `egm96geoid` from the GPS altitude before comparing, and accept 1 m. Point 10 of the test track is on a bridge, so the ground there is 6.5 m below the road (Sean, Q014).
+- Latitude/longitude limits: [lat_low lat_high lon_low lon_high]. Feet limits: [south north west east].
+- The 3D plot of a tile: meters east and north of the test track base station (40.86368573, -77.83592832), height as elevation above sea level.
+- `figNum` is the last input; -1 means fast mode, no checks, no plots; -2 in `extractLimitsFromZipFile` keeps the unzipped files and gives their folder as the third output.
+- Names, inputs and results of library functions change only with a yes from Sean (D005, D006).
+- MATLAB R2023a or higher, tested in R2025b. Toolboxes: Mapping; Lidar and Computer Vision only for laser scan files (from README.md "Installation").
 
 ## Related repos
 - Change requests to any repo go to the shared folder `%USERPROFILE%\Desktop\Claude\Requests\<that repo>\`, never into that repo (skill `change-requests`, KIT-D052).   <!-- kit line: update_repo_kit.ps1 keeps it current -->
-- DebugTools (`Errata_Tutorials_DebugTools`): installer, input checks, test runner (from script_demo_DEMImport.m:280-329, 367).
-- PlotRoad (`FieldDataCollection_VisualizingFieldData_PlotRoad`): map plots, `fcn_plotRoad_plotLL` (from Functions/fcn_DEMImport_plotLatLonLimits.m:194).
-- GPSClass (`FieldDataCollection_GPSRelatedCodes_GPSClass`): the `GPS` class, for the 3D plot of a tile (from Functions/fcn_DEMImport_queryElevationsFromSingleTile.m:488).
-- PathClassLibrary and GetUserInputPath: installed by the demo, but no call found in `Functions/` or the demo (from script_demo_DEMImport.m:288, 292).
-- PennDOTSHP: source of the PennDOT road points in `Data/` (from script_demo_DEMImport.m:648).
-- Which repos use DEMImport: waiting on Sean (Q006).
+- Templates (`Errata_MATLAB_Templates`): the layout, the bootstrap block and the three demo helpers, which are copies: fixes go there first.
+- DebugTools (`Errata_Tutorials_DebugTools`): installer and release check.
+- PlotRoad (`FieldDataCollection_VisualizingFieldData_PlotRoad`): map plots, `fcn_plotRoad_plotLL`.
+- GPSClass (`FieldDataCollection_GPSRelatedCodes_GPSClass`): the `GPS` class, for the 3D plot of a tile.
+- PennDOTSHP: source of the PennDOT road points in `Data/`.
+- Repos that use DEMImport: none found among 82 public repos; private ones were not searched (RepoCensus, 2026-12; Q006).
 
 ## Glossary
 - PASDA: the Pennsylvania website the elevation data is downloaded from, pasda.psu.edu (from README.md).
@@ -73,16 +73,13 @@ Stated in the code; Sean's confirmation is Q005.
 - Interpolate / extrapolate: inside the grid only, or also just past its edge, for points in the tile's stated limits but outside its grid (from Functions/fcn_DEMImport_queryElevationsFromSingleTile.m:25-36).
 
 ## Gotchas
-What running the code changes (all from reading):
-- Any elevation query deletes and remakes `TempExtract/` in the current folder, so two queries must never run at once from one folder (Functions/fcn_DEMImport_extractLimitsFromZipFile.m:181-187).
-- A query downloads each missing tile into `LargeData/` without asking (Functions/fcn_DEMImport_ensureLocalZipFromPASDAPath.m:196); the tests download too (Functions/script_test_fcn_DEMImport_queryElevationsFromSingleTile.m:63).
-- The XML reader overwrites the tracked `tempXML.xml` for one-line XML files (Functions/fcn_DEMImport_extractLatLonLimitsFromXML.m:219-220) and adds files to the tracked `XMLsWithProblems/` (line 284).
-- `fcn_DEMImport_importZipFromURL` writes `tempDownloadOfDEM.zip` in the current folder, then moves it to a `G:` path (Functions/fcn_DEMImport_ImportZipFromURL.m:170, 242-257).
-- `fcn_DEMImport_scrapePASDA` overwrites `Data/scrapeDirectoryResultPASDA.mat` (its line 258).
-- The demo remakes `Data/latlonLimits_pamap_lidar.mat` if that file is missing, an 8-hour run with no switch (script_demo_DEMImport.m:480-501).
-- The installer downloads libraries into `Utilities/` and replaces its own tracked copy (Installer/fcn_DebugTools_autoInstallRepos.m:430, 782); that change is expected.
-- The bulk download is 9 TB; its on/off switches (`if 1==0`) stay off unless Sean says so (script_demo_DEMImport.m:413-434).
+What running the code changes:
+- Nothing is downloaded unless `MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS` is '1' (D004); then a query loads each missing tile, about 22 MB, into `LargeData/`. Claude sets it only with a yes from Sean, for the files named.
+- The XML reader adds files to the tracked `XMLsWithProblems/` when it meets an unknown kind of XML file, if MATLAB is in the repo root.
+- `fcn_DEMImport_scrapePASDA` overwrites `Data/scrapeDirectoryResultPASDA.mat` when it lists the whole website.
+- The installer downloads libraries into `Utilities/` and replaces its own tracked copy; that change is expected.
 
 Other:
-- `G:\GitHubMirror\...` paths are written into functions and tests; they fit one computer (W006, Q007).
-- Tile `32001260PAS_dem` has wrong latitude limits at the source; only the limits file is corrected (script_demo_DEMImport.m:496-497; W004).
+- In a test run with `testsuite`, a section sees no variables of other sections; a check that accepts any error can then pass for the wrong reason (B011).
+- Tile `32001260PAS_dem` states wrong latitudes in its own file; the query uses the limits of the grid, and the limits file is corrected by hand.
+- A tile file of 0 bytes is normal for a square not flown that year, but not for a tile that the PASDA listing gives a size (B012).

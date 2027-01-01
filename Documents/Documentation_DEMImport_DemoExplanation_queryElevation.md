@@ -21,7 +21,7 @@ demoStartPanel = 4; script_demo_DEMImport_queryElevation
 | 2 of 6 | The setup: 12 points on the Penn State test track, on a map colored by height | The oval of the track can be seen in the ground |
 | 3 of 6 | The elevation at each point | From 361.7 m to 371.3 m above sea level |
 | 4 of 6 | The same points, as measured (green) and from the tile (red) | GPS heights are not heights above sea level: here the two differ by about 34 m, and the measured ones were converted |
-| 5 of 6 | The difference at each point | 11 of 12 points agree within 0.23 m; point 10 is 6.5 m lower |
+| 5 of 6 | The difference at each point | 11 of 12 points agree within 0.23 m; at point 10, on a bridge, the ground is 6.5 m lower |
 | 6 of 6 | The summary | One call gave all 12 elevations |
 
 ## The idea
@@ -35,7 +35,7 @@ elevationsInMeters = fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zi
 - `queryLatLon`: one row per point, [latitude longitude], in degrees.
 - `LatLonLimits` and `zipPaths`: the area each tile covers, and its file. For all of Pennsylvania they are in `Data/latlonLimits_pamap_lidar.mat`. The demo uses one small piece of a tile instead, so it needs no download.
 
-**Why is point 10 so far off?** The map holds the bare ground, measured from 2006 to 2008. In panel 2, a low passage crosses the track at point 10. The road probably crosses it on a bridge, which a map of the bare ground leaves out. This is a guess from the map, not checked on site.
+**Why is point 10 so far off?** The map holds the bare ground, measured from 2006 to 2008. At point 10 the road is on a bridge (Sean Brennan, 2027-01-01), which a map of the bare ground leaves out. In panel 2, the low passage below it can be seen crossing the track. So both heights are right: one is the road, the other the ground below.
 
 ## The last panel
 

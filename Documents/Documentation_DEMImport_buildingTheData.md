@@ -16,9 +16,13 @@
 - Run `script_demo_DEMImport` first, and stay in the root folder of the repo.
 
 ## 2. List all files on the PASDA website (30 minutes or more)
-It waits for a key press before it starts, and replaces `Data/scrapeDirectoryResultPASDA.mat`.
+It waits for a key press before it starts (not under `matlab -batch`), and replaces `Data/scrapeDirectoryResultPASDA.mat`. It reads web pages only, and downloads no files.
 ```
 scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(-1);
+```
+To list only one folder of the website, and save the list into a file of your choice:
+```
+countyList = fcn_DEMImport_scrapePASDA('https://www.pasda.psu.edu/download/adamscounty/', 'adamsCounty.mat');
 ```
 
 ## 3. Download the PAMAP data (9 TB, about 4 days)
@@ -28,7 +32,9 @@ load(fullfile('Data','scrapeDirectoryResultPASDA.mat'),'scrapeDirectoryResultPAS
 bigDrive = 'E:\DEMImport\LargeData\download';   % change this to your external drive
 fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResultPASDA, 'pamap', bigDrive, -1);
 ```
-As a safeguard, the function stops by itself when it expects to need more than 2 seconds. To run it, change `flag_keepGoing = 0;` in the function by hand.
+It shows the amount and the estimated time, and asks Y/N in the Command Window before it starts. To give the answer in advance, for example under `matlab -batch`, type `setenv('MATLABFLAG_DEMIMPORT_BULKCOPY_ANSWER','Y')` first.
+
+**Check a copy of these files by size.** An empty file (0 bytes) is normal for a square outside the area flown that year, but not for a tile that PASDA lists with data. A copy tool that skips files that exist (`rclone --ignore-existing`) never repairs such a file.
 
 ## 4. Read the area each tile covers (8 to 12 hours)
 Every zip file is unzipped, and the limits are read from the XML file in it. XML files that cannot be read are copied to `XMLsWithProblems/`.
@@ -47,7 +53,7 @@ save(fullfile('Data','latlonLimits_pamap_lidar.mat'), 'LatLonLimits', 'zipPaths'
 `Data/demoTiles/download/DEM/North/testTrackPAN_dem.zip` is a piece of 800 by 800 cells (2560 by 2560 feet) cut from PASDA's tile 26001940PAN, around the Penn State test track. Its elevations are those of the full tile. It was written with `fcn_DEMImport_fillSampleTile`, with `LowerLeftFt = [1943990.4 252828.8]` and `TileSizeFt = 2560`.
 
 ## Plan
-- W013: a start address and an output file as inputs of `fcn_DEMImport_scrapePASDA`, so that it can be tested.
+- None.
 
 ## Tests for the user
 - None.
@@ -57,3 +63,4 @@ save(fullfile('Data','latlonLimits_pamap_lidar.mat'), 'LatLonLimits', 'zipPaths'
 
 ## Change log
 - 2026-12-27, Claude: first version, from cases 10001, 10002 and 10004 of the old demo script.
+- 2027-01-01, Claude: the scan can start at any folder (B005); the bulk copy asks Y/N (B004); a note on empty files.

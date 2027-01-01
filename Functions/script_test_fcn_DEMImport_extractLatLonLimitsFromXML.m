@@ -16,6 +16,11 @@
 % - In script_test_fcn_DEMImport_extractLatLonLimitsFromXML
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_extractLatLonLimitsFromXML
+%   Added cases 20005 and 20006: a missing file, and nothing left in the
+%     % current folder (B006, B007)
 
 % TO-DO:
 %
@@ -254,6 +259,48 @@ for ith_file = 1:NfilesChecked
 		drawnow
 	end
 end
+
+%% TEST case: a file that does not exist gives NaN and a warning
+figNum = 20005;
+titleString = sprintf('TEST case: a file that does not exist gives NaN and a warning');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+lastwarn('');
+[limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML('noSuchFile.xml',(-1));
+[~, warningID] = lastwarn;
+assert(strcmp(warningID,'DEMImport:noXMLfile'));
+assert(isequal(size(limitsLatLon),[1 4]) && all(isnan(limitsLatLon)));
+assert(isequal(size(limitsFt),[1 4]) && all(isnan(limitsFt)));
+
+%% TEST case: nothing is left behind in the current folder
+figNum = 20006;
+titleString = sprintf('TEST case: nothing is left behind in the current folder');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A file that is one long line (it needs a work file), and one of an unknown
+% kind, read from a folder without an XMLsWithProblems folder
+testFolder = tempname;
+mkdir(testFolder);
+XMLtext = fileread(fullfile(pwd,'Data','XMLexamples','PAMAP_DEM_mosaic_Adams_1m.tif.xml'));
+XMLfileName = fullfile(testFolder,'oneLine.xml');
+fileID = fopen(XMLfileName,'w');
+fprintf(fileID,'%s',regexprep(XMLtext,'[\r\n]+',' '));
+fclose(fileID);
+fileID = fopen(fullfile(testFolder,'unknownKind.xml'),'w');
+fprintf(fileID,'<?xml version="1.0"?>\n<other>\n<thing>1</thing>\n</other>\n');
+fclose(fileID);
+oldFolder = cd(testFolder);
+cleanupObject = onCleanup(@() cd(oldFolder));
+goodLimits = fcn_DEMImport_extractLatLonLimitsFromXML(XMLfileName,(-1));
+unknownLimits = fcn_DEMImport_extractLatLonLimitsFromXML(fullfile(testFolder,'unknownKind.xml'),(-1));
+filesAfter = dir(testFolder);
+clear cleanupObject % goes back to the old folder
+rmdir(testFolder,'s');
+
+assert(~any(isnan(goodLimits)));
+assert(all(isnan(unknownLimits)));
+assert(isequal({filesAfter(~[filesAfter.isdir]).name},{'oneLine.xml','unknownKind.xml'}));
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

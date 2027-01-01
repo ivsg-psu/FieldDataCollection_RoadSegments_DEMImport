@@ -29,6 +29,12 @@
 % - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
+%   Real files are in the same folders as on the PASDA website
+%   % * Case 20004, the real tile with wrong limits: its checks are on (W004)
+%   % * Added cases 20007 and 20008 (B010, B012)
 
 % TO-DO:
 %
@@ -62,20 +68,9 @@ titleString = sprintf('DEMO case: Query test track LL points for elevation using
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
-
-% Zip file name
-fileName = '26001940PAN_dem.zip'; 
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-
-zipFile = fullfile(lasDirectory,fileName);
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 % LLA Data at the LTI test track (PennState)
 LLAdata = 10^2*[ ...
@@ -111,7 +106,7 @@ queryMode = 'Interpolate';
 % Assertions
 
 % Reference 
-[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -1);
 
 % Size checks
 assert(isequal(size(elevationsInMeters), [size(queryLatLon,1), 1]));
@@ -137,20 +132,9 @@ titleString = sprintf('DEMO case: Query test track LL points for elevation using
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
-
-% Zip file name
-fileName = '26001940PAN_dem.zip'; 
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-
-zipFile = fullfile(lasDirectory,fileName);
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 % LLA Data at the LTI test track (PennState)
 LLAdata = 10^2*[ ...
@@ -186,7 +170,7 @@ queryMode = 'Extrapolate';
 % Assertions
 
 % Reference 
-[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -1);
 
 % Size checks
 assert(isequal(size(elevationsInMeters), [size(queryLatLon,1), 1]));
@@ -234,7 +218,7 @@ figure(figNum); clf;
 localZipFilePath = fcn_DEMImport_ensureLocalZipFromPASDAPath('download\pamap\pamap_lidar\cycle1\DEM\North\2008\10000000\17002190PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 % Reference 
-[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -1);
 meanLatLon = [mean(limitsLatLon_ref(1,1:2)) mean(limitsLatLon_ref(1,3:4))];
 
 Nqueries = 100;
@@ -274,20 +258,9 @@ titleString = sprintf('TEST Case: Query tile with points near edges using INTERP
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
-
-% Zip file name
-fileName = '26001940PAN_dem.zip'; 
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-
-zipFile = fullfile(lasDirectory,fileName);
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 thisTileLimitsLatLon = [40.852772999999999  40.880246999999997 -77.853061999999994 -77.816872000000004];
 
@@ -314,7 +287,7 @@ queryMode = 'Interpolate';
 % Assertions
 
 % Reference 
-[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -1);
 
 % Size checks
 assert(isequal(size(elevationsInMeters), [size(queryLatLon,1), 1]));
@@ -339,20 +312,9 @@ titleString = sprintf('TEST Case: Query tile with points near edges using EXTRAP
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
-
-% Zip file name
-fileName = '26001940PAN_dem.zip'; 
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-
-zipFile = fullfile(lasDirectory,fileName);
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 thisTileLimitsLatLon = [40.852772999999999  40.880246999999997 -77.853061999999994 -77.816872000000004];
 
@@ -390,7 +352,7 @@ queryMode = 'Extrapolate';
 % Assertions
 
 % Reference 
-[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -1);
 
 % Size checks
 assert(isequal(size(elevationsInMeters), [size(queryLatLon,1), 1]));
@@ -415,7 +377,7 @@ figure(figNum); clf;
 localZipFilePath = fcn_DEMImport_ensureLocalZipFromPASDAPath('download\pamap\pamap_lidar\cycle1\DEM\South\2006\30000000\32001260PAS_dem.zip', fullfile(pwd,'LargeData'));
 
 % Reference 
-[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -1);
 limitsLatLon_ref(1,1:2)= [40.156390500000001  40.184612999999999];
 meanLatLon = [mean(limitsLatLon_ref(1,1:2)) mean(limitsLatLon_ref(1,3:4))];
 meanLatLon(1,1) = 40.172;
@@ -437,14 +399,17 @@ assert(isequal(size(elevationsInMeters), [size(queryLatLon,1), 1]));
 assert(isequal(size(insideTileFlag), [size(queryLatLon,1), 1]));
 assert(isequal(size(limitsLatLon), size(limitsLatLon_ref)));
 
-% % Limits check
-% assert(max(abs(limitsLatLon(:)-limitsLatLon_ref(:))) < 1e-12, 'limitsLatLon does not match extracted reference limits.');
-% 
-% % Query points check
-% assert(all(insideTileFlag),'Expected all test-track query points to be inside the chosen DEM tile.');
+% Limits check: the latitudes stated in the tile's file are wrong. The ones used
+% must be those of the grid, which were worked out by hand in April 2026
+assert(max(abs(limitsLatLon(1:2)-limitsLatLon_ref(1:2))) < 1e-4, 'limitsLatLon does not match the limits worked out by hand.');
+assert(max(abs(limitsLatLon(3:4)-limitsLatLon_ref(3:4))) < 0.002);
 
-% difference_InMeters = elevationsInMeters - 129.6037;
-% assert(all(abs(difference_InMeters) < 1.0,'all'));
+% Query points check: points within these limits, and only those, are inside,
+% and have an elevation that is possible in western Pennsylvania
+flagShouldBeInside = queryLatLon(:,1)>=limitsLatLon(1) & queryLatLon(:,1)<=limitsLatLon(2) & queryLatLon(:,2)>=limitsLatLon(3) & queryLatLon(:,2)<=limitsLatLon(4);
+assert(isequal(insideTileFlag,flagShouldBeInside));
+assert(sum(insideTileFlag) > 50);
+assert(all(elevationsInMeters(insideTileFlag) > 200 & elevationsInMeters(insideTileFlag) < 500));
 
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
@@ -505,6 +470,45 @@ for ith_case = 1:2
 end
 
 
+%% TEST case: the plot shows each queried point, at its elevation
+figNum = 20007;
+titleString = sprintf('TEST case: the plot shows each queried point, at its elevation');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = tempname;
+localZipFilePath = fullfile(testFolder,'99990001PAN_dem.zip');
+trueLimits = fcn_DEMImport_fillSampleTile(localZipFilePath, repmat(linspace(1000,1100,200),200,1));
+queryLatLon = [mean(trueLimits(1:2)) mean(trueLimits(3:4)); mean(trueLimits(1:2)) mean(trueLimits(3:4))+0.001];
+elevationsInMeters = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, 'interpolate', (figNum));
+rmdir(testFolder,'s');
+
+figHandle = findall(groot,'Type','figure','Number',figNum);
+pointsHandle = findobj(figHandle,'Type','line');
+surfaceHandle = findobj(figHandle,'Type','surface');
+assert(isscalar(pointsHandle) && isscalar(surfaceHandle));
+assert(max(abs(pointsHandle.ZData(:) - elevationsInMeters)) < 1e-9); % elevations, not heights above the base station
+assert(surfaceHandle.FaceAlpha < 1); % a point behind a hill can still be seen
+
+%% TEST case: an empty zip file is named in the error
+figNum = 20008;
+titleString = sprintf('TEST case: an empty zip file is named in the error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = tempname;
+mkdir(testFolder);
+localZipFilePath = fullfile(testFolder,'99990001PAN_dem.zip');
+fclose(fopen(localZipFilePath,'w'));
+caughtError = [];
+try
+    fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, [40.86 -77.83], 'interpolate', (-1));
+catch caughtError
+end
+rmdir(testFolder,'s');
+assert(isa(caughtError,'MException'));
+assert(strcmp(caughtError.identifier,'DEMImport:noGridInZip'));
+assert(contains(caughtError.message,localZipFilePath));
+
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -528,20 +532,9 @@ figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
-thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
-
-% Zip file name
-fileName = '26001940PAN_dem.zip'; 
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-
-zipFile = fullfile(lasDirectory,fileName);
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 % LLA Data at the LTI test track (PennState)
 LLAdata = 10^2*[ ...
@@ -577,7 +570,7 @@ queryMode = 'interpolate';
 % Assertions
 
 % Reference 
-[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -1);
 
 % Size checks
 assert(isequal(size(elevationsInMeters), [size(queryLatLon,1), 1]));
@@ -603,20 +596,9 @@ figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
-thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
-
-% Zip file name
-fileName = '26001940PAN_dem.zip'; 
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-
-zipFile = fullfile(lasDirectory,fileName);
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 % LLA Data at the LTI test track (PennState)
 LLAdata = 10^2*[ ...
@@ -652,7 +634,7 @@ queryMode = 'interpolate';
 % Assertions
 
 % Reference 
-[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+[limitsLatLon_ref, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -1);
 
 % Size checks
 assert(isequal(size(elevationsInMeters), [size(queryLatLon,1), 1]));
@@ -679,20 +661,9 @@ fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum);
 close(figNum);
 
-thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
-
-% Zip file name
-fileName = '26001940PAN_dem.zip'; 
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-
-zipFile = fullfile(lasDirectory,fileName);
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 % LLA Data at the LTI test track (PennState)
 LLAdata = 10^2*[ ...

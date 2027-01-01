@@ -6,6 +6,46 @@
 
 ## Changes before the first release
 
+### 2027-01-01: Ten bugs fixed, checked on real PASDA files
+
+By Sean Brennan, drafted with Claude.
+
+```text
+- In fcn_DEMImport_queryElevations and fcn_DEMImport_queryElevationsFromMatchedTiles
+  % * With a figure number, the points are drawn on a map, colored by
+  %   % elevation; before, nothing was drawn
+  % * With merge method 'first', tiles that are not needed are not read, so
+  %   % the table of raw elevations can have gaps (NaN)
+- In fcn_DEMImport_queryElevationsFromSingleTile
+  % * In the plot, the queried points can be seen, and heights are elevations
+  %   % above sea level
+  % * An empty or damaged zip file is named in the error
+- In fcn_DEMImport_extractLimitsFromZipFile
+  % * Each call unzips into a folder of its own, in the temporary folder, not
+  %   % into TempExtract in the current folder; added it as a third output
+- In fcn_DEMImport_extractLatLonLimitsFromXML
+  % * A file that does not exist gives a warning and NaN, not an error about a
+  %   % variable. No work file is left in the current folder
+- In fcn_DEMImport_plotLatLonLimits
+  % * Gives back the handle of the plot (it was always 0); no figure in fast
+  %   % mode
+- In fcn_DEMImport_ensureLocalZipFromPASDAPath
+  % * A file of 0 bytes counts as missing
+- In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+  % * Asks Y/N before a large copy; before, its code had to be edited
+- In fcn_DEMImport_scrapePASDA
+  % * Added optional inputs: a start address, and a file to save into. Waits
+  %   % for a key only before a scan of the whole website
+- In the test scripts
+  % * Real files are looked for in LargeData in the same folders as on the
+  %   % PASDA website. The tile 32001260PAS_dem, whose own file states wrong
+  %   % limits, was tested for the first time: the limits used are right
+- In script_demo_DEMImport_queryElevation
+  % * Says why point 10 differs: the road is on a bridge there
+- Removed: pictures, slides and a checklist of the Laps library, and two
+  % temporary files
+```
+
 ### 2026-12-31: Template v1.11, a fourth demo, test scripts in the template's layout
 
 By Sean Brennan, drafted with Claude.

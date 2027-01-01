@@ -22,6 +22,11 @@
 %   %   % figure number used once; no case was removed
 %   % * The invalid-path case checks for its own error; before, it passed on
 %   %   % any error
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_ensureLocalZipFromPASDAPath
+%   Real files are in the same folders as on the PASDA website
+%   % * Added case 20002: an empty file counts as missing (B012)
 
 % TO-DO:
 %
@@ -60,7 +65,7 @@ zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\260019
 % thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
-localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
+localRootFolder = fullfile(pwd,'LargeData');
 if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 % Call the function
@@ -158,6 +163,31 @@ assert(strcmp(localZipFile, expectedLocalZipFile));
 assert(exist(localZipFile,'file')==2, ...
     'Expected local zip file does not exist after calling the function.');
 
+%% TEST case: an empty file counts as missing
+figNum = 20002;
+titleString = sprintf('TEST case: an empty file counts as missing');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+localRootFolder = tempname;
+mkdir(fullfile(localRootFolder,'download'));
+emptyFile = fullfile(localRootFolder,'download','99990001PAN_dem.zip');
+fclose(fopen(emptyFile,'w'));
+oldSetting = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+lastwarn('');
+caughtError = [];
+try
+    fcn_DEMImport_ensureLocalZipFromPASDAPath('download\99990001PAN_dem.zip', localRootFolder, (-1));
+catch caughtError
+end
+[~, warningID] = lastwarn;
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting);
+rmdir(localRootFolder,'s');
+assert(strcmp(warningID,'DEMImport:emptyZipFile'));
+assert(isa(caughtError,'MException'));
+assert(strcmp(caughtError.identifier,'DEMImport:downloadNotAllowed'));
+
+
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -186,7 +216,7 @@ zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\260019
 % thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
-localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
+localRootFolder = fullfile(pwd,'LargeData');
 if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 % Call the function
@@ -226,7 +256,7 @@ zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\260019
 % thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
-localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
+localRootFolder = fullfile(pwd,'LargeData');
 if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 % Call the function
@@ -271,7 +301,7 @@ zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\260019
 % thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
 
 % Define a file name and directory to save results
-localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
+localRootFolder = fullfile(pwd,'LargeData');
 if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 Niterations = 10;

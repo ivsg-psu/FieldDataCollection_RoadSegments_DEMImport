@@ -9,6 +9,9 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %      The older form without rootOfLargeDataPath still works:
 %      fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, dataStringToExtract, (figNum));
 %
+%      Before a large copy (more than about 2 seconds), it shows the amount and
+%      the estimated time, and asks Y/N in the Command Window.
+%
 % INPUTS:
 %
 %      scrapeDirectoryResult: the cell array output of the directory scrape
@@ -70,6 +73,11 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 % - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Before a large copy it asks Y/N; before, it stopped, and could only be
+%   %   % used by editing this file (B004)
 
 % TO-DO:
 %
@@ -218,10 +226,19 @@ totalTimeString = sprintf('%s (hours:minutes:seconds)', string(seconds(totalTime
 fprintf(1,'Estimated copy time, assuming all need to be copied: %s \n',totalTimeString);
 fprintf(1,'Total number of listings to transfer: %.0d files and/or folders\n',Nlistings);
 
+% A large copy starts only after a yes. With no one at the keyboard (matlab
+% -batch) nobody can say yes, so nothing is copied, unless the answer was given
+% in advance: setenv('MATLABFLAG_DEMIMPORT_BULKCOPY_ANSWER','Y')
 flag_keepGoing = 1;
 if totalTime>2
-	warning('This is a large total time. User must manually uncomment to continue!');
-    flag_keepGoing = 0;
+    answerGiven = getenv('MATLABFLAG_DEMIMPORT_BULKCOPY_ANSWER');
+    if isempty(answerGiven) && ~batchStartupOptionUsed
+        answerGiven = input(sprintf('Copy %s GB into %s? Y/N [N]: ', totalGBytes, strrep(rootOfLargeDataPath,'\','\\')),'s');
+    end
+    flag_keepGoing = strcmpi(strtrim(answerGiven),'Y');
+    if 0==flag_keepGoing
+        fprintf(1,'Nothing was copied.\n');
+    end
 end
 
 if 1==flag_keepGoing

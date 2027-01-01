@@ -21,6 +21,12 @@
 % - In script_test_fcn_DEMImport_extractLimitsFromZipFile
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_extractLimitsFromZipFile
+%   Real files are in the same folders as on the PASDA website
+%   % * The unzipped files have a folder of their own; added case 20005 (B007)
+%   % * Cases 20002 and 20003: with -2 there is no plot; the check expected one
 
 % TO-DO:
 %
@@ -59,16 +65,9 @@ figure(figNum); close(figNum);
 fcn_plotRoad_plotLL([],[],figNum);
 set(gca,'MapCenter',[41.2545 -78.0122], 'ZoomLevel', 6.875); % Entire state
 
-thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip';
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip', fullfile(pwd,'LargeData'));
 
 % Call the function
 [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, figNum);
@@ -148,38 +147,19 @@ titleString = sprintf('TEST case: Test with -2 option to avoid deleting extracti
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-% Remove tmpFolder if it is there
-tmpFolder = fullfile(pwd,'TempExtract');
-if exist(tmpFolder,'dir')
-	rmdir(tmpFolder, 's');
-end
-
 % Grab a zip file to use for testing
-thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/21001790PAN_dem.zip';
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-zipFile = fullfile(lasDirectory,'21001790PAN_dem.zip');
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/21001790PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 
 % Call the function
-[limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, -2);
-
-sgtitle(titleString, 'Interpreter','none');
+[limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, -2);
 
 % Show that the temp folder is now there (was NOT deleted!)
-assert(exist(tmpFolder,'dir'))
-
-% Remove tmpFolder if it is there to avoid it being added to repo
-tmpFolder = fullfile(pwd,'TempExtract');
-if exist(tmpFolder,'dir')
-	rmdir(tmpFolder, 's');
-end
+assert(isfolder(extractFolder));
+assert(~isempty(dir(fullfile(extractFolder,'*.tif'))));
+rmdir(extractFolder,'s'); % the caller removes it
 
 % Check variable types
 assert(isnumeric(limitsLatLon));
@@ -193,8 +173,8 @@ assert(isequal(size(limitsFt),[1 4]));
 assert(isequal(round(limitsLatLon,4),[40.7138   40.7414  -78.3941  -78.3578]));
 assert(isequal(round(limitsFt/1E6,4),round([0.2000    0.2100    1.7900    1.8000],4)));
 
-% Make sure plot opened up
-assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
+% With -2 there is no plot
+assert(isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$')));
 
 
 %% TEST case: Test with a DEM that has missing info
@@ -203,44 +183,20 @@ titleString = sprintf('TEST case: Test with a DEM that has missing info');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
 
-% Remove tmpFolder if it is there
-tmpFolder = fullfile(pwd,'TempExtract');
-if exist(tmpFolder,'dir')
-	rmdir(tmpFolder, 's');
-end
-
 % Grab a zip file to use for testing
 % thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2008/40000000/42002730PAN_dem.zip';
-thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2008/30000000/38002680PAN_dem.zip';
-
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-zipFile = fullfile(lasDirectory,'38002680PAN_dem.zip');
-
-% FOR DEBUGGING:
-% zipFile = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\pamap_lidar\cycle1\DEM\North\2008\30000000\38002680PAN_dem.zip';
-
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/pamap/pamap_lidar/cycle1/DEM/North/2008/30000000/38002680PAN_dem.zip', fullfile(pwd,'LargeData'));
 
 
 % Call the function
-[limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, -2);
-
-sgtitle(titleString, 'Interpreter','none');
+[limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, -2);
 
 % Show that the temp folder is now there (was NOT deleted!)
-assert(exist(tmpFolder,'dir'))
-
-% Remove tmpFolder if it is there to avoid it being added to repo
-tmpFolder = fullfile(pwd,'TempExtract');
-if exist(tmpFolder,'dir')
-	rmdir(tmpFolder, 's');
-end
+assert(isfolder(extractFolder));
+assert(~isempty(dir(fullfile(extractFolder,'*.tif'))));
+rmdir(extractFolder,'s'); % the caller removes it
 
 % Check variable types
 assert(isnumeric(limitsLatLon));
@@ -254,8 +210,8 @@ assert(isequal(size(limitsFt),[1 4]));
 assert(isequal(round(limitsLatLon,4),[41.1522   41.1805  -75.1660  -75.1286]));
 assert(isequal(round(limitsFt/1E6,4),round([0.3700    0.3800    2.6800    2.6900],4)));
 
-% Make sure plot opened up
-assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
+% With -2 there is no plot
+assert(isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$')));
 
 
 
@@ -268,18 +224,38 @@ fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 testFolder = tempname;
 zipFile = fullfile(testFolder,'99990001PAN_dem.zip');
 trueLimits = fcn_DEMImport_fillSampleTile(zipFile, 1000*ones(5,5));
-tmpFolder = fullfile(pwd,'TempExtract');
-
 % [] is normal mode, -1 is fast mode, -2 keeps the unzipped files
 for thisFigNum = {[], -1, -2}
-    [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, thisFigNum{1});
+    [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, thisFigNum{1});
     assert(isequal(size(limitsLatLon),[1 4]));
     assert(max(abs(limitsLatLon - trueLimits)) < 1e-6);
     assert(isequal(limitsFt,[250000 260000 1940000 1950000])); % south north west east
-    assert(isfolder(tmpFolder)==isequal(thisFigNum{1},-2));
+    assert(isfolder(extractFolder)==isequal(thisFigNum{1},-2));
 end
-rmdir(tmpFolder,'s');
+rmdir(extractFolder,'s');
 rmdir(testFolder,'s');
+
+%% TEST case: two calls do not disturb each other, or a folder named TempExtract
+figNum = 20005;
+titleString = sprintf('TEST case: two calls do not disturb each other, or a folder named TempExtract');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = tempname;
+zipFile = fullfile(testFolder,'99990001PAN_dem.zip');
+fcn_DEMImport_fillSampleTile(zipFile, 1000*ones(5,5));
+mkdir(fullfile(testFolder,'TempExtract')); % a folder of the user's own
+oldFolder = cd(testFolder);
+cleanupObject = onCleanup(@() cd(oldFolder));
+[~, ~, folder1] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, -2);
+[~, ~, folder2] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, -2);
+clear cleanupObject % goes back to the old folder
+assert(~strcmp(folder1,folder2));
+assert(isfolder(folder1) && isfolder(folder2));
+assert(isfolder(fullfile(testFolder,'TempExtract')));
+rmdir(folder1,'s');
+rmdir(folder2,'s');
+rmdir(testFolder,'s');
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -304,16 +280,9 @@ figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
 figure(figNum); close(figNum);
 
-thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip';
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip', fullfile(pwd,'LargeData'));
 
 % Call the function
 limitsLatLon = fcn_DEMImport_extractLimitsFromZipFile(zipFile, []);
@@ -338,16 +307,9 @@ figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
 figure(figNum); close(figNum);
 
-thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip';
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip', fullfile(pwd,'LargeData'));
 
 % Call the function
 limitsLatLon = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (-1));
@@ -372,16 +334,9 @@ fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
 figure(figNum);
 close(figNum);
 
-thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip';
-
-% Define a file name and directory to save results
-lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-if ~isfolder(lasDirectory), mkdir(lasDirectory); end
-zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
-if ~exist(zipFile,'file')
-	% Stops here unless downloads are allowed
-	fcn_DEMImport_downloadFile(thisURL, zipFile);
-end
+% The file, in the LargeData folder. If it is missing, this stops here, unless
+% downloads are allowed
+zipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath('download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip', fullfile(pwd,'LargeData'));
 
 
 

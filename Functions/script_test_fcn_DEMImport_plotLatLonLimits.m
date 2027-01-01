@@ -15,6 +15,11 @@
 % - In script_test_fcn_DEMImport_plotLatLonLimits
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_plotLatLonLimits
+%   Cases 20001 and 80002 test the output and fast mode (B001, B002);
+%     % they were empty or commented out
 
 % TO-DO:
 %
@@ -191,14 +196,19 @@ assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp'
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: Weird case 1
+%% TEST case: the output is the handle of the plot, so the plot can be changed
 figNum = 20001;
-titleString = sprintf('TEST case: Not coded yet');
+titleString = sprintf('TEST case: the output is the handle of the plot, so the plot can be changed');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
 
+limitsLatLon = [40.3788   40.3862  -79.8856  -79.8759];
+h_geoplot = fcn_DEMImport_plotLatLonLimits(limitsLatLon, [], (figNum));
 
-
+assert(isgraphics(h_geoplot,'line'));
+assert(isequal(ancestor(h_geoplot,'figure'), findall(groot,'Type','figure','Number',figNum)));
+set(h_geoplot,'LineWidth',5);
+assert(isequal(get(h_geoplot,'LineWidth'),5));
+assert(max(abs([min(h_geoplot.LatitudeData) max(h_geoplot.LatitudeData) min(h_geoplot.LongitudeData) max(h_geoplot.LongitudeData)] - limitsLatLon)) < 1e-9);
 
 
 %% Fast Mode Tests
@@ -219,150 +229,18 @@ figure(figNum); clf;
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% %% Basic example - NO FIGURE
-% figNum = 80001;
-% fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip';
-% 
-% % Define a file name and directory to save results
-% lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-% fcn_DebugTools_makeDirectory(lasDirectory);
-% zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
-% if ~exist(zipFile,'file')
-% 	try
-% 		tic
-% 		websave(zipFile, thisURL);
-% 		saveTime = toc;
-% 		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-% 	catch
-% 		fprintf(1,'Unable to download file: %s \t', tempfile);
-% 		error('Unable to continue!');
-% 	end
-% end
-% 
-% % Call the function
-% limitsLatLon = fcn_DEMImport_extractLimitsFromZipFile(zipFile, []);
-% 
-% % Check variable types
-% assert(isnumeric(limitsLatLon));
-% 
-% % Check variable sizes
-% assert(isequal(size(limitsLatLon),[1 4]));
-% 
-% % Check variable values
-% assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Basic fast mode - NO FIGURE, FAST MODE
-% figNum = 80002;
-% fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip';
-% 
-% % Define a file name and directory to save results
-% lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-% fcn_DebugTools_makeDirectory(lasDirectory);
-% zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
-% if ~exist(zipFile,'file')
-% 	try
-% 		tic
-% 		websave(zipFile, thisURL);
-% 		saveTime = toc;
-% 		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-% 	catch
-% 		fprintf(1,'Unable to download file: %s \t', tempfile);
-% 		error('Unable to continue!');
-% 	end
-% end
-% 
-% % Call the function
-% limitsLatLon = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (-1));
-% 
-% % Check variable types
-% assert(isnumeric(limitsLatLon));
-% 
-% % Check variable sizes
-% assert(isequal(size(limitsLatLon),[1 4]));
-% 
-% % Check variable values
-% assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
-% figNum = 80003;
-% fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-% figure(figNum);
-% close(figNum);
-% 
-% thisURL = 'https://www.pasda.psu.edu/download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip';
-% 
-% % Define a file name and directory to save results
-% lasDirectory = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-% fcn_DebugTools_makeDirectory(lasDirectory);
-% zipFile = fullfile(lasDirectory,'13736E388029N_las.zip');
-% if ~exist(zipFile,'file')
-% 	try
-% 		tic
-% 		websave(zipFile, thisURL);
-% 		saveTime = toc;
-% 		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)
-% 	catch
-% 		fprintf(1,'Unable to download file: %s \t', tempfile);
-% 		error('Unable to continue!');
-% 	end
-% end
-% 
-% 
-% 
-% Niterations = 2;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-% 	% Call the function
-% 	limitsLatLon = fcn_DEMImport_extractLimitsFromZipFile(zipFile, ([]));
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% for ith_test = 1:Niterations
-% 	% Call the function
-% 	limitsLatLon = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (-1));
-% end
-% fast_method = toc;
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time [ms]')
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+NfiguresBefore = length(findall(groot,'Type','figure'));
+h_geoplot = fcn_DEMImport_plotLatLonLimits([40.3788 40.3862 -79.8856 -79.8759], [], (-1));
+assert(isempty(h_geoplot));
+
+% Make sure no figure opened up, whatever its number
+assert(isequal(length(findall(groot,'Type','figure')), NfiguresBefore));
+
 
 
 %% BUG cases

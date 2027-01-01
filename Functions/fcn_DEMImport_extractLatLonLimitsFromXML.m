@@ -57,6 +57,15 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XML
 % - In fcn_DEMImport_extractLatLonLimitsFromXML
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Fixed bug where a file that does not exist stopped with an error about
+%   %   % a variable; now a warning names the file, and the limits are NaN (B006)
+%   % * Fixed bug where the work file tempXML.xml was left in the current
+%   %   % folder; it is now in the temporary folder, and removed (B007)
+%   % * Fixed bug where an XML file of an unknown kind stopped the function if
+%   %   % the current folder has no XMLsWithProblems folder (B007)
 
 % TO-DO:
 %
@@ -212,6 +221,10 @@ Nmethods = length(startOfLLASegmentStrings);
 
 Nfiles = size(XMLfileName,1);
 
+% If no file gives limits, the results stay NaN
+limitsLatLon = nan(1,4);
+limitsFt = nan(1,4);
+
 flagWasFound = false;
 for ith_file = 1:Nfiles
 
@@ -219,7 +232,8 @@ for ith_file = 1:Nfiles
 
 	if ~exist(thisXMLfileName,'file')
 		warning('backtrace','on');
-		warning('Unable to find XML file: %s\n Skipping\n',thisXMLfileName);
+		warning('DEMImport:noXMLfile','Unable to find XML file: %s\n Skipping\n',thisXMLfileName);
+		continue;
 	else
 
 		% Make sure the input file has line feeds (standard XML files are sometimes
@@ -227,12 +241,14 @@ for ith_file = 1:Nfiles
 		info = fcn_INTERNAL_detectCRType(thisXMLfileName);
 
 		if info.nLF==0
-			tempName = fullfile(pwd,'tempXML.xml');
+			% A work file, in the computer's temporary folder
+			tempName = [tempname '.xml'];
 			fcn_INTERNAL_xmlPrettify(thisXMLfileName, tempName);
+			stringArrayOfDEMXMLfile = readlines(tempName);
+			delete(tempName);
 		else
-			tempName = thisXMLfileName;
+			stringArrayOfDEMXMLfile = readlines(thisXMLfileName);
 		end
-		stringArrayOfDEMXMLfile = readlines(tempName);
 		allFlags = false(Nmethods,1);
 		allLimitsLatLon = nan(Nmethods,4);
 		allLimitsFt = nan(Nmethods,4);
@@ -286,15 +302,19 @@ for ith_file = 1:Nfiles
 
 	if ~flagWasFound && Nfiles==1 && ~contains(thisXMLfileName,'XMLsWithProblems')
 		warning('backtrace','on');
-		warning('Unknown XML type detected. Not configured yet for processing. Filename: \n\t%s ... Copying to "XMLsWithProblems" folder.',thisXMLfileName);
+		warning('Unknown XML type detected. Not configured yet for processing. Filename: \n\t%s',thisXMLfileName);
 
-		% Copy to backup location
-		[~,fileOnlyName] = fileparts(thisXMLfileName);
-		prefix = char(datetime('now','Format','yyyyMMddHHmmss'));
-		backupLocation = fullfile(pwd,'XMLsWithProblems',cat(2,'bup_',prefix,'_',fileOnlyName,'.xml'));
-		[status, msg, msgID] = copyfile(thisXMLfileName, backupLocation);
-		if ~status
-			error('Copy failed: %s (%s)', msg, msgID);
+		% Copy to backup location, if MATLAB is in the repo's root folder. In
+		% any other folder there is no place for it, and no reason to stop.
+		if isfolder(fullfile(pwd,'XMLsWithProblems'))
+			fprintf(1,'Copying it to the "XMLsWithProblems" folder.\n');
+			[~,fileOnlyName] = fileparts(thisXMLfileName);
+			prefix = char(datetime('now','Format','yyyyMMddHHmmss'));
+			backupLocation = fullfile(pwd,'XMLsWithProblems',cat(2,'bup_',prefix,'_',fileOnlyName,'.xml'));
+			[status, msg, msgID] = copyfile(thisXMLfileName, backupLocation);
+			if ~status
+				error('Copy failed: %s (%s)', msg, msgID);
+			end
 		end
 
 		limitsLatLon = [nan nan nan nan];

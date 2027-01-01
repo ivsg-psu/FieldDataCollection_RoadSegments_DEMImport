@@ -15,6 +15,10 @@
 % - In script_test_fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   Added case 20003: a large copy asks first (B004)
 
 % TO-DO:
 %
@@ -180,6 +184,38 @@ listing = {'https://www.pasda.psu.edu/download/x.zip', 'https://www.pasda.psu.ed
 fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'noSuchName');
 fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'noSuchName', -1);
 fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'noSuchName', []);
+
+
+%% TEST case: a large copy starts only after a yes
+figNum = 20003;
+titleString = sprintf('TEST case: a large copy starts only after a yes');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% 1 GB: more than 2 seconds. Downloads are off, so a yes ends at the download
+% guard, and nothing is loaded in any case
+listing = {'https://www.pasda.psu.edu/download/pamap/a.zip', 'https://www.pasda.psu.edu/download/pamap/', '2026', 1E9, 1};
+testFolder = tempname;
+oldSetting = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+oldAnswer = getenv('MATLABFLAG_DEMIMPORT_BULKCOPY_ANSWER');
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+
+answers = {'N','Y'};
+if batchStartupOptionUsed
+    answers{3} = ''; % no answer, and no one to ask: counts as no
+end
+flagWentOn = false(size(answers));
+for ith_answer = 1:length(answers)
+    setenv('MATLABFLAG_DEMIMPORT_BULKCOPY_ANSWER',answers{ith_answer});
+    try
+        fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'pamap', testFolder, -1);
+    catch ME
+        flagWentOn(ith_answer) = strcmp(ME.identifier,'DEMImport:downloadNotAllowed');
+    end
+end
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting);
+setenv('MATLABFLAG_DEMIMPORT_BULKCOPY_ANSWER',oldAnswer);
+if isfolder(testFolder), rmdir(testFolder,'s'); end
+assert(isequal(flagWentOn,strcmp(answers,'Y')));
 
 
 %% Fast Mode Tests

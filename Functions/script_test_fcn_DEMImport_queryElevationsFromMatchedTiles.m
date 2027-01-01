@@ -26,6 +26,11 @@
 % - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
+%   Case 20002: with 'first', tiles that are not needed are not read
+%   % * Added cases 20004 and 20005 (B008, B003)
 
 % TO-DO:
 %
@@ -369,8 +374,16 @@ for ith_method = 1:3
     % Check variable values
     assert(max(abs(mergedElevations(1:2) - [expectedInFeet(ith_method); 6000]*metersPerFoot)) < 1e-3);
     assert(isnan(mergedElevations(3)));
-    assert(max(abs(rawElevationMatrix(1,:) - elevationsInFeet*metersPerFoot)) < 1e-3);
-    assert(isequal(queryStatus.numValidElevationsPerPoint,[3; 1; 0]));
+    if strcmp(mergeMethods{ith_method},'first')
+        % The second tile is not needed by any point, so it is not read
+        assert(isequal(isnan(rawElevationMatrix(1,:)),[false true false]));
+        assert(isequal(queryStatus.numValidElevationsPerPoint,[2; 1; 0]));
+        assert(isequal(cellfun(@isempty,queryStatus.localZipFilesUsed),[false; true; false]));
+    else
+        assert(max(abs(rawElevationMatrix(1,:) - elevationsInFeet*metersPerFoot)) < 1e-3);
+        assert(isequal(queryStatus.numValidElevationsPerPoint,[3; 1; 0]));
+        assert(~any(cellfun(@isempty,queryStatus.localZipFilesUsed)));
+    end
     assert(isequal(queryStatus.multipleMatchFlags,[true; false; false]));
     assert(isequal(queryStatus.unmatchedPointFlags,[false; false; true]));
     assert(strcmp(queryStatus.mergeMethod,mergeMethods{ith_method}));
@@ -393,6 +406,53 @@ end
 rmdir(localRootFolder,'s');
 assert(isa(caughtError,'MException'));
 assert(contains(caughtError.message,'Unknown mergeMethod'));
+
+%% TEST case: with 'first', the next tile is read if the first has no data
+figNum = 20004;
+titleString = sprintf('TEST case: with ''first'', the next tile is read if the first has no data');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The first tile has no data in its east half; the second has data everywhere
+localRootFolder = tempname;
+zipPaths = {'\download\99990001PAN_dem.zip'; '\download\99990002PAN_dem.zip'};
+halfEmpty = 1000*ones(50,50);
+halfEmpty(:,26:50) = -9999;
+fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), halfEmpty, MissingDataIndicator=-9999);
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{2}), 2000*ones(50,50));
+westPoint = [mean(limits(1:2)) limits(3)+0.25*diff(limits(3:4))];
+eastPoint = [mean(limits(1:2)) limits(3)+0.75*diff(limits(3:4))];
+mergedElevations = fcn_DEMImport_queryElevationsFromMatchedTiles([westPoint; eastPoint], [1 2; 1 2], zipPaths, 'first', localRootFolder, []);
+rmdir(localRootFolder,'s');
+assert(max(abs(mergedElevations - [1000; 2000]/3.2808398950131)) < 1e-3);
+
+%% TEST case: the plot shows the points on a map, colored by elevation
+figNum = 20005;
+titleString = sprintf('TEST case: the plot shows the points on a map, colored by elevation');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+localRootFolder = tempname;
+zipPaths = {'\download\99990001PAN_dem.zip'};
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(10,10));
+insidePoint = [mean(limits(1:2)) mean(limits(3:4))];
+queryLatLon = [insidePoint; insidePoint+0.001; nan nan; insidePoint+1]; % NaN separates segments; the last is in no tile
+mergedElevations = fcn_DEMImport_queryElevationsFromMatchedTiles(queryLatLon, [1; 1; nan; nan], zipPaths, [], localRootFolder, (figNum));
+
+% A single point, in a second figure: the map shows its surroundings, not half a
+% continent
+fcn_DEMImport_queryElevationsFromMatchedTiles(insidePoint, 1, zipPaths, [], localRootFolder, (figNum+10));
+rmdir(localRootFolder,'s');
+mapAxes = findobj(findall(groot,'Type','figure','Number',figNum+10),'Type','geoaxes');
+[latitudeLimits, longitudeLimits] = geolimits(mapAxes);
+assert(diff(latitudeLimits) < 0.05 && diff(longitudeLimits) < 0.05);
+assert(latitudeLimits(1) < insidePoint(1) && insidePoint(1) < latitudeLimits(2));
+
+scatterHandles = findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter');
+assert(length(scatterHandles)==2); % points with, and points without an elevation
+numPoints = sort(arrayfun(@(thisHandle) length(thisHandle.LatitudeData), scatterHandles));
+assert(isequal(numPoints(:)',[1 2]));
+withElevation = findobj(scatterHandles,'DisplayName','Queried points');
+assert(max(abs(withElevation.CData(:) - mergedElevations(1:2))) < 1e-9);
+
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

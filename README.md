@@ -152,7 +152,7 @@ The main function of this repo: gives the elevation, in meters, at a list of lat
 3. fcn_DEMImport_assignTilesToQueryPoints - finds the tile, or tiles, that contain each point.
 4. fcn_DEMImport_queryElevationsFromMatchedTiles - reads each tile once, and merges the results if a point is in several tiles.
 
-A point without elevation is returned as NaN, with a warning.
+A point without elevation is returned as NaN, with a warning. Give a figure number as the last input to see the points on a map, colored by elevation.
 
 #### fcn_DEMImport_queryElevationsFromSingleTile
 
@@ -180,8 +180,8 @@ Gives the elevations at points within one tile, from the zip file of that tile.
 
 The results of these functions are already in the Data folder. They take from 30 minutes to several days. How to run them: [Documentation_DEMImport_buildingTheData.md](Documents/Documentation_DEMImport_buildingTheData.md).
 
-* fcn_DEMImport_scrapePASDA - lists all files on the PASDA website (about 30 minutes or more).
-* fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive - downloads all files whose address contains a given word. For the PAMAP data, this is about 9 TB and takes about 4 days. It can be stopped and started again: files that are already complete are skipped.
+* fcn_DEMImport_scrapePASDA - lists all files on the PASDA website (about 30 minutes or more), or in one folder of it.
+* fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive - downloads all files whose address contains a given word. For the PAMAP data, this is about 9 TB and takes about 4 days. It asks before it starts. It can be stopped and started again: files that are already complete are skipped.
 * fcn_DEMImport_buildLatLonLimitFiles - reads every downloaded tile, and saves the area that each one covers (8 to 12 hours).
 
 The PAMAP data set was collected over 2006 to 2008 and is separated into North and South sections. The download follows the exact folder structure - and hence data separation - as used by the PASDA service.

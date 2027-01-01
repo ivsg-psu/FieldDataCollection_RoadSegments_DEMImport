@@ -1,26 +1,34 @@
-function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, varargin)
+function [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, varargin)
 % fcn_DEMImport_extractLimitsFromZipFile  extracts the given zip file to a
 % temporary folder, searches for XML files, uses the XML file to find
 % LatLonLimits, and removes the temporary folder when done
 %
 % FORMAT:
 %
-%      LatLonLimits = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (figNum));
+%      [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (figNum));
 %
 % INPUTS:
+%
+%      zipFile - the full path of the zip file of one tile
 %
 %      (OPTIONAL INPUTS)
 %
 %      figNum - a figure number to plot results. If set to -1,
 %      skips any input checking or debugging, no figures will be generated,
 %      and sets up code to maximize speed.
-%      NOTE: if figNum is set to -2, the extract directory is NOT deleted.
-%      This is useful for debugging
+%      NOTE: if figNum is set to -2, the extract directory is NOT deleted,
+%      so that its files can be used. Its path is the third output; delete
+%      it when done, for example with rmdir(extractFolder,'s').
 %
 % OUTPUTS:
 %
-%      LatLonLimits - the latitude and longitude limits of the DEM as given
+%      limitsLatLon - the latitude and longitude limits of the DEM as given
 %      by [lat_low lat_high lon_low lon_high]
+%
+%      limitsFt - the limits in feet, [south north west east]
+%
+%      extractFolder - the folder with the unzipped files, a new one in the
+%      computer's temporary folder for each call. Empty, unless figNum is -2
 %
 % DEPENDENCIES:
 %
@@ -62,6 +70,14 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFi
 % - In fcn_DEMImport_extractLimitsFromZipFile
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLimitsFromZipFile
+%   % * Fixed bug where files were unzipped into TempExtract in the current
+%   %   % folder: two calls at once broke each other, and a folder of that name
+%   %   % was deleted. Each call now has a folder of its own in the temporary
+%   %   % folder, removed also after a damaged zip file (B007)
+%   % * Added a third output, the folder that figNum of -2 keeps
 
 % TO-DO:
 %
@@ -187,14 +203,16 @@ end
 limitsLatLon = nan(1,4);
 limitsFt = nan(1,4);
 
-% Create a unique temporary folder
-tmpFolder = fullfile(pwd,'TempExtract');
-if exist(tmpFolder,'dir')
-	rmdir(tmpFolder, 's');
-end
-
-% tmpFolder = fullfile(tmpBase, ['ziptmp_' char(java.util.UUID.randomUUID)]);
+% Create a unique temporary folder. It is removed when this function ends, in
+% whatever way it ends, unless figNum is -2.
+tmpFolder = [tempname '_DEMImport'];
 mkdir(tmpFolder);
+if isequal(figNum,-2)
+	extractFolder = tmpFolder;
+else
+	extractFolder = '';
+	cleanupObject = onCleanup(@() rmdir(tmpFolder, 's'));
+end
 
 % For debugging
 % zipFile = 'C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\DEMsForPA\pamap\pamap_lidar\cycle1\DEM\North\2006\30000000\30001180PAN_dem.zip';
@@ -250,11 +268,6 @@ end
 % if any(isnan(limitsLatLon),'all') || any(isnan(limitsFt),'all')
 %     disp('stop here');
 % end
-
-% Ensure cleanup on function exit
-if ~isequal(figNum,-2) % not figNum~=-2: that is false if figNum is empty
-	rmdir(tmpFolder, 's');
-end
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

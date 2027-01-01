@@ -63,7 +63,10 @@ function [mergedElevations, rawElevationMatrix, queryStatus] = ...
 %       - rows correspond to query points
 %       - columns correspond to tile-match slots from
 %         matchingTileIndexMatrix
-% 
+%       - with 'first', tiles that are not needed are not read, so an entry
+%         can be NaN although a tile covers the point; the counts in
+%         queryStatus are then of the tiles that were read
+%
 %   queryStatus:
 %       .unmatchedPointFlags
 %       .multipleMatchFlags
@@ -114,19 +117,21 @@ function [mergedElevations, rawElevationMatrix, queryStatus] = ...
 % - In fcn_DEMImport_queryElevationsFromMatchedTiles
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevationsFromMatchedTiles
+%   % * With 'first', tiles that are not needed are no longer read (B008)
+%   % * With a figure number, the points are drawn on a map, colored by
+%   %   % elevation; before, the figure was opened and closed (B003)
+%   % * Closed two older TO-DO entries: optional inputs in fast mode (fixed
+%   %   % 2026_04_16), graphical output (this change)
 
 % TO-DO:
 %
 % 2026_04_13 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * The optional inputs are ONLY filled if not in fast mode. This is a
-%   %   % bug
 %   % * The test script is not in standard form (variable type, then size,
 %   %   % then values). Need to fix this.
-%
-% 2026_04_22 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * Need some type of graphical output, not print statements
 
 %% Debugging and Input checks
 
@@ -242,49 +247,54 @@ rawElevationMatrix = nan(N_queryPoints, K_tileSlots);
 % Keep track of which local zip file was used for each tile index
 localZipFilesUsed = cell(M_tiles,1);
 
-% Loop over tile indices, not over query points.
-% This avoids repeatedly opening the same DEM tile for many points.
-NfoundTotal = 0;
-for tileIdx = 1:M_tiles
-    thisZipPathEntry = overlappingZipPaths{tileIdx};
-
-    if flag_do_plots && flag_do_debug
-        fprintf(1,'Processing file: %s',thisZipPathEntry);
+% Go through the tile slots, one column of matchingTileIndexMatrix at a time.
+% With the merge method 'first', a tile in a later column is read only if a
+% point has no elevation yet from the columns before it. The other methods need
+% every tile. Each tile is opened once, for all its points together.
+flagOnlyFirst = strcmpi(mergeMethod,'first');
+flagTileWasRead = false(M_tiles,1);
+for ith_slot = 1:K_tileSlots
+    if flagOnlyFirst
+        flagNeedsTile = all(isnan(rawElevationMatrix(:,1:ith_slot)),2);
+    else
+        flagNeedsTile = true(N_queryPoints,1);
     end
+    tilesToRead = unique(matchingTileIndexMatrix(flagNeedsTile,ith_slot));
+    tilesToRead = tilesToRead(~isnan(tilesToRead));
+    tilesToRead = tilesToRead(~flagTileWasRead(tilesToRead));
 
-    % Find all occurrences of this tile index inside the N x K match matrix.
-    % pointRows tells us which query points belong to this tile.
-    % pointCols tells us which slot in rawElevationMatrix should receive
-    % the returned elevation.
-    [pointRows, pointCols] = find(matchingTileIndexMatrix == tileIdx);
-    
-    NfoundTotal = NfoundTotal + length(pointRows);
+    for ith_tile = 1:numel(tilesToRead)
+        tileIdx = tilesToRead(ith_tile);
+        flagTileWasRead(tileIdx) = true;
+        thisZipPathEntry = overlappingZipPaths{tileIdx};
 
-    if ~isempty(figNum) && flag_do_debug
-        fprintf(1,' %.0f found here, percent done overall: %.2f\n',length(pointRows), NfoundTotal*100/N_queryPoints);
-    end
+        % Find all occurrences of this tile index inside the N x K match matrix.
+        % pointRows tells us which query points belong to this tile.
+        % pointCols tells us which slot in rawElevationMatrix should receive
+        % the returned elevation.
+        [pointRows, pointCols] = find(matchingTileIndexMatrix == tileIdx);
 
-    % If no query point uses this tile, skip it
-    if isempty(pointRows)
-        continue;
-    end
+        if flag_do_debug
+            fprintf(1,'Processing file: %s, %.0f points found here\n', thisZipPathEntry, length(pointRows));
+        end
 
-    % Resolve/download the local zip file for this tile if needed
-    localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(thisZipPathEntry, localRootFolder);
-    localZipFilesUsed{tileIdx} = localZipFile;
+        % Resolve/download the local zip file for this tile if needed
+        localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(thisZipPathEntry, localRootFolder);
+        localZipFilesUsed{tileIdx} = localZipFile;
 
-    % Pull out only the query points assigned to this tile
-    theseQueryPoints = queryLatLon(pointRows,1:2);
+        % Pull out only the query points assigned to this tile
+        theseQueryPoints = queryLatLon(pointRows,1:2);
 
-    % Query elevations from this one tile
-    queryMode = 'Extrapolate';
-    [tileElevations, insideTileFlag] = ...
-        fcn_DEMImport_queryElevationsFromSingleTile(localZipFile, theseQueryPoints, (queryMode), (-1));
+        % Query elevations from this one tile
+        queryMode = 'Extrapolate';
+        [tileElevations, insideTileFlag] = ...
+            fcn_DEMImport_queryElevationsFromSingleTile(localZipFile, theseQueryPoints, (queryMode), (-1));
 
-    % Write returned elevations back into the raw elevation matrix
-    for nElevations = 1:numel(pointRows)
-        if insideTileFlag(nElevations)
-            rawElevationMatrix(pointRows(nElevations), pointCols(nElevations)) = tileElevations(nElevations);
+        % Write returned elevations back into the raw elevation matrix
+        for nElevations = 1:numel(pointRows)
+            if insideTileFlag(nElevations)
+                rawElevationMatrix(pointRows(nElevations), pointCols(nElevations)) = tileElevations(nElevations);
+            end
         end
     end
 end
@@ -342,19 +352,36 @@ queryStatus.localZipFilesUsed = localZipFilesUsed;
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
 
-    figure(figNum);
-    close(figNum);
+    % The points on a map, colored by elevation. Points given as NaN separate
+    % segments, and are not drawn.
+    figureHandle = figure(figNum);
+    clf(figureHandle);
+    mapAxes = geoaxes(figureHandle);
+    geobasemap(mapAxes,'satellite');
+    hold(mapAxes,'on');
 
-    if 1==0
-        fprintf(1,'\nMerged elevations:\n');
-        disp(mergedElevations);
-
-        fprintf(1,'\nRaw elevation matrix:\n');
-        disp(rawElevationMatrix);
-
-        fprintf(1,'\nNumber of valid elevations per point:\n');
-        disp(queryStatus.numValidElevationsPerPoint);
+    flagHasElevation = ~isnan(mergedElevations);
+    flagNoElevation = ~flagHasElevation & ~any(isnan(queryLatLon),2);
+    if any(flagHasElevation)
+        geoscatter(mapAxes, queryLatLon(flagHasElevation,1), queryLatLon(flagHasElevation,2), 40, ...
+            mergedElevations(flagHasElevation), 'filled', 'DisplayName','Queried points');
+        colorBar = colorbar(mapAxes);
+        colorBar.Label.String = 'Elevation above sea level [m]';
     end
+    if any(flagNoElevation)
+        geoscatter(mapAxes, queryLatLon(flagNoElevation,1), queryLatLon(flagNoElevation,2), 60, ...
+            'x', 'MarkerEdgeColor','r', 'LineWidth',2, 'DisplayName','Points without an elevation');
+    end
+
+    % Fit the map to the points, with at least about 200 m around them, so that
+    % a single point is not shown on a map of half a continent
+    drawnLatLon = queryLatLon(flagHasElevation | flagNoElevation,:);
+    if ~isempty(drawnLatLon)
+        margins = max(0.002, 0.1*(max(drawnLatLon,[],1) - min(drawnLatLon,[],1)));
+        geolimits(mapAxes, [min(drawnLatLon(:,1)) max(drawnLatLon(:,1))] + margins(1)*[-1 1], ...
+            [min(drawnLatLon(:,2)) max(drawnLatLon(:,2))] + margins(2)*[-1 1]);
+    end
+    legend(mapAxes);
 
 end
 

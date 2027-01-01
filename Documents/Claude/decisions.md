@@ -49,3 +49,17 @@ Affects: W014, Q009 (still open).
 - Sean's rule of 2026-12-30, as the Kit gave it: no release of a repo with known bugs, and functions that do not fully work, or work poorly, count as bugs.
 Why: the repo must be on the current template before any release.
 Affects: W016, B001 to B010, Documents/Documentation_DEMImport_templateUpdate.md.
+
+## D007 · 2026-12-31 22:28 to 2027-01-01 about 01:00 ET · Sean Brennan (in this repo's own chat)
+- fcn_DEMImport_plotLatLonLimits gives back the handle of its plot.  ← Q011 A
+- With merge method 'first', tiles that are not needed are skipped, although the table of raw elevations then has gaps; fcn_DEMImport_scrapePASDA gets two optional inputs, a start address and an output file.  ← Q012 A
+- The leftover files of other work are removed; they stay in git history.  ← Q009 A
+- CLAUDE.md is brought up to date.  ← Q013 A
+- Point 10 of the test track is on a bridge or ramp.  ← Q014 A
+- Four files, 91 MB, may be downloaded: "A, but please download into the local LargeData folder, putting the files into the appropriate subdirectory which should match that on the PASDA website."  ← Q015 (and Q008: "Please see the local folder: ...", the copy on drive D:)
+- The bulk copy asks Y/N before a large copy; no change to its inputs.  ← Q016 A
+- After a hardware error while reading from drive D:: "Please retry D: again. Sean just accessed it with no error."  ← Q017
+Why: fix the known bugs, and test on real files.
+Affects: W004, W009, W013, W015, W017, W018, B001 to B012, CLAUDE.md, README.md.
+
+Claude's own choices, open to Sean's correction: fcn_DEMImport_extractLimitsFromZipFile has a third, optional output, the folder of the unzipped files (needed for B007); a tile file of 0 bytes counts as missing (B012); the look of the two plots (B003, B010).
