@@ -23,8 +23,7 @@
 % REVISION HISTORY:
 %
 % One line for each change. The full notes are in
-% Documents/Documentation_DEMImport_ReleaseNotes.md. There is no GitHub
-% release of this repo yet.
+% Documents/Documentation_DEMImport_ReleaseNotes.md.
 %
 % 2026_03_13 by Sean Brennan, sbrennan@psu.edu
 % - First version of the demo and of the import from PAMAP
@@ -80,6 +79,8 @@
 % 2026_04_22 by Sean Brennan, sbrennan@psu.edu
 % - Less printing
 %
+% (GitHub release DEMImport_v2025_04_22, published on 2026-04-22)
+%
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Wrong elevations fixed, no unasked downloads, template v1.10, three demos
 %
@@ -92,6 +93,8 @@
 % - No full drive needed: shared folder, a question before downloads
 % - All functions take their optional inputs by name too; a margin for
 %   % selectEntriesByBoundingBox; heights at bridges stated as a limit
+%
+% (GitHub release DEMImport_2027_01_01)
 
 % TO-DO:
 %

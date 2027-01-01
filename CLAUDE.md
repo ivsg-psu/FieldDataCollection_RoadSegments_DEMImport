@@ -18,7 +18,7 @@
 ## Purpose
 MATLAB library that downloads Digital Elevation Maps (DEMs) of Pennsylvania from the PASDA website and gives the ground elevation at latitude/longitude points, since vehicle GPS data often lacks usable altitude (from README.md "About The Project"). Main entry point: `fcn_DEMImport_queryElevations`, which picks the tiles that hold the points, reads them and merges the results. For whom: anyone in the group (goals G1 and G2 in `work_queue.md`; Q001 A, D002).
 
-State: in development, alpha testing; no GitHub release yet. Follows the IVSG template release named in the header of `script_demo_DEMImport.m`. Open bugs: `work_queue.md`.
+State: released on GitHub; the latest release is `DEMImport_2027_01_01`, after two in April 2026. Follows the IVSG template release named in the header of `script_demo_DEMImport.m`. Open bugs: `work_queue.md`.
 
 ## Start here
 - State: `Documents/Claude/handoff.md`, `work_queue.md`, `decisions.md` (the kit's start-up hook, installed on each computer, shows Claude the top of the handoff and the open work at session start).
@@ -28,7 +28,7 @@ State: in development, alpha testing; no GitHub release yet. Follows the IVSG te
 
 ## Commands
 Look at Gotchas first.
-- Demo: `script_demo_DEMImport` from the repo root: installs the dependencies into `Utilities/`, then opens a menu of four demos (`DemoScripts/`). The install part was run by Sean on 2027-01-01, never by Claude.
+- Demo: `script_demo_DEMImport` from the repo root: installs the dependencies into `Utilities/`, then opens a menu of four demos (`DemoScripts/`). Claude runs the install part only in a copy of the repo in its own work folder, with a yes from Sean (last: 2027-01-01).
 - Full test suite, before a release: `fcn_DebugTools_testRepoForRelease`, switched off in the demo's section "Check if repo is ready for release". For all cases it needs the 20 files of `Data/testFiles.csv`.
 - One function: `script_test_fcn_DEMImport_<name>` in `Functions/`, from the repo root, after the install part of the demo.
 - Template check: skill `merge-and-release` §2; it looks at committed files only.
@@ -53,7 +53,8 @@ Points and elevations confirmed by Sean (Q005, D002).
 - Elevations are heights above sea level, not GPS (ellipsoid) heights: the tests subtract `egm96geoid` from the GPS altitude before comparing, and accept 1 m. Point 10 of the test track is on a bridge, so the ground there is 6.5 m below the road (Sean, Q014).
 - Latitude/longitude limits: [lat_low lat_high lon_low lon_high]. Feet limits: [south north west east].
 - The 3D plot of a tile: meters east and north of the test track base station (40.86368573, -77.83592832), height as elevation above sea level.
-- `figNum` is the last input; -1 means fast mode, no checks, no plots; -2 in `extractLimitsFromZipFile` keeps the unzipped files and gives their folder as the third output.
+- Optional inputs: by place, as in older calls, or by name (`MergeMethod='mean'`, `FigNum=5`), both through `fcn_DEMImport_pickInput`. New inputs are added by name only, never as a new place (Sean, Q023).
+- `figNum` is the last input by place; -1 means fast mode, no checks, no plots; -2 in `extractLimitsFromZipFile` keeps the unzipped files and gives their folder as the third output.
 - Names, inputs and results of library functions change only with a yes from Sean (D005, D006).
 - MATLAB R2023a or higher, tested in R2025b. Toolboxes: Mapping; Lidar and Computer Vision only for laser scan files (from README.md "Installation").
 

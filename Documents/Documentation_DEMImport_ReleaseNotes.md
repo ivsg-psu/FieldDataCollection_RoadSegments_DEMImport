@@ -2,9 +2,16 @@
 
 *What changed in this repo, newest first. The main demo, `script_demo_DEMImport.m`, keeps one line for each change; the full notes are here. They were moved here from that script, word for word, on 2026-12-31.*
 
-**There is no GitHub release yet.** The code is in development (alpha testing). Everything below comes before the first release. At the first release, a heading with the release's name goes above the changes it holds.
+**Releases on GitHub:** `DEMImport_2027_01_01`, `DEMImport_v2025_04_22` (published on 2026-04-22; the year in its name is a typing error) and `DEMImport_2026_04_11`. Each has a heading below, above the changes it holds.
 
-## Changes before the first release
+## DEMImport_2027_01_01
+
+In short, for users of the release before it:
+
+- **Calls still work.** Ten typical calls were compared on real tiles with the release before: eight give the same results, two differ because of fixed bugs (`fcn_DEMImport_queryElevations` ignored the tile folder in fast mode; `fcn_DEMImport_plotLatLonLimits` gave back 0, not the handle of its plot).
+- **Downloads need a yes.** A query that needs a missing tile names it and asks. With no one at the keyboard it stops, unless downloads are allowed by a setting.
+- **What may break:** `fcn_DEMImport_importZipFromURL` is now written with a small "i" in the file name too; the default folder for tiles is `LargeData` in the repo, not one computer's drive; with merge method 'first', the table of raw elevations can have gaps (NaN); a figure number of -2 in `fcn_DEMImport_extractLimitsFromZipFile` keeps the unzipped files in a temporary folder, given as the third output, not in `TempExtract`.
+- **Known limit:** on a bridge, the result is the ground below it. What else is left out on purpose: README.md, "Future work".
 
 ### 2027-01-01: Optional inputs by name, in all functions
 
@@ -175,6 +182,8 @@ By Sean Brennan, drafted with Claude.
   % * Input checks use MATLAB's own functions; plotting names its axes
 ```
 
+## DEMImport_v2025_04_22 (published 2026-04-22)
+
 ### 2026-04-22: Less printing
 
 By Sean Brennan.
@@ -310,6 +319,8 @@ By Sean Brennan.
 - In fcn_DEMImport_selectEntriesByZipPathStrings
   % * Added ability to handle ' or ' string options
 ```
+
+## DEMImport_2026_04_11
 
 ### 2026-04-10: Series of queries, plots of tile limits, GPS library; many fixes
 

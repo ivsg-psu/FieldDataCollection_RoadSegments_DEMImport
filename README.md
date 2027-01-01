@@ -291,7 +291,8 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Release notes
 
-This code is still in development (alpha testing), and has no release yet. The changes so far are listed in [Documentation_DEMImport_ReleaseNotes.md](Documents/Documentation_DEMImport_ReleaseNotes.md).
+The latest release is DEMImport_2027_01_01. What changed in it, and in the two releases of April 2026: [Documentation_DEMImport_ReleaseNotes.md](Documents/Documentation_DEMImport_ReleaseNotes.md).
+
 This repo follows the IVSG template, release v1.11. How a release is made: see "Making a release" in the README of [Errata_MATLAB_Templates](https://github.com/ivsg-psu/Errata_MATLAB_Templates).
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>

@@ -5,18 +5,18 @@
 **Status:** v1.10 BUILT, 2026-12-27 (Kit Q392 A; D005). v1.11 BUILT, 2026-12-31 (Kit Q433; D006). C17 done 2027-01-01 (Q009 A).
 
 ## Review now
-- T006, in "Tests for the user" (2 min).
+- Nothing waiting. This list is finished.
 
 What came out differently from the list:
 - C9: DebugTools stays in `dependencies.json`. Two calls in a switched-off part of one test still use it, and the release check needs it.
 - C12: 24 checks were changed. The other 10 of the 34 counted were in commented-out code, now removed, or in `DEPRECATED/`.
-- C14: version lines are in the main demo, the demo scripts and the copied helpers. The older functions keep their layout, so they carry no line yet.
+- C14: version lines are in the main demo, the demo scripts and the copied helpers. The older functions carry it since 2027-01-01 (section 6).
 - C16: the README's picture keeps its name, `testTrackDEM_Intensity.png`, which says what it shows.
 
 ## 1. Where the repo stands
 - The demo script has the 2025 installer style: no bootstrap block, no template lines in any file, one long script in place of a menu of demos.
 - `dependencies.json` exists (DebugTools, PlotRoad, GPSClass), but the demo has its own list and does not read it.
-- No GitHub release was found in the local history, so there are no released versions to note.
+- Two GitHub releases, of 2026-04-11 and 2026-04-22. (First written here as "none": only the local history had been looked at. Corrected 2027-01-01.)
 - Already in order: `.gitignore` has `Utilities/`, `LargeData/` and `~$*`; no code zips; every function has a test script; the debug flags carry the repo's name; no file over 20 MB except the approved one.
 
 ## 2. Changes
@@ -66,8 +66,7 @@ Each plays as panels: goal, setup, steps, summary. No dotted lines, and a unit o
 5. C15, C16, C14; C17 when Sean has answered.
 
 ## 5. Before a release
-Not ready. No release of a repo with known bugs, and a function that does not fully work, or works poorly in a person's hands, is a bug (Sean, 2026-12-30; relayed by the Kit). No bug is known to be open since 2027-01-01 (B001 to B013 are closed; `Documents/Claude/work_queue.md`). Sean tried the demos, the functions and the README by hand, and ran the install part. Still open:
-- T006. (The release check passed on 2027-01-01: 432 of 432 sections. A clean install works.)
+Done on 2027-01-01, for the release `DEMImport_2027_01_01`: no known bug is open; the release check passed (432 of 432 sections); a clean install from an empty folder works; the calls of the last release give the same results, except where a bug was fixed; Sean tried the demos, the functions, the README and the inputs by name by hand (T001 to T004, T006).
 
 ## 6. From v1.10 to v1.11 (2026-12-31, W016)
 - **Demos:** the three demos already had solid lines only, and a unit on every axis and number, so only their version line changed.
@@ -78,7 +77,7 @@ Not ready. No release of a repo with known bugs, and a function that does not fu
 - **Older functions:** since 2027-01-01 they take optional inputs by name too, and carry the "function v1.2" line (Q026). Older calls still work.
 
 ## Tests for the user
-T001 to T004 were answered by Sean on 2027-01-01 (Change log). Step 3 of T004, the second computer, is future work (README.md). Kept for reference:
+T001 to T004, and T006, were answered by Sean on 2027-01-01 (Change log). Step 3 of T004, the second computer, is future work (README.md). Kept for reference:
 - **T006: are inputs by name easy to use?** (2 min; new since your hand tests, Q026)
   1. Run `script_demo_DEMImport` once and close its menu, so that the new files are in use. Then type:
      ```matlab
@@ -126,3 +125,4 @@ The earlier tests, kept for reference:
 - 2027-01-01, Sean Brennan: Q009 A, the leftover files may go. Claude: C17 done; bugs closed; T003 with the new plot.
 - 2027-01-01, Sean Brennan: T001 "looks good"; T002 "Demos look good, but if possible, Sean would like to see a real location used for Demo 4, in particular, the test track."; T003: the last command failed with a red error (B013), and the base station in figure 13 is the right one. Claude: demo 4 at the test track, the question before a download, T004.
 - 2027-01-01, Sean Brennan: T004: demo 4 "looks clear"; why the result is NaN is "very clear"; the second computer is for later (T005).
+- 2027-01-01, Sean Brennan: T006: the call by name and the error for a misspelled name, "both are clear".

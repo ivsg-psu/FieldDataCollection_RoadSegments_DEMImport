@@ -1,5 +1,5 @@
 # Work queue: DEMImport   (updated 2027-01-01)
-Next IDs: Q027 · S001 · W026 · D012 · T007 · B015 · L001 · R001
+Next IDs: Q029 · S001 · W026 · D013 · T007 · B015 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -15,24 +15,10 @@ Next IDs: Q027 · S001 · W026 · D012 · T007 · B015 · L001 · R001
 - **Download guard**: `fcn_DEMImport_downloadFile`, which stops unless downloads are allowed by a setting.
 
 ## Priorities
-*As of: 2027-01-01 03:21*
+*As of: 2027-01-01 03:37*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The first release is ready to ask for
-*All known bugs are closed, and what is left out is listed in the README under "Future work". The release check passes and a clean install works. Left: a short try by hand of the new inputs by name, then the two requests.*
-- **Status:** Now
-- **Goal:** G2
-- **What:** Sean tries the inputs by name (T006); then Claude sends the merge request and the release request.
-- **Why:** Other repos and computers get this code only through a release; `main` still has the code of April 2026.
-- **Next by:** Sean
-- **Next:** T006, two minutes; then Claude prepares the two requests (skill merge-and-release)
-- **Sean's part:** Light: the merge and the release, 10 min
-- **Duration:** Claude 30 min, Sean 10 min
-- **Can start:** now
-- **As of:** 2027-01-01 03:21
-- **W-items:**
-  - T006 (Sean, light): are inputs by name easy to use, and is the error for a misspelled name clear?
-  - W020 (Claude, waiting): the merge request and the release request. Resumes when: T006 is answered
+(No open cards. Ideas for later: README.md, "Future work".)
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
@@ -42,7 +28,7 @@ Next IDs: Q027 · S001 · W026 · D012 · T007 · B015 · L001 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T006: Documents/Documentation_DEMImport_templateUpdate.md, "Tests for the user".
+- none
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -60,6 +46,8 @@ Next IDs: Q027 · S001 · W026 · D012 · T007 · B015 · L001 · R001
 - `XMLsWithProblems/` holds the same tiles two or three times (three runs in April 2026). It is data of this repo, so it stays.
 
 ## Finished (newest first)
+- 2027-01-01 W020: closed by the release DEMImport_2027_01_01. Before it: ten typical calls compared on real tiles with the release of 2026-04-22: eight the same, two differ because of fixed bugs.
+- 2027-01-01 T006 (Sean): inputs by name and the error for a misspelled name: "both are clear".
 - 2027-01-01 The release check (fcn_DebugTools_testRepoForRelease) passes: 432 test sections run, 432 passed, 2 cases skipped (downloads are off; a file of the PennDOTSHP repo). A clean install from an empty folder works: three libraries from GitHub, four demos to their last panel, the README example gives 366.24 m.
 - 2027-01-01 W025: the 15 older functions take optional inputs by name too, and no commented-out DebugTools checks are left (Q026). Checked: 28 results of older calls on real tiles are the same before and after; a test of both forms in each test script.
 - 2027-01-01 W011: fcn_DEMImport_selectEntriesByBoundingBox: clearer names, help, and MarginInDegrees (Q023).

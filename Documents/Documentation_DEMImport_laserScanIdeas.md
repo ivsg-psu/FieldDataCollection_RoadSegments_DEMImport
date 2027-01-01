@@ -4,7 +4,7 @@
 Written 2027-01-01. Everything here is a quick trial, not a tested function. The open work is listed in README.md, "Future work"; the W numbers are from when it was tried.
 
 ## Review now
-- Nothing waiting. These ideas are for after the first release (README.md, "Future work").
+- Nothing waiting. These ideas are for after the release DEMImport_2027_01_01 (README.md, "Future work").
 
 | Idea | Result of the trial | Work item |
 |---|---|---|
@@ -109,7 +109,7 @@ From point 8 to point 11, 271 m, over the bridge. Gray: laser intensity. Green: 
 **To do:** cells of 0.25 to 0.5 m near the road (the scan has 22 points per square meter, so about 1 to 5 per cell); trees as points instead of a surface; the colors of idea 3; a centerline measured by GPS instead of a found path.
 
 ## Plan
-After the first release (Q025). Bridges first (section 2): its layers also help sections 1 and 4.
+After the release DEMImport_2027_01_01 (Q025). Bridges first (section 2): its layers also help sections 1 and 4.
 
 ## Tests for the user
 None yet.
@@ -119,7 +119,7 @@ None yet.
 
 ## Change log
 - 2027-01-01, Sean Brennan: asked whether smooth ground can show roads; then, on the pictures: "The images do seem to show that the road is captured, other than the bridge areas, at least at the track." Asked for this document, and about bridges, aerial photos and a driver's view.
-- 2027-01-01, Sean Brennan: Q022 A, for the first release the height at bridges is stated as a limit; the download for section 3 (one square, 762 MB) is approved.
+- 2027-01-01, Sean Brennan: Q022 A, for the coming release the height at bridges is stated as a limit; the download for section 3 (one square, 762 MB) is approved.
 - 2027-01-01, Claude: trials of sections 1, 2 and 4; section 3 from PASDA's list only.
 
 ## Sources

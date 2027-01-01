@@ -91,4 +91,11 @@ Affects: B014 (closed), W022, README.md.
 - The download of one aerial photo (255019425.zip, 762 MB) is approved, as part of the future work: "Please add this to the README future work also. Sean approves."
 Affects: W011, W020 to W024, T005, all functions, README.md.
 
+## D012 · 2027-01-01 03:36 ET · Sean Brennan (in this repo's own chat)
+- The release is named DEMImport_2027_01_01.  ← Q027 A
+- CLAUDE.md may be corrected for it: the state of the repo, the install, the inputs by name.  ← Q028 A
+- T006: "Yes, both are clear".
+Note: D010 and D011 call it "the first release". It is the third: two of April 2026 were on GitHub, which Claude had not looked at.
+Affects: README.md, CLAUDE.md, the release notes, script_demo_DEMImport.m.
+
 Claude's own choices under D007, open to Sean's correction: fcn_DEMImport_extractLimitsFromZipFile has a third, optional output, the folder of the unzipped files (needed for B007); a tile file of 0 bytes counts as missing (B012); the look of the two plots (B003, B010).
