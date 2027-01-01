@@ -10,6 +10,11 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_DEMImport_scrapePASDA
 %   % * Removed commented-out checks of the Laps library
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_scrapePASDA
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
 
 % TO-DO:
 %
@@ -100,7 +105,7 @@ if 1==0
 end
 
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____

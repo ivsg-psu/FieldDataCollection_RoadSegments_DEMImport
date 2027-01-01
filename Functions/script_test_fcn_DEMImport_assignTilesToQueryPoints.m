@@ -15,8 +15,38 @@
 % - In script_test_fcn_DEMImport_assignTilesToQueryPoints
 %   % * Added case 20099: wrong inputs are rejected; plot checks look in the
 %   %   % case's own figure
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_assignTilesToQueryPoints
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
 
-%% DEMO Case: Assign DEM tiles to LTI test-track query points
+% TO-DO:
+%
+% - (add items here)
+
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: Assign DEM tiles to LTI test-track query points
 
 figNum = 10001;
 titleString = sprintf('DEMO case: Assign DEM tiles to LTI test-track query points');
@@ -155,7 +185,7 @@ if 1==0
 end
 
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____
@@ -639,7 +669,7 @@ X = categorical({'Normal mode','Fast mode'});
 X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
 Y = [slow_method fast_method ]*1000/Niterations;
 bar(X,Y)
-ylabel('Execution time (Milliseconds)')
+ylabel('Execution time [ms]')
 
 
 % Make sure plot did NOT open up
@@ -686,7 +716,7 @@ end
 function output = fcn_INTERNAL_generateRandomInRange(mins,maxs,Nrows)
 allOnes = ones(Nrows,1);
 output = allOnes*(maxs-mins) .* rand(Nrows,length(mins)) + allOnes*mins;
-end
+end % Ends fcn_INTERNAL_generateRandomInRange
 
 %% fcn_INTERNAL_catchError
 function caughtError = fcn_INTERNAL_catchError(functionToCall)

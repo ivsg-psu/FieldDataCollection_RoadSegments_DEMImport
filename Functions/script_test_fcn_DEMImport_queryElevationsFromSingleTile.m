@@ -24,6 +24,15 @@
 %   % * Files are downloaded only if downloads are allowed, into this
 %   %   % repo's LargeData folder
 %   % * Added cases 20005 and 20006, with made-up tiles: no download needed
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
+
+% TO-DO:
+%
+% - (add items here)
 
 %% Set up the workspace
 close all
@@ -46,7 +55,7 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO Case: Query test track LL points for elevation using a single DEM tile using interpolate as queryMode
+%% DEMO case: Query test track LL points for elevation using a single DEM tile using interpolate as queryMode
 
 figNum = 10001;
 titleString = sprintf('DEMO case: Query test track LL points for elevation using a single DEM tile using interpolate as queryMode');
@@ -121,9 +130,9 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
-%% DEMO Case: Query test track LL points for elevation using a single DEM tile using extrapolate as queryMode
+%% DEMO case: Query test track LL points for elevation using a single DEM tile using extrapolate as queryMode
 
-figNum = 10001;
+figNum = 10002;
 titleString = sprintf('DEMO case: Query test track LL points for elevation using a single DEM tile using extrapolate as queryMode');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
@@ -197,7 +206,7 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____
@@ -258,7 +267,7 @@ assert(all(insideTileFlag),'Expected all test-track query points to be inside th
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
 
-%% TEST Case: Query tile with points near edges using INTERPOLATE (bug case)
+%% TEST case: Query tile with points near edges using INTERPOLATE (bug case)
 
 figNum = 20002;
 titleString = sprintf('TEST Case: Query tile with points near edges using INTERPOLATE (bug case)');
@@ -323,7 +332,7 @@ assert(~all(insideTileFlag),'Expected some test-track query points to be OUTSIDE
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
-%% TEST Case: Query tile with points near edges using EXTRAPOLATE
+%% TEST case: Query tile with points near edges using EXTRAPOLATE
 
 figNum = 20003;
 titleString = sprintf('TEST Case: Query tile with points near edges using EXTRAPOLATE');
@@ -749,7 +758,7 @@ X = categorical({'Normal mode','Fast mode'});
 X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
 Y = [slow_method fast_method ]*1000/Niterations;
 bar(X,Y)
-ylabel('Execution time (Milliseconds)')
+ylabel('Execution time [ms]')
 
 
 % Make sure plot did NOT open up

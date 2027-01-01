@@ -1,5 +1,5 @@
 function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon] = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, varargin)
-%% fcn_DEMImport_querySingleTile
+%% fcn_DEMImport_queryElevationsFromSingleTile
 %
 % This function uses a single LOCAL DEM tile to interpolate elevations at
 % the input query lat/lon points. This function assumes the zip file
@@ -122,6 +122,11 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 %   %   % in tiles that do not name their fill value
 %   % * Fixed bug where good points were rejected in a tile whose XML file
 %   %   % states wrong limits: the limits of the grid are then used
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevationsFromSingleTile
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -213,7 +218,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
 end
 
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -636,7 +641,7 @@ Upatch(goodPatch) = DEMpatch_ENU(:,3);
 trackDEM_ENU = gps_object.WGSLLA2ENU( ...
     queryLatLon(:,1), queryLatLon(:,2), elevationsInMeters, ...
     reference_latitude, reference_longitude, reference_altitude);
-end
+end % Ends fcn_INTERNAL_plotQueryPatchAndPoints
 
 %% fcn_INTERNAL_determineProjectedCRSfromGeoTiffInfo
 

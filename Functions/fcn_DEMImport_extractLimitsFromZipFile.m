@@ -57,6 +57,11 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFi
 % - In fcn_DEMImport_extractLimitsFromZipFile
 %   % * Fixed bug where the temporary folder was not removed in normal mode
 %   %   % without a figure, and in fast mode
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLimitsFromZipFile
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -168,7 +173,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -316,4 +321,4 @@ if ~isempty(filesOfThisType)
 	% Convert to character array (each name as a row, padded with spaces)
 	xmlNames = char(names);
 end
-end
+end % Ends fcn_INTERNAL_checkForFilesOfType

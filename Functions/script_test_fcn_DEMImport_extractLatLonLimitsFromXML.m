@@ -11,6 +11,11 @@
 % - In script_test_fcn_DEMImport_extractLatLonLimitsFromXML
 %   % * Plot checks look in the case's own figure; removed commented-out
 %   %   % checks of the Laps library
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
 
 % TO-DO:
 %
@@ -101,7 +106,7 @@ assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp'
 
 
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____
@@ -209,7 +214,7 @@ assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp'
 
 
 %% TEST case: all of the XML files in XMLsWithProblems
-figNum = 20003;
+figNum = 20004;
 titleString = sprintf('TEST case: all of the XML files in XMLsWithProblems');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 figure(figNum); clf;
@@ -366,7 +371,7 @@ X = categorical({'Normal mode','Fast mode'});
 X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
 Y = [slow_method fast_method ]*1000/Niterations;
 bar(X,Y)
-ylabel('Execution time (Milliseconds)')
+ylabel('Execution time [ms]')
 
 
 % Make sure plot did NOT open up

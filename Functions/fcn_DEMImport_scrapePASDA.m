@@ -53,7 +53,11 @@ function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_scrapePASDA
 %   % * Moved to IVSG template v1.10: no calls to DebugTools
-
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_scrapePASDA
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -158,7 +162,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
 	end
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -205,7 +209,7 @@ while flagKeepGoing
 		thisURL = scrapeDirectoryResultPASDA{indexToScanNext,1}; % Get the URL
 		fprintf(1,'Scanning %s,',thisURL);
 		thisExtension = extractAfter(thisURL,'/download/');
-		[stringArrayOfFullURLs, arrayOfBytes, stringArrayOfdateAndTimeString] = getRowsOfInfoFromURL(thisURL,cat(2,'/download/',thisExtension));
+		[stringArrayOfFullURLs, arrayOfBytes, stringArrayOfdateAndTimeString] = fcn_INTERNAL_getRowsOfInfoFromURL(thisURL,cat(2,'/download/',thisExtension));
 		Nlinks = size(stringArrayOfFullURLs,1);
 
 		% Shut off this URL - no need to scan again
@@ -295,8 +299,8 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-%% getRowsOfInfoFromURL
-function [stringArrayOfFullURLs, arrayOfBytes, stringArrayOfdateAndTimeString] = getRowsOfInfoFromURL(url, prefix)
+%% fcn_INTERNAL_getRowsOfInfoFromURL
+function [stringArrayOfFullURLs, arrayOfBytes, stringArrayOfdateAndTimeString] = fcn_INTERNAL_getRowsOfInfoFromURL(url, prefix)
 
 
 
@@ -398,7 +402,7 @@ Nlinks = size(urlListStringSuffixes,1);
 prefixes = repmat(string(url),Nlinks,1);
 fullURLarray = cat(2,prefixes,urlListStringSuffixes(:,2));
 stringArrayOfFullURLs = join(fullURLarray, "", 2);
-end
+end % Ends fcn_INTERNAL_getRowsOfInfoFromURL
 
 %% fcn_INTERNAL_goodSplit
 function splitResult = fcn_INTERNAL_goodSplit(inputString, stringForSplitting, flagForceRows)

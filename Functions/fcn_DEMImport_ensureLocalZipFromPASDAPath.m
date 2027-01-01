@@ -58,6 +58,13 @@ function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, 
 % - In fcn_DEMImport_ensureLocalZipFromPASDAPath
 %   % * Downloads now go through fcn_DEMImport_downloadFile, which stops
 %   %   % unless downloads are allowed
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_ensureLocalZipFromPASDAPath
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%   % * Fixed bug where the error message for a wrong path was cut off before
+%   %   % it named the path
 
 % TO-DO:
 %
@@ -137,7 +144,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
 end
 
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -161,7 +168,7 @@ normalizedPath = strrep(zipPathEntry, '/', '\');
 token = regexp(normalizedPath, 'download\\.*$', 'match', 'once');
 
 if isempty(token)
-    error(['Unable to find the ''download\'' portion in zipPathEntry.\n' ...
+    error(['Unable to find the ''download\\'' portion in zipPathEntry.\n' ...
         'Input path was: \n' '%s'], zipPathEntry);
 end
 

@@ -97,6 +97,15 @@ function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = 
 %   %   % fast mode
 %   % * Fixed bug where calls with 4 or 5 inputs stopped with an error
 %   % * Added a warning if some points did not get an elevation
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevations
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+
+% TO-DO:
+%
+% - (add items here)
 
 %% Debugging and Input checks
 
@@ -203,7 +212,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
 end
 
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)

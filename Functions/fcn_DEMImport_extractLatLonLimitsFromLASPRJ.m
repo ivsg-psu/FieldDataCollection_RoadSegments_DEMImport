@@ -59,6 +59,11 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(
 %   % * Moved to IVSG template v1.10: plotting names its axes or figure
 % - In fcn_DEMImport_extractLatLonLimitsFromLASPRJ
 %   % * Corrected the header: the order of the feet limits
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -161,7 +166,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)

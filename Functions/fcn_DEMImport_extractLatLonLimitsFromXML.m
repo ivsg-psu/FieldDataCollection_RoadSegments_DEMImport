@@ -52,6 +52,11 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XML
 %   % * Moved to IVSG template v1.10: plotting names its axes or figure
 % - In fcn_DEMImport_extractLatLonLimitsFromXML
 %   % * Corrected the header: the order of the feet limits
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -154,7 +159,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -437,7 +442,7 @@ if ~flagLLAWasFound || ~flagFtWasFound
 	end
 end
 
-end % fcn_INTERNAL_extractByStyle
+end % Ends fcn_INTERNAL_extractByStyle
 
 % %% fcn_INTERNAL_tagLinesAfterStartString
 % function flagIsAfterStartOfSegment = fcn_INTERNAL_tagLinesAfterStartString(stringArrayOfDEMXMLfile, foundStartOfSegmentStringIndex, foundEndOfSegmentStringIndex)
@@ -629,9 +634,9 @@ else
 end
 
 info = struct('nCRLF',nCRLF,'nLF',nLF,'nCR',nCR,'totalLines',totalLines,'type',t);
-end
+end % Ends fcn_INTERNAL_detectCRType
 
-%%
+%% fcn_INTERNAL_xmlPrettify
 function fcn_INTERNAL_xmlPrettify(inFile, outFile)
 
 flagBeVerbose = false;
@@ -659,7 +664,7 @@ catch
 end
 
 
-end
+end % Ends fcn_INTERNAL_xmlPrettify
 
 function [firstDigits, secondDigits] = fcn_INTERNAL_extractFtDigitsFromFilename(thisXMLfileName)
 
@@ -696,4 +701,4 @@ if lastCharacter < length(filenamepart2)
 	secondDigits = str2double(secondCharacters);
 end
 
-end
+end % Ends fcn_INTERNAL_extractFtDigitsFromFilename

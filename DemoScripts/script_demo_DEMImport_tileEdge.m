@@ -18,13 +18,17 @@
 % This script was written on 2026_12_27 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
 %
-% IVSG template: demo script v2.1 (2026-12-22)
+% IVSG template: demo script v2.2 (2026-12-28)
 
 % REVISION HISTORY:
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - First write of the script (W014), from cases 20002 and 20003 of
 %   % script_test_fcn_DEMImport_queryElevationsFromSingleTile
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Checked against demo script template v2.2: solid lines only, and a unit on
+%   % every axis and number, were already so; no change to what it shows
 
 % TO-DO:
 %

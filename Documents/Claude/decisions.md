@@ -42,3 +42,10 @@ Affects: all functions and tests that download, script_demo_DEMImport.m, README.
 - Code zips and stray system files may be removed with `git rm` after a check. Elevation data zips are never removed. Any other removal, and any renamed function, still waits for Sean. (DEMImport has no code zips.)
 Why: one answer for five repos.
 Affects: W014, Q009 (still open).
+
+## D006 · 2026-12-31 22:14 ET · Sean Brennan (in the Kit's chat, Kit Q433, "Yes, both"; relayed by the Kit's session, not seen here)
+- DEMImport moves from template v1.10 to v1.11 (release Templates_2026_12_28). Names, inputs and results of library functions stay.
+- From the same message: no merge or release request yet; no elevation or library downloads and no installer run without a yes from Sean; every known bug becomes a B-item; questions are asked in this repo's own chat.
+- Sean's rule of 2026-12-30, as the Kit gave it: no release of a repo with known bugs, and functions that do not fully work, or work poorly, count as bugs.
+Why: the repo must be on the current template before any release.
+Affects: W016, B001 to B010, Documents/Documentation_DEMImport_templateUpdate.md.

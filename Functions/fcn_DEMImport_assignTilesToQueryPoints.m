@@ -70,6 +70,11 @@ function [matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, 
 % - In fcn_DEMImport_assignTilesToQueryPoints
 %   % * Moved to IVSG template v1.10: inputs are checked with MATLAB's own functions;
 %   %   % plotting names its axes or figure
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_assignTilesToQueryPoints
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -149,7 +154,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
 end
 
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)

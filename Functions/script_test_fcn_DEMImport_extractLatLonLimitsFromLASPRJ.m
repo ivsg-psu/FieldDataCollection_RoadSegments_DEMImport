@@ -14,6 +14,12 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_DEMImport_extractLatLonLimitsFromLASPRJ
 %   % * Added a case with a made-up file; all others are commented out
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%   % * Moved to IVSG template v1.11: sections as in the template
+%   % * Cases 10001, 20002, 80001 and 80002 run, with a made-up file; before,
+%   %   % all cases but one were commented out
 
 % TO-DO:
 %
@@ -24,275 +30,148 @@
 %% Set up the workspace
 close all
 
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: the area that a laser scan file covers
+figNum = 10001;
+titleString = sprintf('DEMO case: the area that a laser scan file covers');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% For automatic testing only: a small made-up LAS file with its PRJ file, so
+% that no download is needed
+[testFolder, lasFilepath, prjFilepath, trueLimitsLatLon, trueLimitsFt] = fcn_INTERNAL_fillSampleScan;
+
+% The call, exactly as you would type it:
+%   lasFilepath - the full path of the laser scan file (.las)
+%   prjFilepath - the full path of the file that names its map projection (.prj)
+%   figNum      - the figure to plot into
+[limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, (figNum));
+
+% For automatic testing only: check the results
+rmdir(testFolder,'s'); % the folder made for this case, in the temporary folder
+assert(isequal(size(limitsLatLon),[1 4]));
+assert(max(abs(limitsLatLon - trueLimitsLatLon)) < 1e-6);
+assert(max(abs(limitsFt - trueLimitsFt)) < 0.1); % south north west east
+
+% Make sure plot opened up
+figHandle = findall(groot,'Type','figure','Number',figNum);
+assert(~isempty(findobj(figHandle,'Type','geoaxes')));
+
+%% Check assertions for basic path operations and function testing
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%                              _   _                 
+%      /\                     | | (_)                
+%     /  \   ___ ___  ___ _ __| |_ _  ___  _ __  ___ 
+%    / /\ \ / __/ __|/ _ \ '__| __| |/ _ \| '_ \/ __|
+%   / ____ \\__ \__ \  __/ |  | |_| | (_) | | | \__ \
+%  /_/    \_\___/___/\___|_|   \__|_|\___/|_| |_|___/
+%                                                    
+%                                                    
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Assertions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 2
+
+close all;
+fprintf(1,'Figure: 2XXXXXX: TEST cases\n');
+
 %% TEST case: a small made-up LAS file with its PRJ file
 figNum = 20001;
 titleString = sprintf('TEST case: a small made-up LAS file with its PRJ file');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
 
 % Four points at the corners of a square, in Pennsylvania South feet
-testFolder = tempname;
-mkdir(testFolder);
-lasFilepath = fullfile(testFolder,'madeUp.las');
-prjFilepath = fullfile(testFolder,'madeUp.prj');
-xFt = [1373700; 1376300; 1373700; 1376300];
-yFt = [388000; 388000; 390700; 390700];
-lasWriter = lasFileWriter(lasFilepath);
-writePointCloud(lasWriter, pointCloud([xFt yFt 1000*ones(4,1)]));
-clear lasWriter
-fileID = fopen(prjFilepath,'w');
-fprintf(fileID,'%s',wktstring(projcrs(2272)));
-fclose(fileID);
-
+[testFolder, lasFilepath, prjFilepath, trueLimitsLatLon, trueLimitsFt] = fcn_INTERNAL_fillSampleScan;
 [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, (-1));
 rmdir(testFolder,'s');
 
-[trueLat, trueLon] = projinv(projcrs(2272), xFt, yFt);
 assert(isequal(size(limitsLatLon),[1 4]));
-assert(max(abs(limitsLatLon - [min(trueLat) max(trueLat) min(trueLon) max(trueLon)])) < 1e-6);
-assert(max(abs(limitsFt - [388000 390700 1373700 1376300])) < 0.1); % south north west east
+assert(max(abs(limitsLatLon - trueLimitsLatLon)) < 1e-6);
+assert(max(abs(limitsFt - trueLimitsFt)) < 0.1); % south north west east
 
-% %% Code demos start here
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% %
-% %   _____                              ____   __    _____          _
-% %  |  __ \                            / __ \ / _|  / ____|        | |
-% %  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
-% %  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
-% %  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
-% %  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
-% %
-% %
-% % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% % Figures start with 1
-% 
-% close all;
-% fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
-% 
-% %% DEMO case: load entire PAMAP database
-% figNum = 10001;
-% titleString = sprintf('DEMO case: simple demo of extracting limits');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
-% 
-% 
-% % Example PASDA-relative path beginning at download\...
-% zipPathEntry = 'download\pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\26001940PAN_dem.zip';
-% % thisURL = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip';
-% 
-% % Define a file name and directory to save results
-% localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
-% fcn_DebugTools_makeDirectory(localRootFolder);
-% 
-% % Call the function
-% localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, localRootFolder, figNum);
-% 
-% URHERE
-% 
-% % Create a unique temporary folder
-% tmpFolder = fullfile(pwd,'TempExtract');
-% if exist(tmpFolder,'dir')
-% 	rmdir(tmpFolder, 's');
-% end
-% 
-% % tmpFolder = fullfile(tmpBase, ['ziptmp_' char(java.util.UUID.randomUUID)]);
-% mkdir(tmpFolder);
-% 
-% % For debugging
-% % zipFile = 'C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\DEMsForPA\pamap\pamap_lidar\cycle1\DEM\North\2006\30000000\30001180PAN_dem.zip';
-% 
-% % Unzip into temporary folder
-% s = dir(zipFile);
-% filesize_bytes = s.bytes;
-% 
-% if filesize_bytes==0
-% 	return;
-% else
-% 	try
-% 		unzip(zipFile, tmpFolder);
-% 	catch
-% 		warning('Invalid zip file found (skipping): %s\n',zipFile);
-% 		return;
-% 
-% 	end
-% end
-% 
-% URHERE
-% 
-% lasFilepath = "C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\TempExtract\13736E388029N.las";
-% prjFilepath = "C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\TempExtract\13736E388029N.prj";
-% 
-% % Call the function
-% [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, (figNum));
-% 
-% sgtitle(titleString, 'Interpreter','none');
-% 
-% % Check variable types
-% assert(isnumeric(limitsLatLon));
-% assert(isnumeric(limitsFt));
-% 
-% % Check variable sizes
-% assert(isequal(size(limitsLatLon),[1 4]));
-% assert(isequal(size(limitsFt),[1 4]));
-% 
-% % Check variable values
-% assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
-% assert(isequal(round(limitsFt/1E6,4),round([0.3880    0.3907    1.3737    1.3763],4)));
-% 
-% % Make sure plot opened up
-% assert(isequal(get(gcf,'Number'),figNum));
-% 
-% 
-% %% Test cases start here. These are very simple, usually trivial
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% %
-% %  _______ ______  _____ _______ _____
-% % |__   __|  ____|/ ____|__   __/ ____|
-% %    | |  | |__  | (___    | | | (___
-% %    | |  |  __|  \___ \   | |  \___ \
-% %    | |  | |____ ____) |  | |  ____) |
-% %    |_|  |______|_____/   |_| |_____/
-% %
-% %
-% %
-% % See: https://patorjk.com/software/taag/#p=display&f=Big&t=TESTS
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% % Figures start with 2
-% 
-% close all;
-% fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
-% 
-% %% TEST case: Weird case 1
-% figNum = 20001;
-% titleString = sprintf('TEST case: Weird case 1');
-% fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
-% 
-% 
-% 
-% 
-% %% Fast Mode Tests
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% %
-% %  ______        _     __  __           _        _______        _
-% % |  ____|      | |   |  \/  |         | |      |__   __|      | |
-% % | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
-% % |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
-% % | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
-% % |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
-% %
-% %
-% % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
-% %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% % Figures start with 8
-% 
-% close all;
-% fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
-% 
-% %% Basic example - NO FIGURE
-% figNum = 80001;
-% fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% lasFilepath = "C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\TempExtract\13736E388029N.las";
-% prjFilepath = "C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\TempExtract\13736E388029N.prj";
-% 
-% % Call the function
-% [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, ([]));
-% 
-% % Check variable types
-% assert(isnumeric(limitsLatLon));
-% assert(isnumeric(limitsFt));
-% 
-% % Check variable sizes
-% assert(isequal(size(limitsLatLon),[1 4]));
-% assert(isequal(size(limitsFt),[1 4]));
-% 
-% % Check variable values
-% assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
-% assert(isequal(round(limitsFt/1E6,4),round([0.3880    0.3907    1.3737    1.3763],4)));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Basic fast mode - NO FIGURE, FAST MODE
-% figNum = 80002;
-% fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% lasFilepath = "C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\TempExtract\13736E388029N.las";
-% prjFilepath = "C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\TempExtract\13736E388029N.prj";
-% 
-% % Call the function
-% [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, (-1));
-% 
-% % Check variable types
-% assert(isnumeric(limitsLatLon));
-% assert(isnumeric(limitsFt));
-% 
-% % Check variable sizes
-% assert(isequal(size(limitsLatLon),[1 4]));
-% assert(isequal(size(limitsFt),[1 4]));
-% 
-% % Check variable values
-% assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
-% assert(isequal(round(limitsFt/1E6,4),round([0.3880    0.3907    1.3737    1.3763],4)));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
-% figNum = 80003;
-% fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-% figure(figNum);
-% close(figNum);
-% 
-% lasFilepath = "C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\TempExtract\13736E388029N.las";
-% prjFilepath = "C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\TempExtract\13736E388029N.prj";
-% 
-% 
-% Niterations = 2;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-% 	% Call the function
-% 	[limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, ([]));
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% for ith_test = 1:Niterations
-% 	% Call the function
-% 	[limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, (-1));
-% end
-% fast_method = toc;
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time (Milliseconds)')
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
+%% TEST case: a PRJ file that names no map projection is an error
+figNum = 20002;
+titleString = sprintf('TEST case: a PRJ file that names no map projection is an error');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[testFolder, lasFilepath, prjFilepath] = fcn_INTERNAL_fillSampleScan;
+fileID = fopen(prjFilepath,'w');
+fprintf(fileID,'not a map projection');
+fclose(fileID);
+errorMessage = '';
+try
+    fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, (-1));
+catch ME
+    errorMessage = ME.message;
+end
+rmdir(testFolder,'s');
+assert(contains(errorMessage,'Could not interpret WKT'));
+
+% A real file gave these values before (13736E388029N.las, 25 MB, which is not
+% in this repo; it was checked by hand in April 2026):
+%   limitsLatLon, to 4 decimals: [40.3788 40.3862 -79.8856 -79.8759]
+%   limitsFt/1E6, to 4 decimals: [0.3880 0.3907 1.3737 1.3763]
+
+%% Fast Mode Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%  ______        _     __  __           _        _______        _
+% |  ____|      | |   |  \/  |         | |      |__   __|      | |
+% | |__ __ _ ___| |_  | \  / | ___   __| | ___     | | ___  ___| |_ ___
+% |  __/ _` / __| __| | |\/| |/ _ \ / _` |/ _ \    | |/ _ \/ __| __/ __|
+% | | | (_| \__ \ |_  | |  | | (_) | (_| |  __/    | |  __/\__ \ |_\__ \
+% |_|  \__,_|___/\__| |_|  |_|\___/ \__,_|\___|    |_|\___||___/\__|___/
+%
+%
+% See: http://patorjk.com/software/taag/#p=display&f=Big&t=Fast%20Mode%20Tests
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 8
+
+close all;
+fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
+
+%% Basic example - NO FIGURE
+figNum = 80001;
+fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+figure(figNum); close(figNum);
+
+[testFolder, lasFilepath, prjFilepath, trueLimitsLatLon] = fcn_INTERNAL_fillSampleScan;
+limitsLatLon = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, ([]));
+rmdir(testFolder,'s');
+assert(max(abs(limitsLatLon - trueLimitsLatLon)) < 1e-6);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
+
+%% Basic fast mode - NO FIGURE, FAST MODE
+figNum = 80002;
+fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+figure(figNum); close(figNum);
+
+[testFolder, lasFilepath, prjFilepath, trueLimitsLatLon] = fcn_INTERNAL_fillSampleScan;
+limitsLatLon = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, (-1));
+rmdir(testFolder,'s');
+assert(max(abs(limitsLatLon - trueLimitsLatLon)) < 1e-6);
+
+% Make sure plot did NOT open up
+figHandles = get(groot, 'Children');
+assert(~any(figHandles==figNum));
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -330,3 +209,24 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_fillSampleScan
+function [testFolder, lasFilepath, prjFilepath, trueLimitsLatLon, trueLimitsFt] = fcn_INTERNAL_fillSampleScan
+% Writes a LAS file of four points, the corners of a square in Pennsylvania
+% South feet, and its PRJ file, into a new temporary folder; and gives the limits
+testFolder = tempname;
+mkdir(testFolder);
+lasFilepath = fullfile(testFolder,'madeUp.las');
+prjFilepath = fullfile(testFolder,'madeUp.prj');
+xFt = [1373700; 1376300; 1373700; 1376300];
+yFt = [388000; 388000; 390700; 390700];
+lasWriter = lasFileWriter(lasFilepath);
+writePointCloud(lasWriter, pointCloud([xFt yFt 1000*ones(4,1)]));
+clear lasWriter
+fileID = fopen(prjFilepath,'w');
+fprintf(fileID,'%s',wktstring(projcrs(2272)));
+fclose(fileID);
+[trueLat, trueLon] = projinv(projcrs(2272), xFt, yFt);
+trueLimitsLatLon = [min(trueLat) max(trueLat) min(trueLon) max(trueLon)];
+trueLimitsFt = [min(yFt) max(yFt) min(xFt) max(xFt)]; % south north west east
+end % Ends fcn_INTERNAL_fillSampleScan

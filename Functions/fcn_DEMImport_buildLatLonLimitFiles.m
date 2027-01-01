@@ -70,6 +70,11 @@ function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles
 %   % * Moved to IVSG template v1.10: plotting names its axes or figure
 % - In fcn_DEMImport_buildLatLonLimitFiles
 %   % * Corrected the header: the order of the feet limits
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_buildLatLonLimitFiles
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -175,7 +180,7 @@ if 0==flag_do_plots
     figNum = -1;
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)

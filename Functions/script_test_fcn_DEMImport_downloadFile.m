@@ -9,6 +9,11 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_DEMImport_downloadFile
 %   % * Wrote the code originally
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_downloadFile
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
 
 % TO-DO:
 %
@@ -48,7 +53,7 @@ assert(strcmp(caughtError.identifier,'DEMImport:downloadNotAllowed'));
 assert(contains(caughtError.message, thisURL));
 assert(~isfolder(testFolder));
 
-%% Test cases start here
+%% Check assertions for basic path operations and function testing
 % Figures start with 2
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 

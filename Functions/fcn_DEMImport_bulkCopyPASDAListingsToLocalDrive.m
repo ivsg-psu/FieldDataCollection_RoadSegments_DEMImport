@@ -65,6 +65,11 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %   % * Added optional input rootOfLargeDataPath; the default is this repo's
 %   %   % LargeData, not one computer's drive
 %   % * Fixed bug where lists of fewer than 5 entries stopped with an error
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -182,7 +187,7 @@ if (0==flag_max_speed) && flagFigNumGiven
     end
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)

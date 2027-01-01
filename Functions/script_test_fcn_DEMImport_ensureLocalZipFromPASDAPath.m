@@ -15,9 +15,40 @@
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_DEMImport_ensureLocalZipFromPASDAPath
 %   % * Case 20001 uses this repo's LargeData folder, not the G: drive
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_ensureLocalZipFromPASDAPath
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
+%   % * The invalid-path case checks for its own error; before, it passed on
+%   %   % any error
 
+% TO-DO:
+%
+% - (add items here)
 
-%% DEMO Case 1: Download or confirm local existence of a known PASDA DEM zip
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: Download or confirm local existence of a known PASDA DEM zip
 
 figNum = 10001;
 titleString = sprintf('DEMO case: Ensure local PASDA DEM zip exists');
@@ -56,23 +87,24 @@ assert(exist(localZipFile,'file')==2, ...
 
 
 
-%% DEMO Case 2: Invalid path should throw an error
+%% DEMO case: Invalid path should throw an error
 
 badPathEntry = 'pamap\pamap_lidar\cycle1\DEM\North\2006\20000000\26001940PAN_dem.zip';
+localRootFolder = fullfile(pwd,'LargeData');
 
 didThrowError = false;
 
 try
     fcn_DEMImport_ensureLocalZipFromPASDAPath(badPathEntry, localRootFolder, (-1));
 catch ME
-    didThrowError = true;
+    didThrowError = contains(ME.message,'Unable to find the ''download\'' portion') && contains(ME.message,badPathEntry); % this error, not any other, and it names the path
     fprintf(1,'Expected error caught:\n%s\n', ME.message);
 end
 
 assert(didThrowError, ...
     'Expected an error when zipPathEntry does not contain ''download\''.');
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____
@@ -276,7 +308,7 @@ X = categorical({'Normal mode','Fast mode'});
 X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
 Y = [slow_method fast_method ]*1000/Niterations;
 bar(X,Y)
-ylabel('Execution time (Milliseconds)')
+ylabel('Execution time [ms]')
 
 
 % Make sure plot did NOT open up

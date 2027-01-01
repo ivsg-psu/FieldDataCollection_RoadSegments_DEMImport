@@ -42,12 +42,19 @@ function saveTime = fcn_DEMImport_downloadFile(thisURL, localFile, options)
 %
 % This function was written on 2026_12_27 by Sean Brennan (drafted with Claude)
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_downloadFile
 %   % * First write of function
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_downloadFile
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -69,6 +76,7 @@ if flag_do_debug
     fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
 if flag_check_inputs
     if ~(ischar(thisURL) || (isstring(thisURL) && isscalar(thisURL)))
         error('DEMImport:badURL','thisURL must be text: one web address.');
@@ -78,7 +86,7 @@ if flag_check_inputs
     end
 end
 
-%% Main code starts here
+%% Main code
 thisURL = char(thisURL);
 localFile = char(localFile);
 

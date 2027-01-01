@@ -86,7 +86,7 @@ To get a local copy up and running follow these simple steps.
    ```
 
 3. Run the main code in the root of the folder (script_demo_DEMImport.m). At the first run, this will download the required utilities for this code, unzip the zip files into a Utilities folder (.\Utilities), and update the MATLAB path to include the Utility locations. An internet connection is needed for this first run. To force a fresh install, delete the Utilities folder and run the script again.
-4. Confirm it works! If the code works, a menu of three demos opens in its own window. Click a demo (or type its number) to watch it: it plays as panels, with buttons along the bottom to step back and forward, pause, change speed, and close. The demos need no elevation files from the internet.
+4. Confirm it works! If the code works, a menu of four demos opens in its own window. Click a demo (or type its number) to watch it: it plays as panels, with buttons along the bottom to step back and forward, pause, change speed, and close. The demos need no elevation files from the internet.
 
 ### Downloads
 
@@ -110,8 +110,8 @@ Tiles are saved in the LargeData folder of this repo, in the same folder structu
 The following are the top level directories within the repository:
 <ul>
  <li>/Data folder: The list of tiles with the area each one covers, the list of files on the PASDA website, points along PennDOT roads, example XML files, and a small piece of a tile for the demos.</li>
- <li>/DemoScripts folder: Demo scripts, run from the menu of script_demo_DEMImport. Each has an explanation file, Documents/Documentation_DEMImport_DemoExplanation_&lt;topic&gt;.md. One script, testTrackLidar, needs laser scan files that are not in this repo, and is not in the menu.</li>
- <li>/Documents folder: Explanations of the demos, how the data files are built, and design documents.</li>
+ <li>/DemoScripts folder: Demo scripts, run from the menu of script_demo_DEMImport. Each has an explanation file, Documents/Documentation_DEMImport_DemoExplanation_&lt;topic&gt;.md.</li>
+ <li>/Documents folder: Explanations of the demos, how the data files are built, the release notes, and design documents.</li>
  <li>/Functions folder: All functions, each with its test script. The DEPRECATED subfolder holds older versions.</li>
  <li>/Images folder: Pictures for this README.</li>
  <li>/Installer folder: The code that installs the dependencies.</li>
@@ -226,6 +226,7 @@ for any function to view function details.
    * Demo 1, the elevation at points on the test track: [explanation](Documents/Documentation_DEMImport_DemoExplanation_queryElevation.md)
    * Demo 2, the file that holds the ground under a point: [explanation](Documents/Documentation_DEMImport_DemoExplanation_findTiles.md)
    * Demo 3, an elevation at the very edge of a tile: [explanation](Documents/Documentation_DEMImport_DemoExplanation_tileEdge.md)
+   * Demo 4, a laser scan colored so that the road stands out: [explanation](Documents/Documentation_DEMImport_DemoExplanation_laserScan.md)
 
 2. Then, from the root folder of the repo, ask for the elevation of a point on the Penn State test track. The tile of the test track must be in the LargeData folder, or downloads must be allowed (see [Downloads](#downloads)).
 
@@ -267,9 +268,9 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Release notes
 
-This code is still in development (alpha testing), and has no release yet. The changes so far are listed in the revision history at the top of script_demo_DEMImport.m. At the first release, they move here.
+This code is still in development (alpha testing), and has no release yet. The changes so far are listed in [Documentation_DEMImport_ReleaseNotes.md](Documents/Documentation_DEMImport_ReleaseNotes.md).
 
-This repo follows the IVSG template, release v1.10. How a release is made: see "Making a release" in the README of [Errata_MATLAB_Templates](https://github.com/ivsg-psu/Errata_MATLAB_Templates).
+This repo follows the IVSG template, release v1.11. How a release is made: see "Making a release" in the README of [Errata_MATLAB_Templates](https://github.com/ivsg-psu/Errata_MATLAB_Templates).
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 

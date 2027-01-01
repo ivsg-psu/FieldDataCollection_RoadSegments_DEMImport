@@ -16,6 +16,11 @@
 % - In script_test_fcn_DEMImport_extractLimitsFromZipFile
 %   % * Files are downloaded only if downloads are allowed
 %   % * Added case 20004, with a made-up tile: no download needed
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_extractLimitsFromZipFile
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
 
 % TO-DO:
 %
@@ -88,7 +93,7 @@ assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp'
 
 
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____
@@ -411,7 +416,7 @@ X = categorical({'Normal mode','Fast mode'});
 X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
 Y = [slow_method fast_method ]*1000/Niterations;
 bar(X,Y)
-ylabel('Execution time (Milliseconds)')
+ylabel('Execution time [ms]')
 
 
 % Make sure plot did NOT open up

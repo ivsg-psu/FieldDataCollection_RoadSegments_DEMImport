@@ -21,8 +21,38 @@
 %   % * Case 20001 uses this repo's LargeData folder, not the G: drive
 %   % * Added cases 20002 and 20003, with made-up tiles
 %   % * The fast-mode cases tested another function; new ones test this one
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
 
-%% DEMO Case: Query LTI test-track elevations using matched DEM tiles
+% TO-DO:
+%
+% - (add items here)
+
+%% Set up the workspace
+close all
+
+%% Code demos start here
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%
+%   _____                              ____   __    _____          _
+%  |  __ \                            / __ \ / _|  / ____|        | |
+%  | |  | | ___ _ __ ___   ___  ___  | |  | | |_  | |     ___   __| | ___
+%  | |  | |/ _ \ '_ ` _ \ / _ \/ __| | |  | |  _| | |    / _ \ / _` |/ _ \
+%  | |__| |  __/ | | | | | (_) \__ \ | |__| | |   | |___| (_) | (_| |  __/
+%  |_____/ \___|_| |_| |_|\___/|___/  \____/|_|    \_____\___/ \__,_|\___|
+%
+%
+% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Demos%20Of%20Code
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Figures start with 1
+
+close all;
+fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
+
+%% DEMO case: Query LTI test-track elevations using matched DEM tiles
 
 figNum = 10001;
 titleString = sprintf('DEMO case: Query elevations from matched DEM tiles');
@@ -151,7 +181,7 @@ assert(all(queryStatus.numValidElevationsPerPoint >= 1));
 assert(all(isfinite(mergedElevations)), ...
     'Merged elevations must be finite for all test points.');
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____

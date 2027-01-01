@@ -17,6 +17,11 @@
 %   % * The demo downloads only if downloads are allowed
 %   % * Added checks that need no download; removed commented-out checks of
 %   %   % the Laps library
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_importZipFromURL
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
 
 % TO-DO:
 %
@@ -51,7 +56,7 @@ else
     fprintf(1,'SKIPPED: downloads are off.\n');
 end
 
-%% Test cases start here
+%% Check assertions for basic path operations and function testing
 % Figures start with 2
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 

@@ -50,12 +50,19 @@ function limitsLatLon = fcn_DEMImport_fillSampleTile(zipFile, elevationsInFeet, 
 %
 % This function was written on 2026_12_27 by Sean Brennan (drafted with Claude)
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
 % 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_fillSampleTile
 %   % * First write of function
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_fillSampleTile
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -81,6 +88,7 @@ if flag_do_debug
     fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
 end
 
+%% check input arguments?
 if flag_check_inputs
     if ~endsWith(zipFile,["PAN_dem.zip","PAS_dem.zip"])
         error('DEMImport:badTileName','The name of zipFile must end in PAN_dem.zip or PAS_dem.zip.');
@@ -90,7 +98,7 @@ if flag_check_inputs
     end
 end
 
-%% Main code starts here
+%% Main code
 zipFile = char(zipFile);
 [zipFolder, tileName] = fileparts(zipFile);
 if ~isfolder(zipFolder)

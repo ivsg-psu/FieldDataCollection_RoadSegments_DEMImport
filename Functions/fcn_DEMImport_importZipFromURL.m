@@ -76,6 +76,11 @@ function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
 %   % * Default folder is this repo's LargeData, not one computer's drive
 %   % * Removed the unused function fcn_INTERNAL_downloadWithProgress; an
 %   %   % older draft of it stays below as a comment
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_importZipFromURL
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
 
 % TO-DO:
 %
@@ -199,7 +204,7 @@ if (0==flag_max_speed) && (MAX_NARGIN == nargin)
     end
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
