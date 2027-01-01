@@ -34,6 +34,8 @@
 % - In script_test_fcn_DEMImport_queryElevations
 %   % * With a figure number, the points must be drawn; the checks expected no
 %   %   % plot, which was the bug (B003)
+%   % * Cases that need real PASDA files are skipped, and say so, if the files
+%   %   % are not on this computer (Sean, 2027-01-01)
 
 % TO-DO:
 %
@@ -67,6 +69,9 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: show query using test track data');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -148,11 +153,15 @@ assert(isnumeric(queriedElevationsInMeters));
 % Make sure the points are drawn on a map, in this case's own figure
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
 
+end % Ends the part that needs real files
 
 %% DEMO case: show query using test track data, using local zip folders
 figNum = 10002;
 titleString = sprintf('DEMO case: show query using test track data, using local zip folders');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -232,10 +241,15 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 % Make sure the points are drawn on a map, in this case's own figure
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
 
+end % Ends the part that needs real files
+
 %% DEMO case: show query using test track data, using local zip folders and multiple returns
 figNum = 10003;
 titleString = sprintf('DEMO case: show query using test track data, using local zip folders and multiple returns');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -313,6 +327,8 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
 % Make sure the points are drawn on a map, in this case's own figure
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
+
+end % Ends the part that needs real files
 
 %% DEMO case: show query using PennDOT segment data
 figNum = 10004;
@@ -598,6 +614,18 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 titleString = sprintf('TEST case: show query using PennDOT data');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/South/2007/30000000/33002190PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/10000000/19002500PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/10000000/19002510PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/20000000/23002570PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/20000000/28002360PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/31002740PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/32002260PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/33002190PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/38002460PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/38002470PAS_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -672,10 +700,15 @@ assert(isequal(size(queriedElevationsInMeters),size(LLdata(:,1))));
 % Make sure the points are drawn on a map, in this case's own figure
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
 
+end % Ends the part that needs real files
+
 %% TEST case: Test with points on edge of tile (throws bugs)
 figNum = 20003;
 titleString = sprintf('TEST case: Test with points on edge of tile (throws bugs)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -754,6 +787,8 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
 % Make sure the points are drawn on a map, in this case's own figure
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
+
+end % Ends the part that needs real files
 
 %% TEST case: optional inputs work in every mode, with two made-up tiles
 figNum = 20004;
@@ -848,6 +883,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %% Basic example - NO FIGURE
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -926,10 +964,14 @@ assert(isnumeric(queriedElevationsInMeters));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -1008,10 +1050,14 @@ assert(isnumeric(queriedElevationsInMeters));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum);
 close(figNum);
 
@@ -1108,6 +1154,7 @@ ylabel('Execution time [ms]')
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1145,3 +1192,16 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_filesAreHere
+function flagAllHere = fcn_INTERNAL_filesAreHere(neededFiles)
+% True if all these PASDA files are on this computer; says so if one is not
+flagAllHere = true;
+for ith_file = 1:length(neededFiles)
+    if isempty(fcn_DEMImport_findLocalFile(neededFiles{ith_file}, [], FigNum=-1))
+        fprintf(1,'SKIPPED: this case needs %s, which is not on this computer (see Documents/Documentation_DEMImport_testFiles.md)\n', neededFiles{ith_file});
+        flagAllHere = false;
+        return;
+    end
+end
+end % Ends fcn_INTERNAL_filesAreHere

@@ -1,7 +1,6 @@
 %% script_demo_DEMImport_laserScan
-% Demo: color the points of a laser scan (LAS files) by height, by intensity,
-% and by whichever of the two stands out more at each point, so that both the
-% buildings and the road can be seen.
+% Demo: color a real laser scan of the Penn State test track by height, by
+% intensity, and by whichever of the two stands out more at each point.
 %
 % How to run: first run script_demo_DEMImport from the repo root (it puts
 % this repo's folders on the path), then either choose this demo from its
@@ -12,11 +11,9 @@
 %       demoStartPanel = 3; script_demo_DEMImport_laserScan
 %
 % It shows its work as panels in one figure, played by
-% fcn_DEMImport_demoPanels. It needs no download: it uses a small MADE-UP
-% scan, and says so. If the four laser scan files of the Penn State test
-% track are in LargeData/LAS_testTrack, it uses those instead (this needs the
-% Lidar Toolbox and the Computer Vision Toolbox). Distances and heights are in
-% meters; laser intensity has no unit.
+% fcn_DEMImport_demoPanels. It needs no download: it uses a small piece of a
+% real scan from the PASDA website, in Data/testTrackLaserScan.mat. Distances and
+% heights are in meters; laser intensity has no unit.
 %
 % This script was written on 2026_12_31 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
@@ -30,6 +27,9 @@
 %   % script_demo_DEMImport_testTrackLidar, now in Functions/DEPRECATED,
 %   % which needed files that are not in this repo; the way of coloring is
 %   % the same
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Shows the real test track, in place of a made-up scan (Sean, T002)
 
 % TO-DO:
 %
@@ -38,10 +38,9 @@
 
 %% Settings for this demo
 secondsPerStep = 4; % how long each step shows while playing
-maxPoints = 60000;  % a real scan has millions of points: about this many are drawn
 
 %% Check that this repo is set up
-if ~exist('latlonLimits_pamap_lidar.mat','file') || ~exist('fcn_DEMImport_demoPanels','file')
+if ~exist('testTrackLaserScan.mat','file') || ~exist('fcn_DEMImport_demoPanels','file')
 	error('Run script_demo_DEMImport first, from the repo root: it puts this repo''s folders on the path.');
 end
 
@@ -63,49 +62,41 @@ else
 end
 
 %% The work: every result the panels show, computed first
-% The scan: one row per point, [east north height] in meters, and how strongly
-% the ground sent the laser light back (intensity)
-repoFolder = fileparts(fileparts(which('latlonLimits_pamap_lidar.mat')));
-lasFiles = fullfile(repoFolder,'LargeData','LAS_testTrack', ...
-	{'255019425.las','255019450.las','257519425.las','257519450.las'});
-if all(isfile(lasFiles))
-	fprintf(1,'Reading four laser scan files (this can take a minute)...\n');
-	[scanENU, scanIntensity] = fcn_INTERNAL_readScan(lasFiles, maxPoints);
-	scanName = 'the Penn State test track';
-else
-	[scanENU, scanIntensity] = fcn_INTERNAL_fillMadeUpScan(maxPoints);
-	scanName = 'a made-up place, since the real files are not on this computer';
-end
+% The scan: a grid of 1 m by 1 m cells, the first row at the south edge. Each
+% cell holds the highest point measured in it: its height above sea level [m],
+% and how strongly it sent the laser light back (intensity)
+scan = load('testTrackLaserScan.mat','scanHeight','scanIntensity');
 
 % Height and intensity, each as a part of its range: 0 is low, 1 is high
-heightPart = fcn_INTERNAL_partOfRange(scanENU(:,3));
-intensityPart = fcn_INTERNAL_partOfRange(scanIntensity);
+heightPart = fcn_INTERNAL_partOfRange(scan.scanHeight);
+intensityPart = fcn_INTERNAL_partOfRange(scan.scanIntensity);
 
 % At each point, keep whichever is further from its own average
-useIntensity = abs(intensityPart - mean(intensityPart)) > abs(heightPart - mean(heightPart));
+useIntensity = abs(intensityPart - mean(intensityPart,'all','omitmissing')) > abs(heightPart - mean(heightPart,'all','omitmissing'));
 combinedPart = heightPart;
 combinedPart(useIntensity) = intensityPart(useIntensity);
 
 % What the drawing function needs, in one structure
-sceneData.ENU = scanENU;
-sceneData.Intensity = scanIntensity;
+sceneData.Height = scan.scanHeight;
+sceneData.Intensity = scan.scanIntensity;
 sceneData.CombinedPart = combinedPart;
 
 %% The panels: one per step of the story
 drawStage = @(stage) @(demoAxes, stepIndex) fcn_INTERNAL_drawScene(demoAxes, sceneData, stage);
+numPoints = sum(~isnan(scan.scanHeight),'all');
 panels = [ ...
 	fcn_INTERNAL_makePanel({'Panel 1 (goal): a laser scan is a cloud of points. Which color shows a road, and which a building?'}, ...
 	1, secondsPerStep, drawStage(1)); ...
-	fcn_INTERNAL_makePanel({sprintf('Panel 2 (setup): %.0f points, seen from above, of %s', size(scanENU,1), scanName)}, ...
+	fcn_INTERNAL_makePanel({sprintf('Panel 2 (setup): the Penn State test track, scanned from the air: %.0f points, one in each square meter', numPoints)}, ...
 	1, secondsPerStep, drawStage(2)); ...
-	fcn_INTERNAL_makePanel({'Panel 3: colored by height. Buildings stand out; a road is as high as the grass beside it'}, ...
+	fcn_INTERNAL_makePanel({'Panel 3: colored by height. Trees, buildings and the hill stand out; the road is as high as the grass beside it'}, ...
 	1, secondsPerStep, drawStage(3)); ...
-	fcn_INTERNAL_makePanel({'Panel 4: colored by intensity, how much light comes back. Dark asphalt and painted lines stand out'}, ...
+	fcn_INTERNAL_makePanel({'Panel 4: colored by intensity, how much light comes back. Dark asphalt stands out from bright grass and roofs'}, ...
 	1, secondsPerStep, drawStage(4)); ...
 	fcn_INTERNAL_makePanel({'Panel 5: at each point, whichever of the two is further from its average'; ...
-	sprintf('Here %.0f%% of the points take their color from intensity, the others from height', 100*mean(useIntensity))}, ...
+	sprintf('Here %.0f%% of the points take their color from intensity, the others from height', 100*mean(useIntensity,'all'))}, ...
 	1, secondsPerStep, drawStage(5)); ...
-	fcn_INTERNAL_makePanel({'Panel 6 (summary): height shows buildings, intensity shows the road, and the mix shows both.'; ...
+	fcn_INTERNAL_makePanel({'Panel 6 (summary): intensity shows the road; the mix keeps it, and adds the tall row of trees and the hill.'; ...
 	'Notice that the mix has no unit: use it to find things, not to measure them.'; ...
 	['Press the ' char(215) ' button (or q) to end the demo; the arrow keys step back and forward through it.']}, ...
 	1, secondsPerStep, drawStage(5))];
@@ -135,79 +126,45 @@ panel.Seconds = secondsPerStep;
 panel.DrawFcn = drawFunction;
 end % Ends fcn_INTERNAL_makePanel
 
-%% fcn_INTERNAL_readScan
-function [scanENU, scanIntensity] = fcn_INTERNAL_readScan(lasFiles, maxPoints)
-% Reads LAS files in Pennsylvania State Plane feet, keeps about maxPoints
-% points, and gives them in meters, east and north of the south-west corner
-metersPerFoot = 1200/3937; % US survey foot
-pointsFt = [];
-scanIntensity = [];
-for ith_file = 1:length(lasFiles)
-	ptCloud = readPointCloud(lasFileReader(lasFiles{ith_file}));
-	pointsFt = [pointsFt; double(ptCloud.Location)]; %#ok<AGROW>
-	scanIntensity = [scanIntensity; double(ptCloud.Intensity)]; %#ok<AGROW>
-end
-keep = 1:max(1,ceil(size(pointsFt,1)/maxPoints)):size(pointsFt,1);
-scanIntensity = scanIntensity(keep,1);
-scanENU = (pointsFt(keep,:) - [min(pointsFt(:,1:2),[],1) 0])*metersPerFoot;
-end % Ends fcn_INTERNAL_readScan
-
-%% fcn_INTERNAL_fillMadeUpScan
-function [scanENU, scanIntensity] = fcn_INTERNAL_fillMadeUpScan(numPoints)
-% A made-up scan of 240 m by 160 m: sloping grass, a curved road with painted
-% edge lines, and two buildings whose roofs send back as much light as grass
-randomStream = RandStream('mt19937ar','Seed',1); % its own, so yours is left alone
-east = 240*rand(randomStream, numPoints, 1);
-north = 160*rand(randomStream, numPoints, 1);
-height = 350 + 0.02*east + sin(north/40);
-scanIntensity = 1000 + 80*randn(randomStream, numPoints, 1); % grass
-
-distanceToRoad = abs(north - (80 + 25*sin(east/60)));
-isRoad = distanceToRoad < 5;
-isLine = distanceToRoad > 3.8 & distanceToRoad < 4.6;
-scanIntensity(isRoad) = 300 + 40*randn(randomStream, sum(isRoad), 1); % asphalt
-scanIntensity(isLine) = 1900 + 60*randn(randomStream, sum(isLine), 1); % paint
-
-isBuilding = (east>40 & east<75 & north>20 & north<45) | (east>160 & east<185 & north>110 & north<145);
-height(isBuilding) = height(isBuilding) + 9;
-scanENU = [east north height];
-end % Ends fcn_INTERNAL_fillMadeUpScan
-
 %% fcn_INTERNAL_partOfRange
 function part = fcn_INTERNAL_partOfRange(values)
-% Each value as a part of the range, 0 to 1. The lowest and highest 1% count
-% as the ends, so that a few odd points do not stretch the range.
-sortedValues = sort(values);
-lowEnd = sortedValues(max(1,round(0.01*length(values))));
-highEnd = sortedValues(round(0.99*length(values)));
-if highEnd > lowEnd
-	part = min(1, max(0, (values - lowEnd)/(highEnd - lowEnd)));
-else
-	part = zeros(size(values)); % all values are the same
-end
+% Each value as a part of the range, 0 to 1
+[lowEnd, highEnd] = fcn_INTERNAL_findRange(values);
+part = min(1, max(0, (values - lowEnd)/(highEnd - lowEnd)));
+part(isnan(values)) = NaN;
 end % Ends fcn_INTERNAL_partOfRange
+
+%% fcn_INTERNAL_findRange
+function [lowEnd, highEnd] = fcn_INTERNAL_findRange(values)
+% The ends of the range. The lowest and highest 1% are left out, so that a few
+% odd points do not stretch it.
+sortedValues = sort(values(~isnan(values)));
+lowEnd = sortedValues(round(0.01*length(sortedValues)));
+highEnd = sortedValues(round(0.99*length(sortedValues)));
+end % Ends fcn_INTERNAL_findRange
 
 %% fcn_INTERNAL_drawScene
 function stepLines = fcn_INTERNAL_drawScene(demoAxes, sceneData, stage)
 % Draws the scan from above (stage 1 the empty scene, 2 the points, 3 by
 % height, 4 by intensity, 5 by whichever stands out more) into cleared axes.
 stepLines = {};
+[numNorth, numEast] = size(sceneData.Height);
 grid(demoAxes,'on');
 axis(demoAxes,'equal');
-xlim(demoAxes,[0 max(sceneData.ENU(:,1))]);
-ylim(demoAxes,[0 max(sceneData.ENU(:,2))]);
+xlim(demoAxes,[0 numEast]);
+ylim(demoAxes,[0 numNorth]);
 xlabel(demoAxes,'East of the corner of the scan [m]');
 ylabel(demoAxes,'North of the corner of the scan [m]');
 
-markerSize = 5;
 switch stage
 	case 1
 		return
 	case 2
-		scatter(demoAxes, sceneData.ENU(:,1), sceneData.ENU(:,2), markerSize, [0.5 0.5 0.5], 'filled');
+		image('Parent',demoAxes, 'XData',[0.5 numEast-0.5], 'YData',[0.5 numNorth-0.5], ...
+			'CData',0.5*ones(numNorth,numEast,3));
 		return
 	case 3
-		colorValues = sceneData.ENU(:,3);
+		colorValues = sceneData.Height;
 		colorName = 'Height above sea level [m]';
 	case 4
 		colorValues = sceneData.Intensity;
@@ -216,7 +173,10 @@ switch stage
 		colorValues = sceneData.CombinedPart;
 		colorName = 'Height or intensity, as a part of its range';
 end
-scatter(demoAxes, sceneData.ENU(:,1), sceneData.ENU(:,2), markerSize, colorValues, 'filled');
+image('Parent',demoAxes, 'XData',[0.5 numEast-0.5], 'YData',[0.5 numNorth-0.5], ...
+	'CData',colorValues, 'CDataMapping','scaled');
+[lowEnd, highEnd] = fcn_INTERNAL_findRange(colorValues);
+clim(demoAxes,[lowEnd highEnd]);
 colormap(demoAxes, parula);
 colorBar = colorbar(demoAxes);
 colorBar.Label.String = colorName;

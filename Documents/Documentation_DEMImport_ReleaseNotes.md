@@ -6,6 +6,26 @@
 
 ## Changes before the first release
 
+### 2027-01-01: No full drive needed: shared folder, a question before downloads, real data in demo 4
+
+By Sean Brennan, drafted with Claude.
+
+```text
+- In fcn_DEMImport_queryElevations and fcn_DEMImport_queryElevationsFromMatchedTiles
+  % * If tiles are not on the computer, they name them and ask Y/N before
+  %   % downloading; after a no, their points get no elevation (NaN). With no
+  %   % one at the keyboard they stop, as before
+- In fcn_DEMImport_findLocalFile, and its test script
+  % * New: looks for a file in LargeData, then in the shared folder of a team
+- In fcn_DEMImport_checkTestFiles, and its test script
+  % * New: compares the size and SHA-256 hash of the tests' real files with the
+  %   % list in Data/testFiles.csv
+- In the test scripts
+  % * Cases whose real file is not on the computer say SKIPPED
+- In script_demo_DEMImport_laserScan
+  % * Shows the real test track, in place of a made-up scan
+```
+
 ### 2027-01-01: Ten bugs fixed, checked on real PASDA files
 
 By Sean Brennan, drafted with Claude.

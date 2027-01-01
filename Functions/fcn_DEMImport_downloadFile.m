@@ -55,6 +55,10 @@ function saveTime = fcn_DEMImport_downloadFile(thisURL, localFile, options)
 % - In fcn_DEMImport_downloadFile
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_downloadFile
+%   % * The message says first that nothing is broken
 
 % TO-DO:
 %
@@ -92,7 +96,7 @@ localFile = char(localFile);
 
 if ~strcmp(getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS'),'1')
     error('DEMImport:downloadNotAllowed', ...
-        ['This file is not on this computer, and downloads are turned off:\n' ...
+        ['Nothing is broken: this file is not on this computer, and downloads are turned off.\n' ...
         '  file:         %s\n' ...
         '  available at: %s\n' ...
         'To allow downloads in this MATLAB session, type:\n' ...

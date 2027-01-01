@@ -27,6 +27,8 @@
 %   Real files are in the same folders as on the PASDA website
 %   % * The unzipped files have a folder of their own; added case 20005 (B007)
 %   % * Cases 20002 and 20003: with -2 there is no plot; the check expected one
+%   % * Cases that need real PASDA files are skipped, and say so, if the files
+%   %   % are not on this computer (Sean, 2027-01-01)
 
 % TO-DO:
 %
@@ -59,6 +61,9 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: simple demo of extracting limits');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip'})
 figure(figNum); close(figNum);
 
 
@@ -90,7 +95,7 @@ assert(isequal(round(limitsFt/1E6,4),round([0.3880    0.3907    1.3737    1.3763
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
-
+end % Ends the part that needs real files
 
 %% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -145,6 +150,9 @@ figure(figNum); clf;
 figNum = 20002;
 titleString = sprintf('TEST case: Test with -2 option to avoid deleting extraction directory');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/21001790PAN_dem.zip'})
 figure(figNum); clf;
 
 % Grab a zip file to use for testing
@@ -176,11 +184,15 @@ assert(isequal(round(limitsFt/1E6,4),round([0.2000    0.2100    1.7900    1.8000
 % With -2 there is no plot
 assert(isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$')));
 
+end % Ends the part that needs real files
 
 %% TEST case: Test with a DEM that has missing info
 figNum = 20003;
 titleString = sprintf('TEST case: Test with a DEM that has missing info');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2008/30000000/38002680PAN_dem.zip'})
 figure(figNum); clf;
 
 % Grab a zip file to use for testing
@@ -213,8 +225,7 @@ assert(isequal(round(limitsFt/1E6,4),round([0.3700    0.3800    2.6800    2.6900
 % With -2 there is no plot
 assert(isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$')));
 
-
-
+end % Ends the part that needs real files
 
 %% TEST case: a made-up tile, in every mode
 figNum = 20004;
@@ -278,6 +289,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %% Basic example - NO FIGURE
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip'})
 figure(figNum); close(figNum);
 
 % The file, in the LargeData folder. If it is missing, this stops here, unless
@@ -301,10 +315,14 @@ assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip'})
 figure(figNum); close(figNum);
 
 % The file, in the LargeData folder. If it is missing, this stops here, unless
@@ -327,10 +345,14 @@ assert(isequal(round(limitsLatLon,4),[40.3788   40.3862  -79.8856  -79.8759]));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/alleghenycountyimagery2015/LiDAR/ClassifiedLAS/PAALLE_PA_S_SP83_sft/13736E388029N_las.zip'})
 figure(figNum);
 close(figNum);
 
@@ -378,6 +400,7 @@ ylabel('Execution time [ms]')
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -415,3 +438,16 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_filesAreHere
+function flagAllHere = fcn_INTERNAL_filesAreHere(neededFiles)
+% True if all these PASDA files are on this computer; says so if one is not
+flagAllHere = true;
+for ith_file = 1:length(neededFiles)
+    if isempty(fcn_DEMImport_findLocalFile(neededFiles{ith_file}, [], FigNum=-1))
+        fprintf(1,'SKIPPED: this case needs %s, which is not on this computer (see Documents/Documentation_DEMImport_testFiles.md)\n', neededFiles{ith_file});
+        flagAllHere = false;
+        return;
+    end
+end
+end % Ends fcn_INTERNAL_filesAreHere

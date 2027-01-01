@@ -27,6 +27,8 @@
 % - In script_test_fcn_DEMImport_ensureLocalZipFromPASDAPath
 %   Real files are in the same folders as on the PASDA website
 %   % * Added case 20002: an empty file counts as missing (B012)
+%   % * Cases that need real PASDA files are skipped, and say so, if the files
+%   %   % are not on this computer (Sean, 2027-01-01)
 
 % TO-DO:
 %
@@ -58,6 +60,9 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Ensure local PASDA DEM zip exists');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); clf;
 
 % Example PASDA-relative path beginning at download\...
@@ -90,7 +95,7 @@ assert(strcmp(localZipFile, expectedLocalZipFile));
 assert(exist(localZipFile,'file')==2, ...
     'Expected local zip file does not exist after calling the function.');
 
-
+end % Ends the part that needs real files
 
 %% DEMO case: Invalid path should throw an error
 
@@ -132,6 +137,9 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 titleString = sprintf('TEST case: Changing localRootFolder');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); clf;
 
 % Example PASDA-relative path beginning at download\...
@@ -162,6 +170,8 @@ assert(strcmp(localZipFile, expectedLocalZipFile));
 % Check that the file now exists locally
 assert(exist(localZipFile,'file')==2, ...
     'Expected local zip file does not exist after calling the function.');
+
+end % Ends the part that needs real files
 
 %% TEST case: an empty file counts as missing
 figNum = 20002;
@@ -209,6 +219,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %% Basic example - NO FIGURE
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 % Example PASDA-relative path beginning at download\...
@@ -245,10 +258,14 @@ assert(exist(localZipFile,'file')==2, ...
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 % Example PASDA-relative path beginning at download\...
@@ -289,10 +306,14 @@ assert(~any(figHandles==figNum));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum);
 close(figNum);
 
@@ -345,6 +366,7 @@ ylabel('Execution time [ms]')
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -383,6 +405,15 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-
-
-
+%% fcn_INTERNAL_filesAreHere
+function flagAllHere = fcn_INTERNAL_filesAreHere(neededFiles)
+% True if all these PASDA files are on this computer; says so if one is not
+flagAllHere = true;
+for ith_file = 1:length(neededFiles)
+    if ~isfile(fullfile(pwd,'LargeData',neededFiles{ith_file}))
+        fprintf(1,'SKIPPED: this case needs %s, which is not on this computer (see Documents/Documentation_DEMImport_testFiles.md)\n', neededFiles{ith_file});
+        flagAllHere = false;
+        return;
+    end
+end
+end % Ends fcn_INTERNAL_filesAreHere

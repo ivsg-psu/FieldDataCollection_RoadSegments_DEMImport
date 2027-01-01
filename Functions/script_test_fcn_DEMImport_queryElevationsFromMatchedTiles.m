@@ -31,6 +31,8 @@
 % - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
 %   Case 20002: with 'first', tiles that are not needed are not read
 %   % * Added cases 20004 and 20005 (B008, B003)
+%   % * Cases that need real PASDA files are skipped, and say so, if the files
+%   %   % are not on this computer (Sean, 2027-01-01)
 
 % TO-DO:
 %
@@ -62,6 +64,9 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Query elevations from matched DEM tiles');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); clf;
 
 % Load statewide DEM metadata
@@ -134,7 +139,7 @@ requiredStrings = {'\DEM\','\North\'};
 mergeMethod = 'first';
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = fullfile(pwd,'LargeData','zipTestFiles_LAS');
+localRootFolder = fullfile(pwd,'LargeData');
 if ~isfolder(localRootFolder), mkdir(localRootFolder); end
 
 [mergedElevations, rawElevationMatrix, queryStatus] = ...
@@ -186,6 +191,8 @@ assert(all(queryStatus.numValidElevationsPerPoint >= 1));
 assert(all(isfinite(mergedElevations)), ...
     'Merged elevations must be finite for all test points.');
 
+end % Ends the part that needs real files
+
 %% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -209,6 +216,9 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 titleString = sprintf('TEST case: Changing localRootFolder');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); clf;
 
 % Load statewide DEM metadata
@@ -333,7 +343,7 @@ assert(all(queryStatus.numValidElevationsPerPoint >= 1));
 assert(all(isfinite(mergedElevations)), ...
     'Merged elevations must be finite for all test points.');
 
-
+end % Ends the part that needs real files
 
 %% TEST case: merge methods, with three made-up tiles over one place
 figNum = 20002;
@@ -452,6 +462,43 @@ numPoints = sort(arrayfun(@(thisHandle) length(thisHandle.LatitudeData), scatter
 assert(isequal(numPoints(:)',[1 2]));
 withElevation = findobj(scatterHandles,'DisplayName','Queried points');
 assert(max(abs(withElevation.CData(:) - mergedElevations(1:2))) < 1e-9);
+
+
+%% TEST case: a missing tile: the query asks before it downloads
+figNum = 20006;
+titleString = sprintf('TEST case: a missing tile: the query asks before it downloads');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+localRootFolder = tempname;
+zipPaths = {'\download\99990001PAN_dem.zip'; '\download\noSuchTilePAN_dem.zip'}; % the second is nowhere
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(10,10));
+insidePoint = [mean(limits(1:2)) mean(limits(3:4))];
+oldAnswer = getenv('MATLABFLAG_DEMIMPORT_DOWNLOAD_ANSWER');
+oldSetting = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+
+% No: the other point still gets its elevation
+setenv('MATLABFLAG_DEMIMPORT_DOWNLOAD_ANSWER','N');
+mergedElevations = fcn_DEMImport_queryElevationsFromMatchedTiles([insidePoint; insidePoint], [1; 2], zipPaths, [], localRootFolder, []);
+
+% Yes: it tries to download, which fails for a tile that does not exist. The
+% setting is off again afterwards
+setenv('MATLABFLAG_DEMIMPORT_DOWNLOAD_ANSWER','Y');
+caughtError = [];
+try
+    fcn_DEMImport_queryElevationsFromMatchedTiles([insidePoint; insidePoint], [1; 2], zipPaths, [], localRootFolder, []);
+catch caughtError
+end
+settingAfterwards = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+setenv('MATLABFLAG_DEMIMPORT_DOWNLOAD_ANSWER',oldAnswer);
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting);
+rmdir(localRootFolder,'s');
+
+assert(abs(mergedElevations(1) - 1000/3.2808398950131) < 1e-3);
+assert(isnan(mergedElevations(2)));
+assert(isa(caughtError,'MException'));
+assert(strcmp(caughtError.identifier,'DEMImport:downloadFailed'));
+assert(strcmp(settingAfterwards,'0'));
 
 
 %% Fast Mode Tests
@@ -579,3 +626,15 @@ end
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% fcn_INTERNAL_filesAreHere
+function flagAllHere = fcn_INTERNAL_filesAreHere(neededFiles)
+% True if all these PASDA files are on this computer; says so if one is not
+flagAllHere = true;
+for ith_file = 1:length(neededFiles)
+    if isempty(fcn_DEMImport_findLocalFile(neededFiles{ith_file}, [], FigNum=-1))
+        fprintf(1,'SKIPPED: this case needs %s, which is not on this computer (see Documents/Documentation_DEMImport_testFiles.md)\n', neededFiles{ith_file});
+        flagAllHere = false;
+        return;
+    end
+end
+end % Ends fcn_INTERNAL_filesAreHere

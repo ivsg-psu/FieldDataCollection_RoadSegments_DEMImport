@@ -123,6 +123,8 @@ function [mergedElevations, rawElevationMatrix, queryStatus] = ...
 %   % * With 'first', tiles that are not needed are no longer read (B008)
 %   % * With a figure number, the points are drawn on a map, colored by
 %   %   % elevation; before, the figure was opened and closed (B003)
+%   % * Asks Y/N before it downloads tiles that are not on this computer; before,
+%   %   % it stopped with an error (Q019)
 %   % * Closed two older TO-DO entries: optional inputs in fast mode (fixed
 %   %   % 2026_04_16), graphical output (this change)
 
@@ -253,6 +255,7 @@ localZipFilesUsed = cell(M_tiles,1);
 % every tile. Each tile is opened once, for all its points together.
 flagOnlyFirst = strcmpi(mergeMethod,'first');
 flagTileWasRead = false(M_tiles,1);
+cleanupObjects = {};
 for ith_slot = 1:K_tileSlots
     if flagOnlyFirst
         flagNeedsTile = all(isnan(rawElevationMatrix(:,1:ith_slot)),2);
@@ -262,6 +265,22 @@ for ith_slot = 1:K_tileSlots
     tilesToRead = unique(matchingTileIndexMatrix(flagNeedsTile,ith_slot));
     tilesToRead = tilesToRead(~isnan(tilesToRead));
     tilesToRead = tilesToRead(~flagTileWasRead(tilesToRead));
+
+    % Tiles that are not on this computer: ask once, for all of them, whether to
+    % download them. Without them, their points get no elevation (NaN).
+    flagIsMissing = cellfun(@(thisPath) isempty(fcn_DEMImport_findLocalFile(thisPath, localRootFolder, FigNum=-1)), overlappingZipPaths(tilesToRead));
+    if any(flagIsMissing)
+        answer = fcn_INTERNAL_askToDownload(overlappingZipPaths(tilesToRead(flagIsMissing)), localRootFolder);
+        if strcmp(answer,'yes')
+            % Allowed for this query only: the old setting comes back at the end
+            oldSetting = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+            cleanupObjects{end+1} = onCleanup(@() setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting)); %#ok<AGROW>
+            setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','1');
+        elseif strcmp(answer,'no')
+            flagTileWasRead(tilesToRead(flagIsMissing)) = true; % do not ask again
+            tilesToRead = tilesToRead(~flagIsMissing);
+        end
+    end
 
     for ith_tile = 1:numel(tilesToRead)
         tileIdx = tilesToRead(ith_tile);
@@ -402,3 +421,38 @@ end % Ends main function
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_askToDownload
+function answer = fcn_INTERNAL_askToDownload(missingZipPaths, localRootFolder)
+% Asks whether to download the missing tiles. Gives 'yes', 'no', or 'cannot ask'
+% if no one is at the keyboard (matlab -batch), or if downloads are allowed anyway.
+% An answer can be given in advance:
+% setenv('MATLABFLAG_DEMIMPORT_DOWNLOAD_ANSWER','Y')
+answer = 'cannot ask';
+if strcmp(getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS'),'1')
+    return;
+end
+typedAnswer = getenv('MATLABFLAG_DEMIMPORT_DOWNLOAD_ANSWER');
+if isempty(typedAnswer) && batchStartupOptionUsed
+    return;
+end
+Nmissing = numel(missingZipPaths);
+fprintf(1,'This query needs %.0f elevation file(s) that are not on this computer, about %.0f MB:\n', Nmissing, 20*Nmissing);
+for ith_file = 1:min(Nmissing,10)
+    [~, thisName, thisExtension] = fileparts(char(missingZipPaths{ith_file}));
+    fprintf(1,'   %s%s\n', thisName, thisExtension);
+end
+if Nmissing>10
+    fprintf(1,'   and %.0f more\n', Nmissing-10);
+end
+fprintf(1,'They can be downloaded from the PASDA website into %s\n', localRootFolder);
+if isempty(typedAnswer)
+    typedAnswer = input('Download now? Y/N [N]: ','s');
+end
+if strcmpi(strtrim(typedAnswer),'Y')
+    answer = 'yes';
+else
+    answer = 'no';
+    fprintf(1,'Not downloaded: points in these files get no elevation (NaN).\n');
+end
+end % Ends fcn_INTERNAL_askToDownload

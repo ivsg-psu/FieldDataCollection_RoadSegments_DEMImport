@@ -90,7 +90,7 @@ To get a local copy up and running follow these simple steps.
 
 ### Downloads
 
-Elevation files are large, so nothing is downloaded from PASDA unless this is allowed. If a tile is needed that is not on the computer, the code stops with a message that names the file. To allow downloads in the current MATLAB session, type:
+Elevation files are large (all of PASDA is about 20 TB), so nothing is downloaded without a yes. You do not need the full data set: if a query needs tiles that are not on the computer, it names them and asks before it downloads them, about 20 MB each. To allow all downloads in the current MATLAB session without being asked, type:
 
 ```Matlab
 setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','1');
@@ -98,7 +98,7 @@ setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','1');
 
 script_demo_DEMImport turns this off when it starts, so type the line after running it.
 
-Tiles are saved in the LargeData folder of this repo, in the same folder structure as on the PASDA website. Functions that need tiles have an optional input to use another folder, for example on an external drive.
+Tiles are saved in the LargeData folder of this repo, in the same folder structure as on the PASDA website. Functions that need tiles have an optional input to use another folder, for example on an external drive. A folder shared by a team can be named once in a setting, and the 20 real files that the tests use can be checked with one command: [Documentation_DEMImport_testFiles.md](Documents/Documentation_DEMImport_testFiles.md).
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -166,6 +166,8 @@ Gives the elevations at points within one tile, from the zip file of that tile.
 
 * fcn_DEMImport_downloadFile - downloads one file, only if downloads are allowed.
 * fcn_DEMImport_ensureLocalZipFromPASDAPath - gives the local path of a tile, and downloads the tile if it is missing.
+* fcn_DEMImport_findLocalFile - finds a PASDA file on the computer, in the LargeData folder or in the shared folder of a team.
+* fcn_DEMImport_checkTestFiles - checks the size and the contents of the real files that the tests use.
 * fcn_DEMImport_importZipFromURL - copies one file from PASDA into the same folder structure on the computer.
 * fcn_DEMImport_extractLimitsFromZipFile - gives the area that a tile covers. It calls fcn_DEMImport_extractLatLonLimitsFromXML or fcn_DEMImport_extractLatLonLimitsFromLASPRJ, depending on the files in the zip file.
 * fcn_DEMImport_plotLatLonLimits - draws the area of tiles on a map.
@@ -228,7 +230,7 @@ for any function to view function details.
    * Demo 3, an elevation at the very edge of a tile: [explanation](Documents/Documentation_DEMImport_DemoExplanation_tileEdge.md)
    * Demo 4, a laser scan colored so that the road stands out: [explanation](Documents/Documentation_DEMImport_DemoExplanation_laserScan.md)
 
-2. Then, from the root folder of the repo, ask for the elevation of a point on the Penn State test track. The tile of the test track must be in the LargeData folder, or downloads must be allowed (see [Downloads](#downloads)).
+2. Then, from the root folder of the repo, ask for the elevation of a point on the Penn State test track. If the tile of the test track is not on the computer yet, it asks whether to download it, about 20 MB (see [Downloads](#downloads)).
 
    ```Matlab
    load(fullfile('Data','latlonLimits_pamap_lidar.mat'),'LatLonLimits','zipPaths');

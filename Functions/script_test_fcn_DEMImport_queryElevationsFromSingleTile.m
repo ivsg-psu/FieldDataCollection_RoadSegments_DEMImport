@@ -35,6 +35,8 @@
 %   Real files are in the same folders as on the PASDA website
 %   % * Case 20004, the real tile with wrong limits: its checks are on (W004)
 %   % * Added cases 20007 and 20008 (B010, B012)
+%   % * Cases that need real PASDA files are skipped, and say so, if the files
+%   %   % are not on this computer (Sean, 2027-01-01)
 
 % TO-DO:
 %
@@ -66,6 +68,9 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: Query test track LL points for elevation using a single DEM tile using interpolate as queryMode');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); clf;
 
 % The file, in the LargeData folder. If it is missing, this stops here, unless
@@ -125,11 +130,16 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
+end % Ends the part that needs real files
+
 %% DEMO case: Query test track LL points for elevation using a single DEM tile using extrapolate as queryMode
 
 figNum = 10002;
 titleString = sprintf('DEMO case: Query test track LL points for elevation using a single DEM tile using extrapolate as queryMode');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); clf;
 
 % The file, in the LargeData folder. If it is missing, this stops here, unless
@@ -189,6 +199,7 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
+end % Ends the part that needs real files
 
 %% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -213,6 +224,9 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 titleString = sprintf('TEST case: Multiple images exist in the file and their sizes are different');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2008/10000000/17002190PAN_dem.zip'})
 figure(figNum); clf;
 
 localZipFilePath = fcn_DEMImport_ensureLocalZipFromPASDAPath('download\pamap\pamap_lidar\cycle1\DEM\North\2008\10000000\17002190PAN_dem.zip', fullfile(pwd,'LargeData'));
@@ -250,12 +264,16 @@ assert(all(insideTileFlag),'Expected all test-track query points to be inside th
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
+end % Ends the part that needs real files
 
 %% TEST case: Query tile with points near edges using INTERPOLATE (bug case)
 
 figNum = 20002;
 titleString = sprintf('TEST Case: Query tile with points near edges using INTERPOLATE (bug case)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); clf;
 
 % The file, in the LargeData folder. If it is missing, this stops here, unless
@@ -305,11 +323,16 @@ assert(~all(insideTileFlag),'Expected some test-track query points to be OUTSIDE
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
+end % Ends the part that needs real files
+
 %% TEST case: Query tile with points near edges using EXTRAPOLATE
 
 figNum = 20003;
 titleString = sprintf('TEST Case: Query tile with points near edges using EXTRAPOLATE');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); clf;
 
 % The file, in the LargeData folder. If it is missing, this stops here, unless
@@ -368,10 +391,15 @@ assert(all(~isnan(elevationsInMeters)),'Expected all query points to be extrapol
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
+end % Ends the part that needs real files
+
 %% TEST case: 32001260PAS_dem with bad data
 figNum = 20004;
 titleString = sprintf('TEST case: 32001260PAS_dem with bad data');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/South/2006/30000000/32001260PAS_dem.zip'})
 figure(figNum); clf;
 
 localZipFilePath = fcn_DEMImport_ensureLocalZipFromPASDAPath('download\pamap\pamap_lidar\cycle1\DEM\South\2006\30000000\32001260PAS_dem.zip', fullfile(pwd,'LargeData'));
@@ -414,6 +442,7 @@ assert(all(elevationsInMeters(insideTileFlag) > 200 & elevationsInMeters(insideT
 % Make sure plot opened up
 assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
+end % Ends the part that needs real files
 
 %% TEST case: made-up tile whose XML file states wrong limits
 figNum = 20005;
@@ -530,6 +559,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %% Basic example - NO FIGURE
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 % The file, in the LargeData folder. If it is missing, this stops here, unless
@@ -590,10 +622,14 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 % The file, in the LargeData folder. If it is missing, this stops here, unless
@@ -654,10 +690,14 @@ assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum);
 close(figNum);
 
@@ -736,6 +776,8 @@ ylabel('Execution time [ms]')
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
+
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
@@ -772,3 +814,16 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
+
+%% fcn_INTERNAL_filesAreHere
+function flagAllHere = fcn_INTERNAL_filesAreHere(neededFiles)
+% True if all these PASDA files are on this computer; says so if one is not
+flagAllHere = true;
+for ith_file = 1:length(neededFiles)
+    if isempty(fcn_DEMImport_findLocalFile(neededFiles{ith_file}, [], FigNum=-1))
+        fprintf(1,'SKIPPED: this case needs %s, which is not on this computer (see Documents/Documentation_DEMImport_testFiles.md)\n', neededFiles{ith_file});
+        flagAllHere = false;
+        return;
+    end
+end
+end % Ends fcn_INTERNAL_filesAreHere

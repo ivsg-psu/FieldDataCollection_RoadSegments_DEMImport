@@ -89,6 +89,7 @@
 %
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Ten bugs fixed, checked on real PASDA files
+% - No full drive needed: shared folder, a question before downloads
 
 % TO-DO:
 %
@@ -160,10 +161,15 @@ setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
 
 %% Setting for downloads of elevation files (EDIT HERE)
 % Elevation files come from the PASDA website, about 22 MB per tile.
-% With '0', nothing is downloaded: a query that needs a tile that is not on
-% this computer stops, and says so. Set to '1' to allow downloads into the
-% LargeData folder. The demos need no downloads.
+% With '0', a query that needs a tile that is not on this computer names it and
+% asks before it downloads it into the LargeData folder. Set to '1' to
+% download without being asked. The demos need no downloads.
 setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+
+% A folder shared by a team can hold files for everyone. If you have one,
+% uncomment the line and give its path on this computer (see
+% Documents/Documentation_DEMImport_testFiles.md)
+% setenv('MATLABFLAG_DEMIMPORT_SHARED_FOLDER','C:\path\of\the\shared\folder');
 
 
 %% START OF STANDARD INSTALLER CODE %%%%%%%%%

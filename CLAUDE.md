@@ -28,8 +28,8 @@ State: in development, alpha testing; no GitHub release yet. Follows the IVSG te
 
 ## Commands
 Look at Gotchas first.
-- Demo: `script_demo_DEMImport` from the repo root: installs the dependencies into `Utilities/`, then opens a menu of four demos (`DemoScripts/`). The install part has not been run by Claude.
-- Full test suite, before a release: `fcn_DebugTools_testRepoForRelease`, switched off in the demo's section "Check if repo is ready for release". It passes only with some real PASDA files in `LargeData/` (W018).
+- Demo: `script_demo_DEMImport` from the repo root: installs the dependencies into `Utilities/`, then opens a menu of four demos (`DemoScripts/`). The install part was run by Sean on 2027-01-01, never by Claude.
+- Full test suite, before a release: `fcn_DebugTools_testRepoForRelease`, switched off in the demo's section "Check if repo is ready for release". For all cases it needs the 20 files of `Data/testFiles.csv`.
 - One function: `script_test_fcn_DEMImport_<name>` in `Functions/`, from the repo root, after the install part of the demo.
 - Template check: skill `merge-and-release` §2; it looks at committed files only.
 - The long jobs (list the PASDA website, download 9 TB, read the tiles' limits): `Documents/Documentation_DEMImport_buildingTheData.md`. Never without a yes from Sean.
@@ -74,7 +74,8 @@ Points and elevations confirmed by Sean (Q005, D002).
 
 ## Gotchas
 What running the code changes:
-- Nothing is downloaded unless `MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS` is '1' (D004); then a query loads each missing tile, about 22 MB, into `LargeData/`. Claude sets it only with a yes from Sean, for the files named.
+- A query looks for a tile in `LargeData/`, then in the folder that `MATLABFLAG_DEMIMPORT_SHARED_FOLDER` names, then asks before it downloads it (Q018, Q019). Under `matlab -batch` it stops instead, unless `MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS` is '1'. Claude sets that, or an answer in advance, only with a yes from Sean, for the files named.
+- The repo must work without the full 20 TB data set (Sean, 2027-01-01). Real files for the tests: `Data/testFiles.csv`, explained in `Documents/Documentation_DEMImport_testFiles.md`; a case without its file says SKIPPED, so a pass without files proves less: look at the count of skipped cases.
 - The XML reader adds files to the tracked `XMLsWithProblems/` when it meets an unknown kind of XML file, if MATLAB is in the repo root.
 - `fcn_DEMImport_scrapePASDA` overwrites `Data/scrapeDirectoryResultPASDA.mat` when it lists the whole website.
 - The installer downloads libraries into `Utilities/` and replaces its own tracked copy; that change is expected.

@@ -5,7 +5,7 @@
 **Status:** v1.10 BUILT, 2026-12-27 (Kit Q392 A; D005). v1.11 BUILT, 2026-12-31 (Kit Q433; D006). C17 done 2027-01-01 (Q009 A).
 
 ## Review now
-- T002: the four demos on screen; T003: the functions by hand (section "Tests for the user").
+- T004: demo 4 and the download question (section "Tests for the user").
 
 What came out differently from the list:
 - C9: DebugTools stays in `dependencies.json`. Two calls in a switched-off part of one test still use it, and the release check needs it.
@@ -66,11 +66,9 @@ Each plays as panels: goal, setup, steps, summary. No dotted lines, and a unit o
 5. C15, C16, C14; C17 when Sean has answered.
 
 ## 5. Before a release
-Not ready. No release of a repo with known bugs, and a function that does not fully work, or works poorly in a person's hands, is a bug (Sean, 2026-12-30; relayed by the Kit). No bug is known to be open since 2027-01-01 (B001 to B012 are closed; `Documents/Claude/work_queue.md`). Still open:
-- Nobody has tried the demos or the functions by hand: T002, T003.
-- The install part of the main demo was not run by Claude, since it would download libraries. T002 runs it.
-- T001: Sean's review of the README.
-- The release check, which runs every test script, needs real PASDA files in `LargeData`; ten tiles for one test are still missing (W018).
+Not ready. No release of a repo with known bugs, and a function that does not fully work, or works poorly in a person's hands, is a bug (Sean, 2026-12-30; relayed by the Kit). No bug is known to be open since 2027-01-01 (B001 to B013 are closed; `Documents/Claude/work_queue.md`). Sean tried the demos, the functions and the README by hand, and ran the install part. Still open:
+- T004: what changed after that.
+- The release check itself (fcn_DebugTools_testRepoForRelease) has not been run on this state.
 
 ## 6. From v1.10 to v1.11 (2026-12-31, W016)
 - **Demos:** the three demos already had solid lines only, and a unit on every axis and number, so only their version line changed.
@@ -81,6 +79,17 @@ Not ready. No release of a repo with known bugs, and a function that does not fu
 - **Left as advice:** the older functions keep their positional inputs, so they carry no "function v1.2" line; changing that would change every call.
 
 ## Tests for the user
+T001, T002 and T003 were answered by Sean on 2027-01-01 (Change log). Open:
+- **T004: are the changes after your hand tests right?** (about 5 min)
+  1. Run `script_demo_DEMImport` and choose demo 4. Judge: does the test track look right, and is each panel clear?
+  2. Type the lines below. The point is in Harrisburg; its tile is not on your computer, so MATLAB should name it and ask Y/N. Judge: is the question clear? Answer N, then look at the result: is it clear why it is NaN?
+     ```matlab
+     load(fullfile('Data','latlonLimits_pamap_lidar.mat'),'LatLonLimits','zipPaths');
+     elevation = fcn_DEMImport_queryElevations([40.2644 -76.8837], LatLonLimits, zipPaths)
+     ```
+  3. After copying the staged folder to the team's shared folder, on a second computer: does `fcn_DEMImport_checkTestFiles('<path of the shared folder>')` say 20 of 20?
+
+The earlier tests, kept for reference:
 - **T002: do the demos teach well?** (about 7 min) Claude checked that they run, end on the last panel and print nothing; the look and the pace need a person.
   1. In MATLAB, in the repo's root folder, run `script_demo_DEMImport`. At the first run it may download newer releases of the libraries.
   2. Press Enter in the menu for each of the four demos.
@@ -106,3 +115,4 @@ Not ready. No release of a repo with known bugs, and a function that does not fu
 - 2026-12-27, Claude: C1 to C16 built and tested, hidden. The demo tile is a cut of 800 by 800 cells, 1.1 MB, and gives the same elevations as the full tile at all 12 test track points.
 - 2026-12-31, Claude: section 6 (v1.11), T002 for four demos, T003 added.
 - 2027-01-01, Sean Brennan: Q009 A, the leftover files may go. Claude: C17 done; bugs closed; T003 with the new plot.
+- 2027-01-01, Sean Brennan: T001 "looks good"; T002 "Demos look good, but if possible, Sean would like to see a real location used for Demo 4, in particular, the test track."; T003: the last command failed with a red error (B013), and the base station in figure 13 is the right one. Claude: demo 4 at the test track, the question before a download, T004.

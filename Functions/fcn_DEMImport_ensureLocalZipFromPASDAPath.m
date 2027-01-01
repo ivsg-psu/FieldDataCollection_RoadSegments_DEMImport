@@ -32,6 +32,7 @@ function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, 
 %
 % DEPENDENCIES:
 %
+%      fcn_DEMImport_findLocalFile
 %      fcn_DEMImport_downloadFile
 %
 % EXAMPLES:
@@ -70,6 +71,7 @@ function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, 
 % - In fcn_DEMImport_ensureLocalZipFromPASDAPath
 %   % * A file of 0 bytes counts as missing, with a warning; before, it was
 %   %   % given back as if it were a tile (B012)
+%   % * Looks also in the shared folder of the team (Q018)
 
 % TO-DO:
 %
@@ -185,12 +187,11 @@ relativePASDAPath = token;
 fullPath = fullfile(localRootFolder,zipFilePath);
 localZipFile = fullfile(fullPath, [zipFileName zipExt]);
 
-% If the file is already present locally, return immediately. An empty file is
-% what is left of a copy that went wrong, so it counts as missing.
-fileInfo = dir(localZipFile);
-if isscalar(fileInfo) && fileInfo.bytes==0
-    warning('DEMImport:emptyZipFile','This file is here, but it is empty (0 bytes), so it counts as missing:\n%s', localZipFile);
-elseif exist(localZipFile, 'file')
+% If the file is already on this computer, in localRootFolder or in the shared
+% folder of the team, return immediately
+foundFile = fcn_DEMImport_findLocalFile(relativePASDAPath, localRootFolder, FigNum=-1);
+if ~isempty(foundFile)
+    localZipFile = foundFile;
     if flag_do_debug
         fprintf(1,'Local zip already exists. No download needed:\n%s\n', localZipFile);
     end

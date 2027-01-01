@@ -62,4 +62,14 @@ Affects: W016, B001 to B010, Documents/Documentation_DEMImport_templateUpdate.md
 Why: fix the known bugs, and test on real files.
 Affects: W004, W009, W013, W015, W017, W018, B001 to B012, CLAUDE.md, README.md.
 
-Claude's own choices, open to Sean's correction: fcn_DEMImport_extractLimitsFromZipFile has a third, optional output, the folder of the unzipped files (needed for B007); a tile file of 0 bytes counts as missing (B012); the look of the two plots (B003, B010).
+## D008 · 2027-01-01 01:42 to 01:54 ET · Sean Brennan (in this repo's own chat)
+- The repo must not depend on the full drive: "the functionality of this repo should not depend on having the full drive on hand at all times." Drive D: is a temporary scratch drive; the full copy is at a test facility a day's drive away.
+- 20 files for testing, 2.1 GB, are staged for the shared folder of the team; Sean copies them there.  ← Q018 A
+- A query that needs a missing tile asks before it downloads.  ← Q019 A
+- Downloaded copies are checked with hashes: "we might want to use hash checks to make sure that each downloaded copy matches the expected values."
+- Demo 4 shows the real test track. The other demos "look good"; "The README (T001) looks good."
+- The base station on the garage, calibrated 03/17/2023, is the right one: "No need to check it later because the base station has not moved."
+Why: all PASDA data is about 20 TB.
+Affects: W018, T001, T002, T003, Data/testFiles.csv, README.md, CLAUDE.md.
+
+Claude's own choices under D007, open to Sean's correction: fcn_DEMImport_extractLimitsFromZipFile has a third, optional output, the folder of the unzipped files (needed for B007); a tile file of 0 bytes counts as missing (B012); the look of the two plots (B003, B010).
