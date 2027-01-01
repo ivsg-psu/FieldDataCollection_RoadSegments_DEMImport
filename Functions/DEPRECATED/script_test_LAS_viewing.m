@@ -4,6 +4,9 @@
 % https://www.pasda.psu.edu/download/psu_opp/2022Orthophotos/LIDAR/las/255019450.las
 % etc.
 
+% DEPRECATED since 2027-01-01: kept for reference only
+warning('DEMImport:deprecated','script_test_LAS_viewing is deprecated: it is old code, kept for reference, and no longer maintained. Use script_demo_DEMImport_laserScan instead.');
+
 files = {'255019425.las','255019450.las','257519425.las','257519450.las'};
 
 cameraViewfilename = fullfile('C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport','Data','pcshow_cameraview.mat');

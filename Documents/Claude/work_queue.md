@@ -1,5 +1,5 @@
 # Work queue: DEMImport   (updated 2027-01-01)
-Next IDs: Q029 · S001 · W026 · D013 · T007 · B015 · L001 · R001
+Next IDs: Q029 · S001 · W026 · D014 · T007 · B016 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -15,7 +15,7 @@ Next IDs: Q029 · S001 · W026 · D013 · T007 · B015 · L001 · R001
 - **Download guard**: `fcn_DEMImport_downloadFile`, which stops unless downloads are allowed by a setting.
 
 ## Priorities
-*As of: 2027-01-01 03:37*
+*As of: 2027-01-01 03:53*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
 (No open cards. Ideas for later: README.md, "Future work".)
@@ -46,6 +46,8 @@ Next IDs: Q029 · S001 · W026 · D013 · T007 · B015 · L001 · R001
 - `XMLsWithProblems/` holds the same tiles two or three times (three runs in April 2026). It is data of this repo, so it stays.
 
 ## Finished (newest first)
+- 2027-01-01 B015: the two old importers in Functions/DEPRECATED, which the demo puts on the path, started to download the whole data set without asking. Found in Sean's review (D013). Fix: they stop unless downloads are allowed. Guard: case 20091 of script_test_fcn_DEMImport_queryElevations.
+- 2027-01-01 Sean's review before the release (D013): old code warns; the README describes every function and demo (guard: cases 20091 and 20092). The release check was run again on the final code: 434 of 434 sections pass.
 - 2027-01-01 W020: closed by the release DEMImport_2027_01_01. Before it: ten typical calls compared on real tiles with the release of 2026-04-22: eight the same, two differ because of fixed bugs.
 - 2027-01-01 T006 (Sean): inputs by name and the error for a misspelled name: "both are clear".
 - 2027-01-01 The release check (fcn_DebugTools_testRepoForRelease) passes: 432 test sections run, 432 passed, 2 cases skipped (downloads are off; a file of the PennDOTSHP repo). A clean install from an empty folder works: three libraries from GitHub, four demos to their last panel, the README example gives 366.24 m.

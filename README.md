@@ -42,11 +42,13 @@ The purpose of this code is to support the import of Digital Elevation Maps (DEM
         <li><a href="#core-functions">Core Functions</a></li>
         <li><a href="#basic-support-functions">Basic Support Functions</a></li>
         <li><a href="#functions-that-build-the-data-files">Functions That Build the Data Files</a></li>
+        <li><a href="#deprecated-functions">Deprecated Functions</a></li>
       </ul>
     </li>
     <li><a href="#usage">Usage</a>
       <ul>
         <li><a href="#general-usage">General Usage</a></li>
+        <li><a href="#demos">Demos</a></li>
         <li><a href="#examples">Examples</a></li>
         <li><a href="#definition-of-elevations-units-and-limits">Definition of Elevations, Units and Limits</a></li>
       </ul>
@@ -144,20 +146,31 @@ Dependencies are listed in dependencies.json, and automatically installed by run
 
 ### Core Functions
 
-#### fcn_DEMImport_queryElevations
+#### [fcn_DEMImport_queryElevations](Functions/fcn_DEMImport_queryElevations.m)
 
-The main function of this repo: gives the elevation, in meters, at a list of latitudes and longitudes. It calls, in order:
+The main function of this repo: gives the elevation, in meters, at a list of latitudes and longitudes. Inputs: the points, and the list of tiles with the area each one covers. It calls the next four functions, in this order.
 
-1. fcn_DEMImport_selectEntriesByZipPathStrings - keeps the files whose path contains given words, for example "\DEM\".
-2. fcn_DEMImport_selectEntriesByBoundingBox - keeps the tiles near the points.
-3. fcn_DEMImport_assignTilesToQueryPoints - finds the tile, or tiles, that contain each point.
-4. fcn_DEMImport_queryElevationsFromMatchedTiles - reads each tile once, and merges the results if a point is in several tiles.
+A point without elevation is returned as NaN, with a warning. Give a figure number to see the points on a map, colored by elevation. On a bridge, the result is the ground below it, not the road (see "Definition of Elevations, Units and Limits" below).
 
-A point without elevation is returned as NaN, with a warning. Give a figure number as the last input to see the points on a map, colored by elevation. On a bridge, the result is the ground below it, not the road (see "Definition of Elevations, Units and Limits" below).
+#### [fcn_DEMImport_selectEntriesByZipPathStrings](Functions/fcn_DEMImport_selectEntriesByZipPathStrings.m)
 
-#### fcn_DEMImport_queryElevationsFromSingleTile
+Step 1. From the list of files, keeps those whose path contains given words, for example "\DEM\" and "\North\". A word can offer a choice: "\North\ or \South\". Gives back the areas and paths of the files it kept.
 
-Gives the elevations at points within one tile, from the zip file of that tile.
+#### [fcn_DEMImport_selectEntriesByBoundingBox](Functions/fcn_DEMImport_selectEntriesByBoundingBox.m)
+
+Step 2. From the list of tiles, keeps those that touch a given area, a box in latitude and longitude. With MarginInDegrees, the area is made larger first, for example to get the neighboring tiles too.
+
+#### [fcn_DEMImport_assignTilesToQueryPoints](Functions/fcn_DEMImport_assignTilesToQueryPoints.m)
+
+Step 3. For each point, finds the tile, or tiles, that contain it. Inputs: the points, and the areas of the tiles. Gives back a table with one row per point that holds the numbers of its tiles (NaN where there are no more), and lists that say which points are in no tile, which are in several, and how many tiles each point has.
+
+#### [fcn_DEMImport_queryElevationsFromMatchedTiles](Functions/fcn_DEMImport_queryElevationsFromMatchedTiles.m)
+
+Step 4. Reads each tile that step 3 found, once, and gives the elevation of each point. If a point is in several tiles, MergeMethod says what to use: the 'first' elevation, the 'mean' or the 'median'. If tiles are not on the computer, it names them and asks before it downloads them.
+
+#### [fcn_DEMImport_queryElevationsFromSingleTile](Functions/fcn_DEMImport_queryElevationsFromSingleTile.m)
+
+Gives the elevations at points within one tile, from the zip file of that tile. With QueryMode 'interpolate', points outside the grid of the tile get NaN; with 'extrapolate', points just past its edge get a value too. With a figure number, it draws the ground around the points in 3D.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -165,17 +178,29 @@ Gives the elevations at points within one tile, from the zip file of that tile.
 
 ### Basic Support Functions
 
-* fcn_DEMImport_downloadFile - downloads one file, only if downloads are allowed.
-* fcn_DEMImport_ensureLocalZipFromPASDAPath - gives the local path of a tile, and downloads the tile if it is missing.
-* fcn_DEMImport_findLocalFile - finds a PASDA file on the computer, in the LargeData folder or in the shared folder of a team.
-* fcn_DEMImport_checkTestFiles - checks the size and the contents of the real files that the tests use.
-* fcn_DEMImport_retryOnce - tries an access to a file a second time after 5 seconds, since a large external drive that is asleep gives an error at first.
-* fcn_DEMImport_pickInput - lets optional inputs be given by name or by place, and notices a misspelled name.
-* fcn_DEMImport_importZipFromURL - copies one file from PASDA into the same folder structure on the computer.
-* fcn_DEMImport_extractLimitsFromZipFile - gives the area that a tile covers. It calls fcn_DEMImport_extractLatLonLimitsFromXML or fcn_DEMImport_extractLatLonLimitsFromLASPRJ, depending on the files in the zip file.
-* fcn_DEMImport_plotLatLonLimits - draws the area of tiles on a map.
-* fcn_DEMImport_fillSampleTile - makes a small tile from given elevations, for tests and demos.
-* fcn_DEMImport_demoPanels, fcn_DEMImport_demoMenu and fcn_DEMImport_demoIcon - play the demos, and show their menu. They are copies from the IVSG template.
+Files and downloads:
+
+* [fcn_DEMImport_ensureLocalZipFromPASDAPath](Functions/fcn_DEMImport_ensureLocalZipFromPASDAPath.m) - gives the local path of a tile, and downloads the tile if it is missing and downloads are allowed.
+* [fcn_DEMImport_findLocalFile](Functions/fcn_DEMImport_findLocalFile.m) - finds a PASDA file on the computer, in the LargeData folder or in the shared folder of a team.
+* [fcn_DEMImport_downloadFile](Functions/fcn_DEMImport_downloadFile.m) - downloads one file, only if downloads are allowed. All downloads go through it.
+* [fcn_DEMImport_importZipFromURL](Functions/fcn_DEMImport_importZipFromURL.m) - copies one file from PASDA into the same folder structure on the computer.
+* [fcn_DEMImport_retryOnce](Functions/fcn_DEMImport_retryOnce.m) - tries an access to a file a second time after 5 seconds, since a large external drive that is asleep gives an error at first.
+
+The area that a tile covers:
+
+* [fcn_DEMImport_extractLimitsFromZipFile](Functions/fcn_DEMImport_extractLimitsFromZipFile.m) - gives the area that a tile covers, from its zip file. It calls one of the next two functions, depending on the files in the zip file.
+* [fcn_DEMImport_extractLatLonLimitsFromXML](Functions/fcn_DEMImport_extractLatLonLimitsFromXML.m) - reads the area from the XML file that describes a tile. It knows four layouts of such files.
+* [fcn_DEMImport_extractLatLonLimitsFromLASPRJ](Functions/fcn_DEMImport_extractLatLonLimitsFromLASPRJ.m) - works out the area of a laser scan, from its points (.las) and the file that names its map projection (.prj).
+* [fcn_DEMImport_plotLatLonLimits](Functions/fcn_DEMImport_plotLatLonLimits.m) - draws the area of tiles on a map.
+
+Inputs, tests and demos:
+
+* [fcn_DEMImport_pickInput](Functions/fcn_DEMImport_pickInput.m) - lets optional inputs be given by name or by place, and notices a misspelled name.
+* [fcn_DEMImport_fillSampleTile](Functions/fcn_DEMImport_fillSampleTile.m) - makes a small tile from given elevations, for tests and demos.
+* [fcn_DEMImport_checkTestFiles](Functions/fcn_DEMImport_checkTestFiles.m) - checks the size and the contents of the real files that the tests use.
+* [fcn_DEMImport_demoMenu](Functions/fcn_DEMImport_demoMenu.m) - shows the menu of demos. Copied from the IVSG template, as are the next two.
+* [fcn_DEMImport_demoPanels](Functions/fcn_DEMImport_demoPanels.m) - plays a demo as a series of panels in one figure.
+* [fcn_DEMImport_demoIcon](Functions/fcn_DEMImport_demoIcon.m) - draws the icons on the buttons of the demos.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -185,11 +210,19 @@ Gives the elevations at points within one tile, from the zip file of that tile.
 
 The results of these functions are already in the Data folder. They take from 30 minutes to several days. How to run them: [Documentation_DEMImport_buildingTheData.md](Documents/Documentation_DEMImport_buildingTheData.md).
 
-* fcn_DEMImport_scrapePASDA - lists all files on the PASDA website (about 30 minutes or more), or in one folder of it.
-* fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive - downloads all files whose address contains a given word. For the PAMAP data, this is about 9 TB and takes about 4 days. It asks before it starts. It can be stopped and started again: files that are already complete are skipped.
-* fcn_DEMImport_buildLatLonLimitFiles - reads every downloaded tile, and saves the area that each one covers (8 to 12 hours).
+* [fcn_DEMImport_scrapePASDA](Functions/fcn_DEMImport_scrapePASDA.m) - lists all files on the PASDA website (about 30 minutes or more), or in one folder of it.
+* [fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive](Functions/fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive.m) - downloads all files whose address contains a given word. For the PAMAP data, this is about 9 TB and takes about 4 days. It asks before it starts. It can be stopped and started again: files that are already complete are skipped.
+* [fcn_DEMImport_buildLatLonLimitFiles](Functions/fcn_DEMImport_buildLatLonLimitFiles.m) - reads every downloaded tile, and saves the area that each one covers (8 to 12 hours).
 
 The PAMAP data set was collected over 2006 to 2008 and is separated into North and South sections. The download follows the exact folder structure - and hence data separation - as used by the PASDA service.
+
+<a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
+
+***
+
+### Deprecated Functions
+
+The folder Functions/DEPRECATED holds older versions, for reference only. Each one gives a warning when it runs, and names the function to use instead. They are not tested.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -220,6 +253,21 @@ for any function to view function details.
 
 ***
 
+### Demos
+
+Run script_demo_DEMImport and choose a demo from its menu. Each takes about 25 seconds and needs no download. The explanation of a demo gives its purpose, what each panel shows, and things to try.
+
+| Demo | Purpose | Read more |
+|---|---|---|
+| 1. queryElevation | Get the elevation at points on the test track, and compare it with measured heights | [explanation](Documents/Documentation_DEMImport_DemoExplanation_queryElevation.md) |
+| 2. findTiles | Find the file that holds the ground under a point, among all files of PASDA | [explanation](Documents/Documentation_DEMImport_DemoExplanation_findTiles.md) |
+| 3. tileEdge | Get an elevation at the very edge of a tile | [explanation](Documents/Documentation_DEMImport_DemoExplanation_tileEdge.md) |
+| 4. laserScan | Color a laser scan of the test track so that the road stands out | [explanation](Documents/Documentation_DEMImport_DemoExplanation_laserScan.md) |
+
+<a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
+
+***
+
 ### Examples
 
 1. Run the main script to set up the workspace and open the menu of demos:
@@ -228,10 +276,7 @@ for any function to view function details.
    script_demo_DEMImport
    ```
 
-   * Demo 1, the elevation at points on the test track: [explanation](Documents/Documentation_DEMImport_DemoExplanation_queryElevation.md)
-   * Demo 2, the file that holds the ground under a point: [explanation](Documents/Documentation_DEMImport_DemoExplanation_findTiles.md)
-   * Demo 3, an elevation at the very edge of a tile: [explanation](Documents/Documentation_DEMImport_DemoExplanation_tileEdge.md)
-   * Demo 4, a laser scan colored so that the road stands out: [explanation](Documents/Documentation_DEMImport_DemoExplanation_laserScan.md)
+   What each demo shows: see [Demos](#demos).
 
 2. Then, from the root folder of the repo, ask for the elevation of a point on the Penn State test track. If the tile of the test track is not on the computer yet, it asks whether to download it, about 20 MB (see [Downloads](#downloads)).
 

@@ -1,3 +1,6 @@
+% DEPRECATED since 2027-01-01: kept for reference only
+warning('DEMImport:deprecated','script_test_scrapeDirectory is deprecated: it is old code, kept for reference, and no longer maintained. Use fcn_DEMImport_scrapePASDA instead.');
+
 saveFileName = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
 if exist(saveFileName,'file')
 	load(saveFileName,'scrapeDirectoryResultPASDA');

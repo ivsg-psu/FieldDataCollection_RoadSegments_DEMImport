@@ -10,6 +10,9 @@
 
 
 %% Load some data
+% DEPRECATED since 2027-01-01: kept for reference only
+warning('DEMImport:deprecated','script_test_DEM_load_plot_interpolate is deprecated: it is old code, kept for reference, and no longer maintained. Use fcn_DEMImport_queryElevationsFromSingleTile instead.');
+
 figNum = 9999333;
 fcn_plotRoad_plotLL([],[],figNum);
 set(gca,'MapCenter',[41.2545 -78.0122], 'ZoomLevel', 6.875); % Entire state
@@ -31,6 +34,9 @@ zipFile = fullfile(lasDirectory,fileName);
 if ~exist(zipFile,'file')
 	try
 		tic
+		if ~strcmp(getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS'),'1')
+		    error('DEMImport:downloadNotAllowed','This old code downloads files without asking, so it stops here. To allow downloads in this MATLAB session, type: setenv(''MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS'',''1'')');
+		end
 		websave(zipFile, thisURL);
 		saveTime = toc;
 		fprintf(1,'\tSaved temp file %s  in %.2f seconds \t', zipFile, saveTime)

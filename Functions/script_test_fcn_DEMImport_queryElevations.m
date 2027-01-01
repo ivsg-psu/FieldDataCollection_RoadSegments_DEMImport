@@ -37,6 +37,8 @@
 %   % * Cases that need real PASDA files are skipped, and say so, if the files
 %   %   % are not on this computer (Sean, 2027-01-01)
 %   % * A case for both forms of the optional inputs (Q026)
+%   % * Cases that check that old code warns, and that README.md describes
+%   %   % every function
 
 % TO-DO:
 %
@@ -888,6 +890,54 @@ catch caughtError
 end
 assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
 rmdir(localRootFolder,'s');
+
+%% TEST case: old code in Functions/DEPRECATED warns, and downloads nothing unasked
+figNum = 20091;
+titleString = sprintf('TEST case: old code in Functions/DEPRECATED warns');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+functionsFolder = fileparts(which('fcn_DEMImport_queryElevations'));
+deprecatedFolder = fullfile(functionsFolder,'DEPRECATED');
+oldFiles = dir(fullfile(deprecatedFolder,'*.m'));
+assert(~isempty(oldFiles));
+for ith_file = 1:length(oldFiles)
+    fileText = fileread(fullfile(deprecatedFolder,oldFiles(ith_file).name));
+    assert(contains(fileText,'warning(''DEMImport:deprecated''')); % each old file has the warning
+end
+
+% The two old importers stop before they do anything, unless downloads are allowed
+oldPath = addpath(deprecatedFolder);
+oldSetting = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+caughtErrors = cell(1,2);
+warningIDs = cell(1,2);
+oldImporters = {@fcn_DEMImport_ImportDEMsFromPAMAP, @fcn_DEMImport_ImportDEMsFromCounty};
+for ith_importer = 1:2
+    lastwarn('');
+    try
+        oldImporters{ith_importer}(-1);
+    catch caughtError
+        caughtErrors{ith_importer} = caughtError.identifier;
+    end
+    [~, warningIDs{ith_importer}] = lastwarn;
+end
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting);
+path(oldPath);
+assert(all(strcmp(caughtErrors,'DEMImport:downloadNotAllowed')));
+assert(all(strcmp(warningIDs,'DEMImport:deprecated')));
+
+%% TEST case: README.md describes every function
+figNum = 20092;
+titleString = sprintf('TEST case: README.md describes every function');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+functionsFolder = fileparts(which('fcn_DEMImport_queryElevations'));
+readmeText = fileread(fullfile(fileparts(functionsFolder),'README.md'));
+allFunctions = dir(fullfile(functionsFolder,'fcn_DEMImport_*.m'));
+for ith_function = 1:length(allFunctions)
+    assert(contains(readmeText,['](Functions/' allFunctions(ith_function).name ')']), ...
+        'README.md does not describe %s', allFunctions(ith_function).name);
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

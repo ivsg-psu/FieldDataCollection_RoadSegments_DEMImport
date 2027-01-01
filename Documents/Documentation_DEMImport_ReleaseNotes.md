@@ -11,7 +11,23 @@ In short, for users of the release before it:
 - **Calls still work.** Ten typical calls were compared on real tiles with the release before: eight give the same results, two differ because of fixed bugs (`fcn_DEMImport_queryElevations` ignored the tile folder in fast mode; `fcn_DEMImport_plotLatLonLimits` gave back 0, not the handle of its plot).
 - **Downloads need a yes.** A query that needs a missing tile names it and asks. With no one at the keyboard it stops, unless downloads are allowed by a setting.
 - **What may break:** `fcn_DEMImport_importZipFromURL` is now written with a small "i" in the file name too; the default folder for tiles is `LargeData` in the repo, not one computer's drive; with merge method 'first', the table of raw elevations can have gaps (NaN); a figure number of -2 in `fcn_DEMImport_extractLimitsFromZipFile` keeps the unzipped files in a temporary folder, given as the third output, not in `TempExtract`.
+- **Old code warns.** Each file in `Functions/DEPRECATED` names what to use instead when it runs.
 - **Known limit:** on a bridge, the result is the ground below it. What else is left out on purpose: README.md, "Future work".
+
+### 2027-01-01: Old code warns; README describes every function
+
+By Sean Brennan, drafted with Claude.
+
+```text
+- In all files of Functions/DEPRECATED
+  % * Each warns that it is deprecated, and names what to use instead
+  % * The code that downloads files stops unless downloads are allowed;
+  %   % before, two functions started to download the whole data set unasked
+- In README.md
+  % * Describes every function, and the purpose of each demo
+- In script_test_fcn_DEMImport_queryElevations
+  % * Two cases check the above
+```
 
 ### 2027-01-01: Optional inputs by name, in all functions
 

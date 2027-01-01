@@ -66,7 +66,7 @@ Each plays as panels: goal, setup, steps, summary. No dotted lines, and a unit o
 5. C15, C16, C14; C17 when Sean has answered.
 
 ## 5. Before a release
-Done on 2027-01-01, for the release `DEMImport_2027_01_01`: no known bug is open; the release check passed (432 of 432 sections); a clean install from an empty folder works; the calls of the last release give the same results, except where a bug was fixed; Sean tried the demos, the functions, the README and the inputs by name by hand (T001 to T004, T006).
+Done on 2027-01-01, for the release `DEMImport_2027_01_01`: no known bug is open; the release check passed on the final code (434 of 434 sections); a clean install from an empty folder works; the calls of the last release give the same results, except where a bug was fixed; Sean tried the demos, the functions, the README and the inputs by name by hand (T001 to T004, T006).
 
 ## 6. From v1.10 to v1.11 (2026-12-31, W016)
 - **Demos:** the three demos already had solid lines only, and a unit on every axis and number, so only their version line changed.

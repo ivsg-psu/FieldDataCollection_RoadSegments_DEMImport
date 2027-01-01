@@ -98,4 +98,11 @@ Affects: W011, W020 to W024, T005, all functions, README.md.
 Note: D010 and D011 call it "the first release". It is the third: two of April 2026 were on GitHub, which Claude had not looked at.
 Affects: README.md, CLAUDE.md, the release notes, script_demo_DEMImport.m.
 
+## D013 · 2027-01-01 03:51 ET · Sean Brennan (in this repo's own chat), review before the release
+- Deprecated functions warn when they are called.
+- The README describes every function.
+- Asked about the data in Functions/TempExtract, and for the explanation of each demo. (The folder is a leftover that git ignores, so it is in no release; the explanations are in Documents/Documentation_DEMImport_DemoExplanation_<topic>.md, on this branch, not yet on main.)
+Found on the way: the two old importers downloaded without asking; they now stop unless downloads are allowed (by D008).
+Affects: Functions/DEPRECATED, README.md, script_test_fcn_DEMImport_queryElevations.m.
+
 Claude's own choices under D007, open to Sean's correction: fcn_DEMImport_extractLimitsFromZipFile has a third, optional output, the folder of the unzipped files (needed for B007); a tile file of 0 bytes counts as missing (B012); the look of the two plots (B003, B010).
