@@ -1,14 +1,21 @@
-function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, localRootFolder, varargin)
+function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, localRootFolder, figNum, options)
 %% fcn_DEMImport_ensureLocalZipFromPASDAPath 
 % 
 % Ensures that a PASDA zip file exists locally. If the file is not already
 % present under the local root folder, this function reconstructs the PASDA
-% download URL from the path entry and downloads the zip file.
+% download URL from the path entry and downloads the zip file, if downloads
+% are allowed (see fcn_DEMImport_downloadFile); if not, it stops with an
+% error that names the file.
 %
 % FORMAT:
 % 
 % localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, localRootFolder, (figNum))
 % 
+%      The optional inputs can also be given by name, in any order:
+%      FigNum
+%      Example: fcn_DEMImport_ensureLocalZipFromPASDAPath(...
+%          zipPathEntry, localRootFolder, FigNum=-1)
+%
 % INPUTS:
 % 
 %   zipPathEntry: path entry from zipPaths. This may be:
@@ -30,7 +37,9 @@ function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, 
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_findLocalFile
+%      fcn_DEMImport_downloadFile
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -40,6 +49,8 @@ function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, 
 %
 % This function was written on 2026_04_09 by Aneesh Batchu
 % Questions or comments? abb6486@psu.edu or sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -51,22 +62,49 @@ function localZipFile = fcn_DEMImport_ensureLocalZipFromPASDAPath(zipPathEntry, 
 % - In fcn_DEMImport_queryElevationsFromMatchedTiles
 %   % * Fixed bug where localRootFolder was not being appended correctly to
 %   %   % file path
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_ensureLocalZipFromPASDAPath
+%   % * Downloads now go through fcn_DEMImport_downloadFile, which stops
+%   %   % unless downloads are allowed
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_ensureLocalZipFromPASDAPath
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%   % * Fixed bug where the error message for a wrong path was cut off before
+%   %   % it named the path
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_ensureLocalZipFromPASDAPath
+%   % * A file of 0 bytes counts as missing, with a warning; before, it was
+%   %   % given back as if it were a tile (B012)
+%   % * Looks also in the shared folder of the team (Q018)
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_04_13 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_ensureLocalZipFromPASDAPath
-%   (add items here)
+% - (add items here)
 
+arguments
+    zipPathEntry
+    localRootFolder
+    figNum = []
+    options.FigNum = []
+end
+
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["FigNum"];
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -104,9 +142,6 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed
     if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
-
         % Check zipPathEntry
         if ~(ischar(zipPathEntry) || isstring(zipPathEntry))
             error('zipPathEntry must be a character vector or string.');
@@ -121,16 +156,11 @@ end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
-
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -154,7 +184,7 @@ normalizedPath = strrep(zipPathEntry, '/', '\');
 token = regexp(normalizedPath, 'download\\.*$', 'match', 'once');
 
 if isempty(token)
-    error(['Unable to find the ''download\'' portion in zipPathEntry.\n' ...
+    error(['Unable to find the ''download\\'' portion in zipPathEntry.\n' ...
         'Input path was: \n' '%s'], zipPathEntry);
 end
 
@@ -166,18 +196,15 @@ relativePASDAPath = token;
 fullPath = fullfile(localRootFolder,zipFilePath);
 localZipFile = fullfile(fullPath, [zipFileName zipExt]);
 
-% If the file is already present locally, return immediately
-if exist(localZipFile, 'file')
+% If the file is already on this computer, in localRootFolder or in the shared
+% folder of the team, return immediately
+foundFile = fcn_DEMImport_findLocalFile(relativePASDAPath, localRootFolder, FigNum=-1);
+if ~isempty(foundFile)
+    localZipFile = foundFile;
     if flag_do_debug
         fprintf(1,'Local zip already exists. No download needed:\n%s\n', localZipFile);
     end
     return;
-end
-
-% Ensure the containing folder exists before downloading
-localZipFolder = fileparts(localZipFile);
-if ~exist(localZipFolder, 'dir')
-    mkdir(localZipFolder);
 end
 
 % Convert the relative path into a PASDA-compatible URL path:
@@ -190,17 +217,10 @@ relativeURLPath = regexprep(relativeURLPath, '^/+', '');
 % Build the full PASDA URL
 fullURL = ['https://www.pasda.psu.edu/' relativeURLPath];
 
-% Download the missing zip file
-fprintf(1, 'Downloading missing DEM zip from PASDA:\n%s\n', fullURL);
-try
-    websave(localZipFile, fullURL);
-catch ME
-    error(['Failed to download DEM zip from PASDA.\n' ...
-        'URL: %s\n' ...
-        'Local target: %s\n' ...
-        'Reason: %s'], ...
-        fullURL, localZipFile, ME.message);
-end
+% Download the missing zip file. This stops with an error, and says what to
+% do, unless downloads are allowed (see fcn_DEMImport_downloadFile).
+fcn_DEMImport_downloadFile(fullURL, localZipFile);
+fprintf(1, 'Downloaded missing DEM zip from PASDA:\n%s\n', fullURL);
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

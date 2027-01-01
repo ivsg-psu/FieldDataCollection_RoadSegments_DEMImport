@@ -1,10 +1,14 @@
-function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon] = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, varargin)
-%% fcn_DEMImport_querySingleTile
+function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon] = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, queryMode, figNum, options)
+%% fcn_DEMImport_queryElevationsFromSingleTile
 %
 % This function uses a single LOCAL DEM tile to interpolate elevations at
 % the input query lat/lon points. This function assumes the zip file
 % already exists locally.
 % 
+% NOTE: elevations are of the bare ground. The tiles do not contain bridges, so
+% for a point on a bridge the result is the ground or water below it, several
+% meters too low for a vehicle on the bridge, and there is no warning.
+%
 % NOTE: If the function extrapolates the queryPoints to find the
 % elevations, the insideTileFlag would still show that the points are
 % outside. However, the elevationInMeters would have the extrapolated
@@ -13,6 +17,11 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 % FORMAT:
 %
 %     [elevationsInMeters, insideTileFlag, limitsLatLon] = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, (figNum));
+%
+%      The optional inputs can also be given by name, in any order:
+%      QueryMode, FigNum
+%      Example: fcn_DEMImport_queryElevationsFromSingleTile(...
+%          localZipFilePath, queryLatLon, QueryMode='extrapolate')
 %
 % INPUTS:
 % 
@@ -49,6 +58,8 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 %   This is an axis-aligned geographic bounding box of the tile.
 %   It is NOT guaranteed that the four synthetic bbox corners
 %   [lat_min/max, lon_min/max] lie exactly on the raster boundary.
+%   These are the limits stated in the tile's XML file or, if those do not
+%   match the grid, the limits of the grid (with a warning).
 %
 %   trueTileCornerLatLon: 1 x 4 matrix [lat_min lat_max lon_min lon_max]
 %   True geographic corner locations of the raster tile, computed from the
@@ -57,7 +68,10 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 % 
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_extractLimitsFromZipFile
+%      fcn_DEMImport_plotLatLonLimits
+%      fcn_plotRoad_plotLL
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -67,6 +81,8 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 %
 % This function was written on 2026_04_08 by Aneesh Batchu
 % Questions or comments? abb6486@psu.edu or sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
@@ -110,23 +126,61 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 % - In fcn_DEMImport_queryElevationsFromSingleTile
 %   % * Shut off printing if data outside of DEM bounds, except in debug
 %   %   % mode
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevationsFromSingleTile
+%   % * Moved to IVSG template v1.10: inputs are checked with MATLAB's own functions;
+%   %   % plotting names its axes or figure
+% - In fcn_DEMImport_queryElevationsFromSingleTile
+%   % * Fixed bug where cells without data gave a huge negative elevation,
+%   %   % in tiles that do not name their fill value
+%   % * Fixed bug where good points were rejected in a tile whose XML file
+%   %   % states wrong limits: the limits of the grid are then used
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevationsFromSingleTile
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevationsFromSingleTile
+%   % * The tile is unzipped into a folder of its own, removed at the end, not
+%   %   % into TempExtract in the current folder (B007)
+%   % * In the plot, the queried points can be seen, and heights are elevations
+%   %   % above sea level, not meters above the base station (B010)
+%   % * An empty or damaged zip file is named in the error (B012)
+%   % * The help now says that a point on a bridge gives the ground below it (Q022)
+%   % * Closed a TO-DO entry of 2026_04_16 (points inside the stated limits
+%   %   % without an answer): solved by 'extrapolate' and by the limits of the grid
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_04_16 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromSingleTile
-%   % * The code is reporting that some queries, which are inside the
-%   %   % bounding box, are not actually valid. This is a bug. See PennDOT
-%   %   % demo case 10004 in script_test_fcn_DEMImport_queryElevations
+% - (add items here)
+
+arguments
+    localZipFilePath
+    queryLatLon
+    queryMode = []
+    figNum = []
+    options.QueryMode = []
+    options.FigNum = []
+end
+
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["QueryMode" "FigNum"];
+queryMode = fcn_DEMImport_pickInput("QueryMode", options.QueryMode, queryMode, 'interpolate', optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -164,11 +218,10 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed
     if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
-        
         % Check queryLatLon input
-        fcn_DebugTools_checkInputsToFunctions(queryLatLon, '2column_of_numbers')
+        if ~isnumeric(queryLatLon) || ~ismatrix(queryLatLon) || isempty(queryLatLon) || size(queryLatLon,2)~=2 || any(isnan(queryLatLon),'all')
+            error('DEMImport:badQueryLatLon','queryLatLon must be a list of points: numbers (not NaN) in 2 columns, latitude and longitude, with at least one row.');
+        end
         
         % Check localZipFilePath
         if ~exist(localZipFilePath,'file')
@@ -177,29 +230,13 @@ if 0==flag_max_speed
     end
 end
 
-
-% Does the user want to specify queryMode?
-queryMode = 'interpolate';
-if nargin >= 3
-    temp = varargin{1};
-    if ~isempty(temp)
-        queryMode = temp;
-    end
-end
-
-
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
-
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -210,8 +247,10 @@ end
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-% Extract limits and unzip results without deleting extracted contents
-[limitsLatLon, ~] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+% Extract limits and unzip results without deleting extracted contents. The
+% folder with the contents is removed when this function ends.
+[limitsLatLon, ~, tmpFolder] = fcn_DEMImport_extractLimitsFromZipFile(localZipFilePath, -2);
+cleanupObject = onCleanup(@() rmdir(tmpFolder, 's'));
 
 if 1==0
     clear plotFormat
@@ -237,22 +276,28 @@ end
 
 % Build tif filename from local zip name
 [~, zipNameNoExt, ~] = fileparts(localZipFilePath);
-tmpFolder = fullfile(pwd,'TempExtract');
 tifFileName = [zipNameNoExt '.tif'];
 DEM_TIFF_filename = fullfile(tmpFolder, tifFileName);
 
 if ~exist(DEM_TIFF_filename,'file')
-    error('Expected extracted DEM tif not found:\n%s', DEM_TIFF_filename);
+    error('DEMImport:noGridInZip', ...
+        'This zip file is empty or damaged: it holds no elevation grid named %s.\n%s', tifFileName, localZipFilePath);
 end
 
 % Read DEM (GeoTIFF)
 [Z, Rmap] = readgeoraster(DEM_TIFF_filename);
 Z = double(Z);
 
-% handle no-data if present
-if isfield(Rmap,'MissingDataIndicator')
-    Z(Z==Rmap.MissingDataIndicator) = NaN;
+% Cells without data hold a fill value, not an elevation: make them NaN. If the
+% file names its fill value, readgeoraster does this itself for grids of
+% decimal numbers (seen in R2025b), but not for grids of whole numbers. Values
+% below -1E30 are also fill values, for files that do not name one.
+rasterInformation = georasterinfo(DEM_TIFF_filename);
+missingDataIndicator = double(rasterInformation.MissingDataIndicator);
+if ~isempty(missingDataIndicator)
+    Z(ismember(Z,missingDataIndicator)) = NaN;
 end
+Z(Z < -1E30) = NaN;
 
 % Uncomment this to getinfo of the following
 
@@ -282,6 +327,32 @@ try
     projCRS = fcn_INTERNAL_determineProjectedCRSfromGeoTiffInfo(gtinfo);
 catch
     projCRS = fcn_INTERNAL_determineProjectedCRSfromFileName(DEM_TIFF_filename);
+end
+
+% Determine true raster tile corners in lat/lon
+xIntrinsicCorners = [Rmap.XIntrinsicLimits(1);
+    Rmap.XIntrinsicLimits(2);
+    Rmap.XIntrinsicLimits(1);
+    Rmap.XIntrinsicLimits(2)];
+yIntrinsicCorners = [Rmap.YIntrinsicLimits(1);
+    Rmap.YIntrinsicLimits(1);
+    Rmap.YIntrinsicLimits(2);
+    Rmap.YIntrinsicLimits(2)];
+
+[xWorldCorners, yWorldCorners] = intrinsicToWorld(Rmap, xIntrinsicCorners, yIntrinsicCorners);
+[latCorners, lonCorners] = projinv(projCRS, xWorldCorners, yWorldCorners);
+trueTileCornerLatLon = [min(latCorners), max(latCorners), min(lonCorners), max(lonCorners)];
+
+% The limits stated in the tile's XML file can be wrong or missing (known
+% case: 32001260PAS_dem). The grid itself is right, so if the two disagree by
+% more than about 200 meters, use the limits of the grid.
+toleranceInDegrees = 0.002;
+limitDifferences = abs(limitsLatLon - trueTileCornerLatLon);
+if ~all(limitDifferences <= toleranceInDegrees) % also true if any is NaN
+    warning('DEMImport:wrongTileLimits', ...
+        ['The latitude/longitude limits stated in the XML file of this tile do not match its grid; ' ...
+        'the limits of the grid are used:\n\t%s'], localZipFilePath);
+    limitsLatLon = trueTileCornerLatLon;
 end
 
 N = size(queryLatLon,1);
@@ -334,22 +405,6 @@ switch lower(queryMode)
     otherwise
         error('Unsupported queryMode. Use interpolate or extrapolate');
 end
-
-
-% Determine true raster tile corners in lat/lon -- Can delete it or move it inside the conditional statement below
-xIntrinsicCorners = [Rmap.XIntrinsicLimits(1);
-    Rmap.XIntrinsicLimits(2);
-    Rmap.XIntrinsicLimits(1);
-    Rmap.XIntrinsicLimits(2)];
-yIntrinsicCorners = [Rmap.YIntrinsicLimits(1);
-    Rmap.YIntrinsicLimits(1);
-    Rmap.YIntrinsicLimits(2); 
-    Rmap.YIntrinsicLimits(2)];
-
-[xWorldCorners, yWorldCorners] = intrinsicToWorld(Rmap, xIntrinsicCorners, yIntrinsicCorners);
-[latCorners, lonCorners] = projinv(projCRS, xWorldCorners, yWorldCorners);
-% tileCornerLatLon = [latCorners, lonCorners];
-trueTileCornerLatLon = [min(latCorners), max(latCorners), min(lonCorners), max(lonCorners)];
 
 
 % Make sure all are inside
@@ -487,28 +542,31 @@ if flag_do_plots
 
     gps_object = GPS(reference_latitude, reference_longitude, reference_altitude);
 
-    [Epatch, Npatch, Upatch, trackDEM_ENU] = fcn_INTERNAL_plotQueryPatchAndPoints(Z, Rmap, projCRS, queryLatLon, elevationsInMeters, gps_object);
+    [Epatch, Npatch, patchElevations, trackDEM_ENU] = fcn_INTERNAL_plotQueryPatchAndPoints(Z, Rmap, projCRS, queryLatLon, elevationsInMeters, gps_object);
 
     % Plot 3D DEM patch with tracks
-    figure(figNum)
+    figureHandle = figure(figNum);
+    clf(figureHandle);
+    axesHandle = axes('Parent',figureHandle);
 
-    surf(Epatch, Npatch, Upatch, Upatch, 'EdgeColor', 'none');
-    hold on;
-    plot3(trackDEM_ENU(:,1), trackDEM_ENU(:,2), trackDEM_ENU(:,3), ...
-        'g.', 'LineWidth', 2, 'MarkerSize', 18);
+    % The ground is drawn a little see-through, and looked at from higher up than
+    % usual, so that no hill hides a point
+    surf(axesHandle, Epatch, Npatch, patchElevations, patchElevations, 'EdgeColor', 'none', 'FaceAlpha', 0.7);
+    hold(axesHandle,'on');
+    plot3(axesHandle, trackDEM_ENU(:,1), trackDEM_ENU(:,2), elevationsInMeters, ...
+        'o', 'MarkerSize', 8, 'MarkerFaceColor', 'r', 'MarkerEdgeColor', 'w');
 
     % axis equal;
-    xlabel('East [m]');
-    ylabel('North [m]');
-    zlabel('Up [m]');
-    % title('Local DEM patch with query points and elevation');
-    grid on;
-    % axis equal;
-    view(3);
-    camlight headlight
-    lighting phong
-    colorbar;
-    legend('DEM patch','DEM-sampled points','Location','best');
+    xlabel(axesHandle,'East of the test track base station [m]');
+    ylabel(axesHandle,'North of the test track base station [m]');
+    zlabel(axesHandle,'Elevation above sea level [m]');
+    grid(axesHandle,'on');
+    view(axesHandle,-37.5,60);
+    camlight(axesHandle,'headlight');
+    lighting(axesHandle,'phong');
+    colorBar = colorbar(axesHandle);
+    colorBar.Label.String = 'Elevation above sea level [m]';
+    legend(axesHandle,'Ground, from the tile','Queried points','Location','northeast');
 
 end
 
@@ -530,7 +588,10 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-function [Epatch, Npatch, Upatch, trackDEM_ENU] = fcn_INTERNAL_plotQueryPatchAndPoints(Z, Rmap, projCRS, queryLatLon, elevationsInMeters, gps_object)
+%% fcn_INTERNAL_plotQueryPatchAndPoints
+function [Epatch, Npatch, patchElevations, trackDEM_ENU] = fcn_INTERNAL_plotQueryPatchAndPoints(Z, Rmap, projCRS, queryLatLon, elevationsInMeters, gps_object)
+% The ground around the queried points, for plotting: where each cell is, east
+% and north of the base station, and its elevation [m]
 
 reference_latitude = 40.86368573;
 reference_longitude = -77.83592832;
@@ -563,6 +624,7 @@ patchMask = latGrid >= lat_min_local & latGrid <= lat_max_local & ...
 
 if ~any(patchMask(:))
     warning('No DEM cells found in local patch for plotting.');
+    Epatch = nan(2); Npatch = nan(2); patchElevations = nan(2); trackDEM_ENU = nan(1,3);
     return;
 end
 
@@ -594,17 +656,17 @@ DEMpatch_ENU = gps_object.WGSLLA2ENU( ...
 % Separate patch grids for plotting
 Epatch = nan(size(latPatch));
 Npatch = nan(size(latPatch));
-Upatch = nan(size(latPatch));
+patchElevations = nan(size(latPatch));
 
 Epatch(goodPatch) = DEMpatch_ENU(:,1);
 Npatch(goodPatch) = DEMpatch_ENU(:,2);
-Upatch(goodPatch) = DEMpatch_ENU(:,3);
+patchElevations(goodPatch) = Zpatch_m(goodPatch);
 
 %% Convert DEM-sampled track to ENU
 trackDEM_ENU = gps_object.WGSLLA2ENU( ...
     queryLatLon(:,1), queryLatLon(:,2), elevationsInMeters, ...
     reference_latitude, reference_longitude, reference_altitude);
-end
+end % Ends fcn_INTERNAL_plotQueryPatchAndPoints
 
 %% fcn_INTERNAL_determineProjectedCRSfromGeoTiffInfo
 

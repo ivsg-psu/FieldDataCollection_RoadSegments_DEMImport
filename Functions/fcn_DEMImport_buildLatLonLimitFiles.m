@@ -1,10 +1,15 @@
-function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles(rootPathName, varargin)
+function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles(rootPathName, flagIgnoreLoadFiles, figNum, options)
 % fcn_DEMImport_buildLatLonLimitFiles  extracts the latitude and
 % longitude limits from the XML file listing of a DEM.
 %
 % FORMAT:
 %
 %      fcn_DEMImport_buildLatLonLimitFiles(rootPathName,(flagIgnoreLoadFiles),(figNum));
+%
+%      The optional inputs can also be given by name, in any order:
+%      FlagIgnoreLoadFiles, FigNum
+%      Example: fcn_DEMImport_buildLatLonLimitFiles(...
+%          rootPathName, FlagIgnoreLoadFiles=1)
 %
 % INPUTS:
 %
@@ -36,12 +41,15 @@ function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles
 %      zipPaths - a string array of the paths used to obtain the LatLon
 %      limits
 %
-%      FtLimits - the feet limits of the DEM as given by [west east south
-%      north]
+%      FtLimits - the feet limits of the DEM as given by [south north west
+%      east]
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_extractLimitsFromZipFile
+%      fcn_DEMImport_retryOnce
+%      fcn_plotRoad_plotLL
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -50,6 +58,8 @@ function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles
 %
 % This function was written on 2026_03_21 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -64,24 +74,52 @@ function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles
 % 2026_04_03 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_buildLatLonLimitFiles
 %   % * Added -1 option for allowing ONLY file loads, if available
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_buildLatLonLimitFiles
+%   % * Moved to IVSG template v1.10: plotting names its axes or figure
+% - In fcn_DEMImport_buildLatLonLimitFiles
+%   % * Corrected the header: the order of the feet limits
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_buildLatLonLimitFiles
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_buildLatLonLimitFiles
+%   % * If a data drive does not answer, for example since it is starting up,
+%   %   % waits and tries once more (Q020)
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_03_21 by Sean Brennan, sbrennan@psu.edu
-% - (fill in items here)
+% - (add items here)
 
+arguments
+    rootPathName
+    flagIgnoreLoadFiles = []
+    figNum = []
+    options.FlagIgnoreLoadFiles = []
+    options.FigNum = []
+end
 
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["FlagIgnoreLoadFiles" "FigNum"];
+flagIgnoreLoadFiles = fcn_DEMImport_pickInput("FlagIgnoreLoadFiles", options.FlagIgnoreLoadFiles, flagIgnoreLoadFiles, false, optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
-    flag_check_inputs = 0; % Flag to perform input checking
+    flag_check_inputs = 0; %#ok<NASGU> % Flag to perform input checking
     flag_max_speed = 1;
 else
     % Check to see if we are externally setting debug mode to be "on"
@@ -94,8 +132,6 @@ else
         flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
     end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
@@ -117,59 +153,19 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if 0==flag_max_speed
-    if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
-
-        % % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
-        % % or more
-        % fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
-    end
-end
-
-
-% The following area checks for variable argument inputs (varargin)
-
-% Does the user want to specify the flagIgnoreLoadFiles?
-% Set defaults first:
-flagIgnoreLoadFiles = false; % Default case
-
-% Check for user input
-if 2 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        flagIgnoreLoadFiles = temp;
-    end
-end
-%
-% % Does the user want to specify excursion_definition?
-% flag_use_excursion_definition = 0; % Default case
-% flag_excursion_is_a_point_type = 1; % Default case
-% if 4 <= nargin
-%     temp = varargin{2};
-%     if ~isempty(temp)
-%         % Set the excursion values
-%         [flag_excursion_is_a_point_type, excursion_definition] = fcn_Laps_checkZoneType(temp, 'excursion_definition',-1);
-%         flag_use_excursion_definition = 1;
-%     end
-% end
+% No checks: what is wrong with a file is reported where it is read
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 if 0==flag_do_plots
     figNum = -1;
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -193,7 +189,7 @@ subfoldersInThisFolder = filesAndFoldersInThisFolder([filesAndFoldersInThisFolde
 limitsFileName = fullfile(rootPathName,'latlonLimitsThisBranch.mat');
 flagLimitsFileFound = false;
 if exist(limitsFileName,'file') && (flagIgnoreLoadFiles<=0)
-    vars = who('-file', limitsFileName);        % cell array of variable names in file
+    vars = fcn_DEMImport_retryOnce(@() who('-file', limitsFileName));        % cell array of variable names in file
     exists = ismember('LatLonLimits', vars) && ismember('FtLimits', vars) && ismember('zipPaths', vars);
     if exists
         load(limitsFileName,'LatLonLimits','FtLimits','zipPaths');
@@ -304,7 +300,11 @@ if flag_do_plots && ~isempty(LatLonLimits)
         LLdataToPlot(rowsToFillStart:rowsToFillEnd,:) = LLplotData;
     end
 
-    thisFigureData = get(gcf,'UserData');
+    figureHandle = findobj(groot,'Type','figure','Number',figNum);
+    if isempty(figureHandle)
+        figureHandle = figure(figNum);
+    end
+    thisFigureData = get(figureHandle,'UserData');
 
     if isempty(thisFigureData) || ~isvalid(thisFigureData.h_active) || ~isvalid(thisFigureData.h_inactive)
         clear plotFormat
@@ -325,9 +325,9 @@ if flag_do_plots && ~isempty(LatLonLimits)
         userData = struct;
         userData.h_active = h_active;
         userData.h_inactive = h_inactive;
-        set(gcf,'UserData',userData);
+        set(figureHandle,'UserData',userData);
     else
-        userData = get(gcf,'UserData');
+        userData = get(figureHandle,'UserData');
         h_active = userData.h_active;
         h_inactive = userData.h_inactive;
         oldXData = get(h_active,'LatitudeData');

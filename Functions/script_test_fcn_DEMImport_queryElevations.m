@@ -18,6 +18,27 @@
 % 2026_04_20 by Sean Brennan, sbrennan@psu.edu
 %  - In script_test_fcn_DEMImport_queryElevations
 %    % * Fixed bug with variable loading not working
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevations
+%   % * Added cases 20004 and 20005, with made-up tiles: no download needed
+%   % * Tiles are looked for in this repo's LargeData folder
+%   % * Case 10005 is skipped if its file is not here
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevations
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_queryElevations
+%   % * With a figure number, the points must be drawn; the checks expected no
+%   %   % plot, which was the bug (B003)
+%   % * Cases that need real PASDA files are skipped, and say so, if the files
+%   %   % are not on this computer (Sean, 2027-01-01)
+%   % * A case for both forms of the optional inputs (Q026)
+%   % * Cases that check that old code warns, and that README.md describes
+%   %   % every function
 
 % TO-DO:
 %
@@ -51,6 +72,9 @@ fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 figNum = 10001;
 titleString = sprintf('DEMO case: show query using test track data');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -129,15 +153,18 @@ assert(isnumeric(queriedElevationsInMeters));
 % 
 % assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
 
+end % Ends the part that needs real files
 
 %% DEMO case: show query using test track data, using local zip folders
 figNum = 10002;
 titleString = sprintf('DEMO case: show query using test track data, using local zip folders');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -184,7 +211,7 @@ requiredStrings = [];
 mergeMethod = [];
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 
 
@@ -214,14 +241,18 @@ assert(isequal(size(queriedElevationsInMeters),size(trueAltitude_InMeters)));
 % Check variable values
 assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
+
+end % Ends the part that needs real files
 
 %% DEMO case: show query using test track data, using local zip folders and multiple returns
 figNum = 10003;
 titleString = sprintf('DEMO case: show query using test track data, using local zip folders and multiple returns');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -269,7 +300,7 @@ requiredStrings = {'\DEM\', '\North\ or \South\'};
 mergeMethod = 'mean';
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 [queriedElevationsInMeters] = ...
 	fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths,...
@@ -297,9 +328,10 @@ assert(isequal(size(queriedElevationsInMeters),size(trueAltitude_InMeters)));
 % Check variable values
 assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
+
+end % Ends the part that needs real files
 
 %% DEMO case: show query using PennDOT segment data
 figNum = 10004;
@@ -377,7 +409,7 @@ requiredStrings = {'\DEM\', '\North\ or \South\'};
 mergeMethod = 'mean';
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 warning('backtrace','on');
 warning('The following command may take a LONG time (hours). The user must uncomment to continue');
@@ -465,13 +497,18 @@ flag_loadDataFilesWhenPossible = 1;
 PreviousDataFileName = 'PennDOT_Subsegments_ECEF';
 PreviouseDataFilePath = fullfile(pwd,'LargeData',cat(2,PreviousDataFileName,'.mat'));
 
-matlabFileObject = matfile(PreviouseDataFilePath);
-vars = who(matlabFileObject);
-expectedVariables = {...
-    'PennDOT_XYZSegments_cellArray', ...
-    'PennDOT_XYZsubSegments_cellArray', ...
-    'PennDOT_LLSegments_cellArray', ...
-    'PennDOT_LLsubSegments_cellArray'};
+if isfile(PreviouseDataFilePath)
+    matlabFileObject = matfile(PreviouseDataFilePath);
+    vars = who(matlabFileObject);
+    expectedVariables = {...
+        'PennDOT_XYZSegments_cellArray', ...
+        'PennDOT_XYZsubSegments_cellArray', ...
+        'PennDOT_LLSegments_cellArray', ...
+        'PennDOT_LLsubSegments_cellArray'};
+else
+    fprintf(1,'SKIPPED: this case needs a file from the PennDOTSHP repo: %s\n', PreviouseDataFilePath);
+    expectedVariables = {};
+end
 
 for ith_expectedVariable = 1:length(expectedVariables)
     thisExpectedVariable = expectedVariables{ith_expectedVariable};
@@ -510,7 +547,7 @@ if 1==0
     mergeMethod = 'mean';
 
     % This folder is where the PASDA zip files will be stored locally
-    localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+    localRootFolder = fullfile(pwd,'LargeData');
 
     % Initialize output cell array
     PennDOT_LLAsubSegments_cellArray = PennDOT_LLsubSegments_cellArray;
@@ -557,7 +594,7 @@ if 1==0
 end
 
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____
@@ -580,6 +617,18 @@ fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 figNum = 20001;
 titleString = sprintf('TEST case: show query using PennDOT data');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/South/2007/30000000/33002190PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/10000000/19002500PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/10000000/19002510PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/20000000/23002570PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/20000000/28002360PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/31002740PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/32002260PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/33002190PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/38002460PAS_dem.zip', ...
+        'download/pamap/pamap_lidar/cycle1/DEM/South/2008/30000000/38002470PAS_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -651,14 +700,18 @@ assert(isnumeric(queriedElevationsInMeters));
 % Check variable sizes
 assert(isequal(size(queriedElevationsInMeters),size(LLdata(:,1))));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
+
+end % Ends the part that needs real files
 
 %% TEST case: Test with points on edge of tile (throws bugs)
 figNum = 20003;
 titleString = sprintf('TEST case: Test with points on edge of tile (throws bugs)');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -705,7 +758,7 @@ requiredStrings = [];
 mergeMethod = [];
 
 % This folder is where the PASDA zip files will be stored locally
-localRootFolder = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\';
+localRootFolder = fullfile(pwd,'LargeData');
 
 
 
@@ -735,9 +788,156 @@ assert(isequal(size(queriedElevationsInMeters),size(trueAltitude_InMeters)));
 % Check variable values
 assert(all(abs(difference_InMeters(1:9,:)) < 1.0));
 
-% Make sure plot did NOT open up
-figHandles = get(groot, 'Children');
-assert(~any(figHandles==figNum));
+% Make sure the points are drawn on a map, in this case's own figure
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'Type','scatter')));
+
+end % Ends the part that needs real files
+
+%% TEST case: optional inputs work in every mode, with two made-up tiles
+figNum = 20004;
+titleString = sprintf('TEST case: optional inputs work in every mode, with two made-up tiles');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% Two tiles over the same place, 1000 and 2000 feet high, in a folder that is
+% not the default one
+localRootFolder = tempname;
+zipPaths = {'\download\A\DEM\North\99990001PAN_dem.zip'; '\download\B\DEM\North\99990002PAN_dem.zip'};
+trueLimits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(50,50));
+fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{2}), 2000*ones(50,50));
+LatLonLimits = [trueLimits; trueLimits];
+queryLatLon = [mean(trueLimits(1:2)) mean(trueLimits(3:4))];
+metersPerFoot = 1/3.2808398950131;
+
+% Same answers in normal mode ([]) and in fast mode (-1)
+for thisFigNum = {[], -1}
+    firstElevation = fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, [], 'first', localRootFolder, thisFigNum{1});
+    meanElevation = fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, [], 'mean', localRootFolder, thisFigNum{1});
+    assert(abs(firstElevation - 1000*metersPerFoot) < 1e-3);
+    assert(abs(meanElevation - 1500*metersPerFoot) < 1e-3);
+end
+
+% Every number of inputs works. With 3 to 5 inputs the tiles are looked for in
+% the default folder, where they are not: the function must say so.
+oldSetting = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+allInputs = {queryLatLon, LatLonLimits, zipPaths, {'\DEM\'}, 'mean', localRootFolder};
+errorIDs = strings(1,6);
+for Ninputs = 3:6
+    try
+        meanElevation = fcn_DEMImport_queryElevations(allInputs{1:Ninputs});
+    catch ME
+        errorIDs(Ninputs) = ME.identifier;
+    end
+end
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting);
+rmdir(localRootFolder,'s');
+assert(all(errorIDs(3:5)=="DEMImport:downloadNotAllowed"));
+assert(errorIDs(6)=="");
+assert(abs(meanElevation - 1500*metersPerFoot) < 1e-3);
+
+%% TEST case: a point without elevation gives NaN and a warning
+figNum = 20005;
+titleString = sprintf('TEST case: a point without elevation gives NaN and a warning');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+localRootFolder = tempname;
+zipPaths = {'\download\A\DEM\North\99990001PAN_dem.zip'};
+trueLimits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(50,50));
+insidePoint = [mean(trueLimits(1:2)) mean(trueLimits(3:4))];
+
+% A point in the tile, a separator between segments, a point outside
+queryLatLon = [insidePoint; nan nan; insidePoint + [1 0]];
+lastwarn('');
+elevations = fcn_DEMImport_queryElevations(queryLatLon, trueLimits, zipPaths, [], [], localRootFolder, -1);
+[~, warningID] = lastwarn;
+assert(isequal(isnan(elevations),[false; true; true]));
+assert(strcmp(warningID,'DEMImport:pointsWithoutElevation'));
+
+% All points far from every tile: NaN too, and no error
+elevations = fcn_DEMImport_queryElevations(insidePoint + [5 0; 5 0.1], trueLimits, zipPaths, [], [], localRootFolder, -1);
+assert(isequal(size(elevations),[2 1]));
+assert(all(isnan(elevations)));
+
+% No warning when only the separator has no elevation
+lastwarn('');
+fcn_DEMImport_queryElevations(queryLatLon(1:2,:), trueLimits, zipPaths, [], [], localRootFolder, -1);
+[~, warningID] = lastwarn;
+rmdir(localRootFolder,'s');
+assert(isempty(warningID));
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+localRootFolder = tempname;
+zipPaths = {'\download\A\DEM\North\99990001PAN_dem.zip'; '\download\B\DEM\North\99990002PAN_dem.zip'};
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(50,50));
+fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{2}), 2000*ones(50,50));
+queryLatLon = [mean(limits(1:2)) mean(limits(3:4))];
+LatLonLimits = [limits; limits];
+oldForm = cell(1,4);
+newForm = cell(1,4);
+[oldForm{:}] = fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, {'\DEM\'}, ('mean'), (localRootFolder), (-1));
+[newForm{:}] = fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, FigNum=-1, LocalRootFolder=localRootFolder, MergeMethod='mean', RequiredStrings={'\DEM\'});
+assert(isequaln(newForm,oldForm));
+assert(abs(newForm{1} - 1500/3.2808398950131) < 1e-3);
+% A misspelled name is noticed
+caughtError = [];
+try
+    fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, MergMethod='mean');
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
+rmdir(localRootFolder,'s');
+
+%% TEST case: old code in Functions/DEPRECATED warns, and downloads nothing unasked
+figNum = 20091;
+titleString = sprintf('TEST case: old code in Functions/DEPRECATED warns');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+functionsFolder = fileparts(which('fcn_DEMImport_queryElevations'));
+deprecatedFolder = fullfile(functionsFolder,'DEPRECATED');
+oldFiles = dir(fullfile(deprecatedFolder,'*.m'));
+assert(~isempty(oldFiles));
+for ith_file = 1:length(oldFiles)
+    fileText = fileread(fullfile(deprecatedFolder,oldFiles(ith_file).name));
+    assert(contains(fileText,'warning(''DEMImport:deprecated''')); % each old file has the warning
+end
+
+% The two old importers stop before they do anything, unless downloads are allowed
+oldPath = addpath(deprecatedFolder);
+oldSetting = getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS');
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+caughtErrors = cell(1,2);
+warningIDs = cell(1,2);
+oldImporters = {@fcn_DEMImport_ImportDEMsFromPAMAP, @fcn_DEMImport_ImportDEMsFromCounty};
+for ith_importer = 1:2
+    lastwarn('');
+    try
+        oldImporters{ith_importer}(-1);
+    catch caughtError
+        caughtErrors{ith_importer} = caughtError.identifier;
+    end
+    [~, warningIDs{ith_importer}] = lastwarn;
+end
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting);
+path(oldPath);
+assert(all(strcmp(caughtErrors,'DEMImport:downloadNotAllowed')));
+assert(all(strcmp(warningIDs,'DEMImport:deprecated')));
+
+%% TEST case: README.md describes every function
+figNum = 20092;
+titleString = sprintf('TEST case: README.md describes every function');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+functionsFolder = fileparts(which('fcn_DEMImport_queryElevations'));
+readmeText = fileread(fullfile(fileparts(functionsFolder),'README.md'));
+allFunctions = dir(fullfile(functionsFolder,'fcn_DEMImport_*.m'));
+for ith_function = 1:length(allFunctions)
+    assert(contains(readmeText,['](Functions/' allFunctions(ith_function).name ')']), ...
+        'README.md does not describe %s', allFunctions(ith_function).name);
+end
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -760,6 +960,9 @@ fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 %% Basic example - NO FIGURE
 figNum = 80001;
 fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -838,10 +1041,14 @@ assert(isnumeric(queriedElevationsInMeters));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Basic fast mode - NO FIGURE, FAST MODE
 figNum = 80002;
 fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum); close(figNum);
 
 %%%%%%%%%%%%%
@@ -920,10 +1127,14 @@ assert(isnumeric(queriedElevationsInMeters));
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
 figNum = 80003;
 fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
+
+% The rest of this case needs real files. Without them it is skipped.
+if fcn_INTERNAL_filesAreHere({'download/pamap/pamap_lidar/cycle1/DEM/North/2006/20000000/26001940PAN_dem.zip'})
 figure(figNum);
 close(figNum);
 
@@ -1013,13 +1224,14 @@ X = categorical({'Normal mode','Fast mode'});
 X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
 Y = [slow_method fast_method ]*1000/Niterations;
 bar(X,Y)
-ylabel('Execution time (Milliseconds)')
+ylabel('Execution time [ms]')
 
 
 % Make sure plot did NOT open up
 figHandles = get(groot, 'Children');
 assert(~any(figHandles==figNum));
 
+end % Ends the part that needs real files
 
 %% BUG cases
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -1057,73 +1269,16 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-% 
-% function INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum)
-% figure(figNum);
-% clf
-% 
-% % Make first subplot
-% subplot(1,3,1);  
-% axis square
-% hold on;
-% title('Laps');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_lap_indices)
-%     plot(tempXYdata(cell_array_of_lap_indices{ith_lap},1),tempXYdata(cell_array_of_lap_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp1 = axis;
-% 
-% % Make second subplot
-% subplot(1,3,2);  
-% axis square
-% hold on;
-% title('Entry');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_entry_indices)
-%     plot(tempXYdata(cell_array_of_entry_indices{ith_lap},1),tempXYdata(cell_array_of_entry_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp2 = axis;
-% 
-% % Make third subplot
-% subplot(1,3,3);  
-% axis square
-% hold on;
-% title('Exit');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_exit_indices)
-%     plot(tempXYdata(cell_array_of_exit_indices{ith_lap},1),tempXYdata(cell_array_of_exit_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp3 = axis;
-% 
-% % Set all axes to same value, maximum range
-% max_axis = max([temp1; temp2; temp3]);
-% min_axis = min([temp1; temp2; temp3]);
-% good_axis = [min_axis(1) max_axis(2) min_axis(3) max_axis(4)];
-% subplot(1,3,1); axis(good_axis);
-% subplot(1,3,2); axis(good_axis);
-% subplot(1,3,3); axis(good_axis);
-% 
-% 
-% end
-% 
-% %% fcn_INTERNAL_loadExampleData
-% function tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber)
-% % Call the function to fill in an array of "path" type
-% laps_array = fcn_Laps_fillSampleLaps(-1);
-% 
-% 
-% % Use the last data
-% tempXYdata = laps_array{dataSetNumber};
-% end % Ends fcn_INTERNAL_loadExampleData
+
+%% fcn_INTERNAL_filesAreHere
+function flagAllHere = fcn_INTERNAL_filesAreHere(neededFiles)
+% True if all these PASDA files are on this computer; says so if one is not
+flagAllHere = true;
+for ith_file = 1:length(neededFiles)
+    if isempty(fcn_DEMImport_findLocalFile(neededFiles{ith_file}, [], FigNum=-1))
+        fprintf(1,'SKIPPED: this case needs %s, which is not on this computer (see Documents/Documentation_DEMImport_testFiles.md)\n', neededFiles{ith_file});
+        flagAllHere = false;
+        return;
+    end
+end
+end % Ends fcn_INTERNAL_filesAreHere

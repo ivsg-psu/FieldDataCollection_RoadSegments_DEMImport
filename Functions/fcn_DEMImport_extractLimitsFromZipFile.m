@@ -1,30 +1,47 @@
-function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, varargin)
+function [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, figNum, options)
 % fcn_DEMImport_extractLimitsFromZipFile  extracts the given zip file to a
 % temporary folder, searches for XML files, uses the XML file to find
 % LatLonLimits, and removes the temporary folder when done
 %
 % FORMAT:
 %
-%      LatLonLimits = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (figNum));
+%      [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (figNum));
+%
+%      The optional inputs can also be given by name, in any order:
+%      FigNum
+%      Example: fcn_DEMImport_extractLimitsFromZipFile(...
+%          zipFile, FigNum=5)
 %
 % INPUTS:
+%
+%      zipFile - the full path of the zip file of one tile
 %
 %      (OPTIONAL INPUTS)
 %
 %      figNum - a figure number to plot results. If set to -1,
 %      skips any input checking or debugging, no figures will be generated,
 %      and sets up code to maximize speed.
-%      NOTE: if figNum is set to -2, the extract directory is NOT deleted.
-%      This is useful for debugging
+%      NOTE: if figNum is set to -2, the extract directory is NOT deleted,
+%      so that its files can be used. Its path is the third output; delete
+%      it when done, for example with rmdir(extractFolder,'s').
 %
 % OUTPUTS:
 %
-%      LatLonLimits - the latitude and longitude limits of the DEM as given
+%      limitsLatLon - the latitude and longitude limits of the DEM as given
 %      by [lat_low lat_high lon_low lon_high]
+%
+%      limitsFt - the limits in feet, [south north west east]
+%
+%      extractFolder - the folder with the unzipped files, a new one in the
+%      computer's temporary folder for each call. Empty, unless figNum is -2
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%      fcn_DEMImport_extractLatLonLimitsFromXML
+%      fcn_DEMImport_plotLatLonLimits
+%      fcn_DEMImport_retryOnce
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -33,6 +50,8 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFi
 %
 % This function was written on 2026_03_26 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -52,22 +71,51 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFi
 % 2026_04_17 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_extractLimitsFromZipFile
 %   % * Added special case handling where zip file may be corrupt
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLimitsFromZipFile
+%   % * Fixed bug where the temporary folder was not removed in normal mode
+%   %   % without a figure, and in fast mode
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLimitsFromZipFile
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLimitsFromZipFile
+%   % * Fixed bug where files were unzipped into TempExtract in the current
+%   %   % folder: two calls at once broke each other, and a folder of that name
+%   %   % was deleted. Each call now has a folder of its own in the temporary
+%   %   % folder, removed also after a damaged zip file (B007)
+%   % * Added a third output, the folder that figNum of -2 keeps
+%   % * If a data drive does not answer, for example since it is starting up,
+%   %   % waits and tries once more (Q020)
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_03_26 by Sean Brennan, sbrennan@psu.edu
-% - (fill in items here)
+% - (add items here)
 
+arguments
+    zipFile
+    figNum = []
+    options.FigNum = []
+end
 
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["FigNum"];
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 2; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -82,8 +130,6 @@ else
         flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
     end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
@@ -107,9 +153,6 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed
     if flag_check_inputs
-        % Are there the right number of inputs?
-		narginchk(1,MAX_NARGIN);
-
 		% Input validation
 		if ~ischar(zipFile) && ~isstring(zipFile)
 			error('zipFile must be a character vector or string scalar.');
@@ -118,52 +161,16 @@ if 0==flag_max_speed
 		if ~isfile(zipFile)
 			error('Zip file does not exist: %s', zipFile);
 		end
-
     end
 end
-
-
-% % The following area checks for variable argument inputs (varargin)
-% 
-% % Does the user want to specify the end_definition?
-% % Set defaults first:
-% end_zone_definition = start_zone_definition; % Default case
-% flag_end_is_a_point_type = flag_start_is_a_point_type; % Inheret the start case
-% % Check for user input
-% if 3 <= nargin
-%     temp = varargin{1};
-%     if ~isempty(temp)
-%         % Set the end values
-%         [flag_end_is_a_point_type, end_zone_definition] = fcn_Laps_checkZoneType(temp, 'end_definition', -1);
-%     end
-% end
-% 
-% % Does the user want to specify excursion_definition?
-% flag_use_excursion_definition = 0; % Default case
-% flag_excursion_is_a_point_type = 1; % Default case
-% if 4 <= nargin
-%     temp = varargin{2};
-%     if ~isempty(temp)
-%         % Set the excursion values
-%         [flag_excursion_is_a_point_type, excursion_definition] = fcn_Laps_checkZoneType(temp, 'excursion_definition',-1);
-%         flag_use_excursion_definition = 1;
-%     end
-% end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-figNum = [];
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp; 
-		if figNum>0
-			flag_do_plots = 1;
-		end
-    end
+if (0==flag_max_speed) && ~isempty(figNum) && figNum>0
+    flag_do_plots = 1;
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -177,14 +184,16 @@ end
 limitsLatLon = nan(1,4);
 limitsFt = nan(1,4);
 
-% Create a unique temporary folder
-tmpFolder = fullfile(pwd,'TempExtract');
-if exist(tmpFolder,'dir')
-	rmdir(tmpFolder, 's');
-end
-
-% tmpFolder = fullfile(tmpBase, ['ziptmp_' char(java.util.UUID.randomUUID)]);
+% Create a unique temporary folder. It is removed when this function ends, in
+% whatever way it ends, unless figNum is -2.
+tmpFolder = [tempname '_DEMImport'];
 mkdir(tmpFolder);
+if isequal(figNum,-2)
+	extractFolder = tmpFolder;
+else
+	extractFolder = '';
+	cleanupObject = onCleanup(@() rmdir(tmpFolder, 's'));
+end
 
 % For debugging
 % zipFile = 'C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\DEMsForPA\pamap\pamap_lidar\cycle1\DEM\North\2006\30000000\30001180PAN_dem.zip';
@@ -197,10 +206,10 @@ if filesize_bytes==0
 	return;
 else
 	try
-		unzip(zipFile, tmpFolder);
-    catch
+		fcn_DEMImport_retryOnce(@() unzip(zipFile, tmpFolder));
+    catch ME
         warning('backtrace','on');
-		warning('Invalid zip file found (skipping): %s\n',zipFile);
+		warning('Unable to unzip this file (skipping): %s\n Reason: %s\n',zipFile, ME.message);
 		return;
 
 	end
@@ -240,11 +249,6 @@ end
 % if any(isnan(limitsLatLon),'all') || any(isnan(limitsFt),'all')
 %     disp('stop here');
 % end
-
-% Ensure cleanup on function exit
-if figNum~=-2
-	rmdir(tmpFolder, 's');
-end
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -311,4 +315,4 @@ if ~isempty(filesOfThisType)
 	% Convert to character array (each name as a row, padded with spaces)
 	xmlNames = char(names);
 end
-end
+end % Ends fcn_INTERNAL_checkForFilesOfType

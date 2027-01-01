@@ -1,10 +1,15 @@
-function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, varargin)
+function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, figNum, options)
 % fcn_DEMImport_extractLatLonLimitsFromLASPRJ  extracts the latitude and
 % longitude limits from the LAS / PRJ file listings of a DEM.
 %
 % FORMAT:
 %
 %      LatLonLimits = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath,(figNum));
+%
+%      The optional inputs can also be given by name, in any order:
+%      FigNum
+%      Example: fcn_DEMImport_extractLatLonLimitsFromLASPRJ(...
+%          lasFilepath, prjFilepath, FigNum=5)
 %
 % INPUTS:
 %
@@ -26,11 +31,12 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(
 %      by [lat_low lat_high lon_low lon_high]
 %
 %      limitsFt - the ft limits of the DEM as given
-%      by [ west_ft east_ft south_ft north_ft]
+%      by [south_ft north_ft west_ft east_ft]
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_plotRoad_plotLL
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -39,6 +45,8 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(
 %
 % This function was written on 2026_03_21 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -53,24 +61,48 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(
 % 2026_04_10 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_extractLatLonLimitsFromLASPRJ
 %   % * Fixed bug where outputs not filled
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%   % * Moved to IVSG template v1.10: plotting names its axes or figure
+% - In fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%   % * Corrected the header: the order of the feet limits
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_03_21 by Sean Brennan, sbrennan@psu.edu
-% - (fill in items here)
+% - (add items here)
 
+arguments
+    lasFilepath
+    prjFilepath
+    figNum = []
+    options.FigNum = []
+end
 
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["FigNum"];
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
-    flag_check_inputs = 0; % Flag to perform input checking
+    flag_check_inputs = 0; %#ok<NASGU> % Flag to perform input checking
     flag_max_speed = 1;
 else
     % Check to see if we are externally setting debug mode to be "on"
@@ -83,8 +115,6 @@ else
         flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
     end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
@@ -106,56 +136,15 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if 0==flag_max_speed
-    if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
-
-        % % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
-        % % or more
-        % fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
-    end
-end
-
-
-% % The following area checks for variable argument inputs (varargin)
-% 
-% % Does the user want to specify the end_definition?
-% % Set defaults first:
-% end_zone_definition = start_zone_definition; % Default case
-% flag_end_is_a_point_type = flag_start_is_a_point_type; % Inheret the start case
-% % Check for user input
-% if 3 <= nargin
-%     temp = varargin{1};
-%     if ~isempty(temp)
-%         % Set the end values
-%         [flag_end_is_a_point_type, end_zone_definition] = fcn_Laps_checkZoneType(temp, 'end_definition', -1);
-%     end
-% end
-% 
-% % Does the user want to specify excursion_definition?
-% flag_use_excursion_definition = 0; % Default case
-% flag_excursion_is_a_point_type = 1; % Default case
-% if 4 <= nargin
-%     temp = varargin{2};
-%     if ~isempty(temp)
-%         % Set the excursion values
-%         [flag_excursion_is_a_point_type, excursion_definition] = fcn_Laps_checkZoneType(temp, 'excursion_definition',-1);
-%         flag_use_excursion_definition = 1;
-%     end
-% end
+% No checks: what is wrong with a file is reported where it is read
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp; 
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -256,10 +245,11 @@ if flag_do_plots
     plotFormat.MarkerSize = 10;
     plotFormat.LineStyle = '-';
     plotFormat.LineWidth = 3;
-    fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
-	geolimits(latlim, lonlim);
-	currentZoom = get(gca,'ZoomLevel');
-	set(gca,'ZoomLevel',currentZoom-2);
+    h_limits = fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
+	mapAxes = ancestor(h_limits(1),'geoaxes');
+	geolimits(mapAxes, latlim, lonlim);
+	currentZoom = get(mapAxes,'ZoomLevel');
+	set(mapAxes,'ZoomLevel',currentZoom-2);
 
 end
 

@@ -1,15 +1,32 @@
-function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
-% fcn_DEMImport_scrapePASDA  copies subfolders from
-% PASDA website to local drive. Saves results into: 'Data' subfolder, in
-% file: 'scrapeDirectoryResultPASDA.mat' 
+function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(startAddress, saveFileName, figNum, options)
+% fcn_DEMImport_scrapePASDA  lists all files and folders on the PASDA website,
+% with their sizes. It downloads no files. By default it saves the list into the
+% 'Data' subfolder, in the file 'scrapeDirectoryResultPASDA.mat'
 %
 % FORMAT:
 %
-%      scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA((figNum));
+%      scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA((startAddress), (saveFileName), (figNum));
+%
+%      The older form still works: fcn_DEMImport_scrapePASDA((figNum))
+%
+%      The optional inputs can also be given by name, in any order:
+%      StartAddress, SaveFileName, FigNum
+%      Example: fcn_DEMImport_scrapePASDA(...
+%          SaveFileName='myList.mat')
 %
 % INPUTS:
 %
 %      (OPTIONAL INPUTS)
+%
+%      startAddress - the web folder to start from, ending in '/'. Only this
+%      folder and those below it are listed. Default: the whole download
+%      site, 'https://www.pasda.psu.edu/download/' (at least 30 minutes).
+%      It can also be a folder of saved pages on this computer, given as
+%      'file:///<folder>/download/', where each page is named index.html.
+%
+%      saveFileName - the MAT file to save the list into. Default: the file
+%      in the 'Data' folder named above if the whole site is listed; if only
+%      startAddress is given, nothing is saved.
 %
 %      figNum - a figure number to plot results. If set to -1,
 %      skips any input checking or debugging, no figures will be generated,
@@ -34,7 +51,7 @@ function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -43,33 +60,69 @@ function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
 %
 % This function was written on 2026_04_02 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
 % 2026_04_02 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_scrapePASDA
 %   % * Wrote the code originally, using script_test_scrapeDirectory as starter
-
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_scrapePASDA
+%   % * Moved to IVSG template v1.10: no calls to DebugTools
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_scrapePASDA
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_scrapePASDA
+%   % * Added optional inputs startAddress and saveFileName, so that a part
+%   %   % of the site can be listed, and the function can be tested (B005)
+%   % * It waits for a key only before a scan of the whole site, and not if
+%   %   % no one is at the keyboard (matlab -batch)
+%   % * Fixed bug where the last folder's size was counted twice in the total
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_04_02 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_scrapePASDA
-%   % * Move fcn_INTERNAL_timeStringFromSeconds into DebugTools
+% - (add items here)
 
+arguments
+    startAddress = []
+    saveFileName = []
+    figNum = []
+    options.StartAddress = []
+    options.SaveFileName = []
+    options.FigNum = []
+end
 
+% Older form: the only input is the figure number, not an address
+if isnumeric(startAddress) && ~isempty(startAddress) && isempty(saveFileName) && isempty(figNum)
+    figNum = startAddress;
+    startAddress = [];
+end
 
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["StartAddress" "SaveFileName" "FigNum"];
+startAddress = fcn_DEMImport_pickInput("StartAddress", options.StartAddress, startAddress, 'https://www.pasda.psu.edu/download/', optionNames);
+saveFileName = fcn_DEMImport_pickInput("SaveFileName", options.SaveFileName, saveFileName, [], optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 1; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
 	flag_do_debug = 0; % Flag to plot the results for debugging
-	flag_check_inputs = 0; % Flag to perform input checking
+	flag_check_inputs = 0; %#ok<NASGU> % Flag to perform input checking
 	flag_max_speed = 1;
 else
 	% Check to see if we are externally setting debug mode to be "on"
@@ -82,8 +135,6 @@ else
 		flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
 	end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
 	st = dbstack; %#ok<*UNRCH>
@@ -105,56 +156,27 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if 0==flag_max_speed
-	if flag_check_inputs
-		% Are there the right number of inputs?
-		narginchk(0,MAX_NARGIN);
+% No checks: what is wrong with a file is reported where it is read
 
-		% % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
-		% % or more
-		% fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
-	end
+rootHyperlink = char(startAddress);
+flagWholeSite = strcmp(rootHyperlink,'https://www.pasda.psu.edu/download/');
+if ~contains(rootHyperlink,'/download/') || rootHyperlink(end)~='/'
+    error('DEMImport:badStartAddress','startAddress must contain ''/download/'' and end in ''/''. It is: %s', rootHyperlink);
 end
 
-
-% % The following area checks for variable argument inputs (varargin)
-%
-% % Does the user want to specify the estimatedSeconds?
-% % Set defaults first:
-% estimatedSeconds = []; % Default case
-%
-% % Check for user input
-% if 3 <= nargin
-%     temp = varargin{1};
-%     if ~isempty(temp)
-%         % Set the estimatedSeconds
-%         estimatedSeconds = temp;
-%     end
-% end
-%
-% % Does the user want to specify excursion_definition?
-% flag_use_excursion_definition = 0; % Default case
-% flag_excursion_is_a_point_type = 1; % Default case
-% if 4 <= nargin
-%     temp = varargin{2};
-%     if ~isempty(temp)
-%         % Set the excursion values
-%         [flag_excursion_is_a_point_type, excursion_definition] = fcn_Laps_checkZoneType(temp, 'excursion_definition',-1);
-%         flag_use_excursion_definition = 1;
-%     end
-% end
+% Without a file name the list is not saved, unless the whole site is listed
+if isempty(saveFileName) && flagWholeSite
+    saveFileName = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
+end
+saveFileName = char(saveFileName);
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-	temp = varargin{end};
-	if ~isempty(temp) % Did the user NOT give an empty figure number?
-		figNum = temp; %#ok<NASGU>
-		flag_do_plots = 1;
-	end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -164,8 +186,13 @@ end
 %  |_|  |_|\__,_|_|_| |_|
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-warning('A complete "fast" scan of the pasda website produces 1384496 entries, scans 6867 folders, and takes AT LEAST 30 minutes. Press any key to continue.')
-pause;
+if flagWholeSite
+	warning('A complete "fast" scan of the pasda website produces 1384496 entries, scans 6867 folders, and takes AT LEAST 30 minutes.')
+	if ~batchStartupOptionUsed % else no one is there to press a key
+		fprintf(1,'Press any key to continue, or Ctrl+C to stop.\n');
+		pause;
+	end
+end
 
 
 % Set this to true to do a "fast" scan, e.g. only 30 minutes, and NOT save
@@ -174,13 +201,15 @@ flagDoScanOnly = false;
 
 fprintf(1, 'Starting the scan process...\n');
 
-rootHyperlink = 'https://www.pasda.psu.edu/download/';
-% rootHyperlink = 'https://www.pasda.psu.edu/download/adamscounty/';
 
 flagKeepGoing = true;
 
 % thisURL, sourceFolderURL, date, time, bytes, flagWasScanned
-maxPossibleEntries = 1500000;
+if flagWholeSite
+	maxPossibleEntries = 1500000;
+else
+	maxPossibleEntries = 1; % grows as needed
+end
 scrapeDirectoryResultPASDA = cell(maxPossibleEntries,5);
 scrapeDirectoryResultPASDA{1,1} = rootHyperlink;
 scrapeDirectoryResultPASDA{1,2} = rootHyperlink;
@@ -201,7 +230,7 @@ while flagKeepGoing
 		thisURL = scrapeDirectoryResultPASDA{indexToScanNext,1}; % Get the URL
 		fprintf(1,'Scanning %s,',thisURL);
 		thisExtension = extractAfter(thisURL,'/download/');
-		[stringArrayOfFullURLs, arrayOfBytes, stringArrayOfdateAndTimeString] = getRowsOfInfoFromURL(thisURL,cat(2,'/download/',thisExtension));
+		[stringArrayOfFullURLs, arrayOfBytes, stringArrayOfdateAndTimeString] = fcn_INTERNAL_getRowsOfInfoFromURL(thisURL,cat(2,'/download/',thisExtension));
 		Nlinks = size(stringArrayOfFullURLs,1);
 
 		% Shut off this URL - no need to scan again
@@ -228,7 +257,7 @@ while flagKeepGoing
 		NthisScan = size(newCheckList,1);
 
 		thisBytes = sum(cell2mat(cellArrayOfBytes));
-		thisGBytes = fcn_DebugTools_number2string(thisBytes/1E9);
+		thisGBytes = sprintf('%.2f',thisBytes/1E9);
 		fprintf(1,' .. GB in this folder: %s ',thisGBytes);
 
 
@@ -243,10 +272,10 @@ while flagKeepGoing
 			scrapeDirectoryResultPASDA(startIndex:endIndex,:) = newCheckList;
 		end
 		NfilesAndDirectories = NfilesAndDirectories + NthisScan;
+		totalBytes = totalBytes + thisBytes;
+		totalGBytes = sprintf('%.2f',totalBytes/1E9);
+		fprintf(1,' .. GB so far: %s\n',totalGBytes);
 	end
-	totalBytes = totalBytes + thisBytes;
-	totalGBytes = fcn_DebugTools_number2string(totalBytes/1E9);
-	fprintf(1,' .. GB so far: %s\n',totalGBytes);
 end
 elapsedTime = toc;
 fprintf(1,'Total GB: %s\n',totalGBytes);
@@ -254,8 +283,10 @@ fprintf(1,'Total directories: %d\n',Ndirectories);
 fprintf(1,'Total files and directories: %d\n',NfilesAndDirectories);
 fprintf(1,'Elapsed scan time: %.2f seconds\n\n',elapsedTime);
 
-saveFileName = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
-save(saveFileName,'scrapeDirectoryResultPASDA');
+if ~isempty(saveFileName)
+	save(saveFileName,'scrapeDirectoryResultPASDA');
+	fprintf(1,'Saved the list into %s\n', saveFileName);
+end
 
 %% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -291,16 +322,21 @@ end % Ends main function
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
-%% getRowsOfInfoFromURL
-function [stringArrayOfFullURLs, arrayOfBytes, stringArrayOfdateAndTimeString] = getRowsOfInfoFromURL(url, prefix)
+%% fcn_INTERNAL_getRowsOfInfoFromURL
+function [stringArrayOfFullURLs, arrayOfBytes, stringArrayOfdateAndTimeString] = fcn_INTERNAL_getRowsOfInfoFromURL(url, prefix)
 
 
 
 flagBadHit = false;
 try
-	% Read the content of the URL
-	options = weboptions("ContentType","text");
-	htmlText = webread(url, options);        % returns a character vector	
+	if startsWith(url,'file:///')
+		% A saved page on this computer
+		htmlText = fileread(fullfile(extractAfter(url,'file:///'),'index.html'));
+	else
+		% Read the content of the URL
+		options = weboptions("ContentType","text");
+		htmlText = webread(url, options);        % returns a character vector
+	end
 	if isempty(htmlText)
 		warning('Empty HTML found?');
 		flagBadHit = true;
@@ -394,7 +430,7 @@ Nlinks = size(urlListStringSuffixes,1);
 prefixes = repmat(string(url),Nlinks,1);
 fullURLarray = cat(2,prefixes,urlListStringSuffixes(:,2));
 stringArrayOfFullURLs = join(fullURLarray, "", 2);
-end
+end % Ends fcn_INTERNAL_getRowsOfInfoFromURL
 
 %% fcn_INTERNAL_goodSplit
 function splitResult = fcn_INTERNAL_goodSplit(inputString, stringForSplitting, flagForceRows)

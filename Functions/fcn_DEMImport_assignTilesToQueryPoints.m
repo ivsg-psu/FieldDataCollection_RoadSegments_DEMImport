@@ -1,5 +1,5 @@
 function [matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, multipleMatchFlags, numMatchesPerPoint] = ...
-    fcn_DEMImport_assignTilesToQueryPoints(queryLatLon, overlappingLatLonLimits, varargin)
+    fcn_DEMImport_assignTilesToQueryPoints(queryLatLon, overlappingLatLonLimits, figNum, options)
 %% fcn_DEMImport_assignTilesToQueryPoints
 % 
 % Assigns one or more DEM tile indices to each query point by checking
@@ -11,6 +11,11 @@ function [matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, 
 % [matchingTileIndexMatrix, unmatchedPointFlags, multipleMatchFlags, numMatchesPerPoint] = ...
 %       fcn_DEMImport_assignTilesToQueryPoints(queryLatLon, overlappingLatLonLimits, (figNum))
 % 
+%      The optional inputs can also be given by name, in any order:
+%      FigNum
+%      Example: fcn_DEMImport_assignTilesToQueryPoints(...
+%          queryLatLon, overlappingLatLonLimits, FigNum=5)
+%
 % INPUTS:
 % 
 %   queryLatLon: N x 2 matrix of query points in latitude and longitude
@@ -44,7 +49,9 @@ function [matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, 
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_plotLatLonLimits
+%      fcn_plotRoad_plotLL
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -54,6 +61,8 @@ function [matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, 
 %
 % This function was written on 2026_04_09 by Aneesh Batchu
 % Questions or comments? abb6486@psu.edu or sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -65,24 +74,45 @@ function [matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, 
 % - In fcn_DEMImport_assignTilesToQueryPoints
 %   % * Modified input checking to allow mixed inputs for
 %   %   % overlappingLatLonLimits 
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_assignTilesToQueryPoints
+%   % * Moved to IVSG template v1.10: inputs are checked with MATLAB's own functions;
+%   %   % plotting names its axes or figure
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_assignTilesToQueryPoints
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_assignTilesToQueryPoints
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_03_21 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_assignTilesToQueryPoints
-%   % * Need to be able to handle cases where the input,
-%   overlappingLatLonLimits, may be empty. This happens when the user might
-%   do a query over a location where there is no limit definition files.
+% - (add items here)
 
+arguments
+    queryLatLon
+    overlappingLatLonLimits
+    figNum = []
+    options.FigNum = []
+end
+
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["FigNum"];
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -120,30 +150,25 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed
     if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
-
         % Check queryLatLon input
-        fcn_DebugTools_checkInputsToFunctions(queryLatLon, '2column_of_mixed')
+        if ~isnumeric(queryLatLon) || ~ismatrix(queryLatLon) || isempty(queryLatLon) || size(queryLatLon,2)~=2
+            error('DEMImport:badQueryLatLon','queryLatLon must be a list of points: numbers in 2 columns, latitude and longitude, with at least one row.');
+        end
 
         % Check overlappingLatLonLimits input
-        fcn_DebugTools_checkInputsToFunctions(overlappingLatLonLimits, '4column_of_mixed')
-
+        if ~isnumeric(overlappingLatLonLimits) || ~ismatrix(overlappingLatLonLimits) || isempty(overlappingLatLonLimits) || size(overlappingLatLonLimits,2)~=4
+            error('DEMImport:badLimits','overlappingLatLonLimits must be a list of limits: numbers in 4 columns, [lat_min lat_max lon_min lon_max], with at least one row.');
+        end
     end
 end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
-
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -250,8 +275,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if flag_do_plots
 
-	currentAxis = gca;
-	colorOrdering = currentAxis.ColorOrder;
+	colorOrdering = get(groot,'defaultAxesColorOrder');
 	Ncolors = size(colorOrdering,1);
 
 	plotFormat.Color = [1 1 1];

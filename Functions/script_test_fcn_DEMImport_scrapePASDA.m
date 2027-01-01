@@ -6,6 +6,23 @@
 % 2026_04_02 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_scrapePASDA
 %   % * Wrote the code originally, using script_test_scrapeDirectory as starter
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_scrapePASDA
+%   % * Removed commented-out checks of the Laps library
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_scrapePASDA
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_scrapePASDA
+%   Cases 10001, 20001 and 20002 run the function, on a small made-up
+%     % website in a temporary folder (B005). Cases 10002 and 10003 are gone:
+%     % they were switched off, and called this function with the inputs of
+%     % another one
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -34,147 +51,32 @@ close all
 close all;
 fprintf(1,'Figure: 1XXXXXX: DEMO cases\n');
 
-%% DEMO case: scrape directory
+%% DEMO case: list a small made-up website
 figNum = 10001;
-titleString = sprintf('DEMO case: scrape PASDA directory');
+titleString = sprintf('DEMO case: list a small made-up website');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
 
-% Call the function
-warning('This operation is VERY slow (30 minutes). The user must uncomment to continue');
-if 1==0
-	fcn_DEMImport_scrapePASDA(-1)
-end
+% For automatic testing only: saved pages in a temporary folder, in PASDA's form
+testFolder = fcn_INTERNAL_fillSampleSite;
 
-% sgtitle(titleString, 'Interpreter','none');
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot opened up
-% assert(isequal(get(gcf,'Number'),figNum));
+% The call, as you would type it for a part of the real website:
+%   startAddress - the web folder to start from, ending in '/', such as
+%                  'https://www.pasda.psu.edu/download/adamscounty/'
+startAddress = ['file:///' strrep(testFolder,'\','/') '/download/'];
+listing = fcn_DEMImport_scrapePASDA(startAddress);
+
+% For automatic testing only: check the results
+rmdir(testFolder,'s');
+assert(iscell(listing));
+assert(isequal(size(listing),[5 5])); % the start, two folders, two files
+assert(isequal(sort(string(listing(:,1))), sort(startAddress + ["";"countyA/";"countyA/one.zip";"countyB/";"countyB/two.zip"])));
+bytes = cell2mat(listing(:,4));
+assert(isequal(bytes(endsWith(string(listing(:,1)),"one.zip")),1234));
+assert(isequal(bytes(endsWith(string(listing(:,1)),"two.zip")),5678));
+assert(isequal(cell2mat(listing(:,5)),ones(5,1))); % all folders were looked into
 
 
-%% DEMO case: load usgs (16.2 TB)
-figNum = 10002;
-titleString = sprintf('DEMO case: load usgs (16.2 TB)');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
-
-if ~exist('scrapeDirectoryResultPASDA','var')
-	saveFileName = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
-	if exist(saveFileName,'file')
-		load(saveFileName,'scrapeDirectoryResultPASDA');
-	else
-		error('Unable to find load file for directory scrape: %s',saveFileName);
-	end
-end
-
-dataStringToExtract = 'usgs';
-warning('This operation is VERY slow (30 minutes). The user must uncomment to continue');
-if 1==0
-	% Call the function
-	fcn_DEMImport_scrapePASDA(scrapeDirectoryResultPASDA, dataStringToExtract, -1)
-end
-
-% sgtitle(titleString, 'Interpreter','none');
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot opened up
-% assert(isequal(get(gcf,'Number'),figNum));
-
-
-%% DEMO case: load lidar (23 TB)
-figNum = 10003;
-titleString = sprintf('DEMO case: load lidar (23 TB)');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
-
-if ~exist('scrapeDirectoryResultPASDA','var')
-	saveFileName = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
-	if exist(saveFileName,'file')
-		load(saveFileName,'scrapeDirectoryResultPASDA');
-	else
-		error('Unable to find load file for directory scrape: %s',saveFileName);
-	end
-end
-
-dataStringToExtract = 'lidar';
-
-% Call the function
-warning('This operation is VERY slow (30 minutes). The user must uncomment to continue');
-if 1==0
-	fcn_DEMImport_scrapePASDA(scrapeDirectoryResultPASDA, dataStringToExtract, -1)
-end
-
-% sgtitle(titleString, 'Interpreter','none');
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot opened up
-% assert(isequal(get(gcf,'Number'),figNum));
-
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____
@@ -193,13 +95,59 @@ end
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: This one returns nothing since there is no portion of the path in criteria
+%% TEST case: the list is saved only if asked
 figNum = 20001;
-titleString = sprintf('TEST case: This one returns nothing since there is no portion of the path in criteria');
+titleString = sprintf('TEST case: the list is saved only if asked');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
+
+testFolder = fcn_INTERNAL_fillSampleSite;
+startAddress = ['file:///' strrep(testFolder,'\','/') '/download/'];
+usualFile = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
+infoBefore = dir(usualFile);
+saveFileName = fullfile(testFolder,'list.mat');
+listing = fcn_DEMImport_scrapePASDA(startAddress, saveFileName, (-1));
+saved = load(saveFileName);
+assert(isequal(saved.scrapeDirectoryResultPASDA,listing));
+delete(saveFileName);
+fcn_DEMImport_scrapePASDA(startAddress, [], (-1));
+assert(~isfile(saveFileName));
+assert(isequal(dir(usualFile),infoBefore)); % the usual file is not touched
+rmdir(testFolder,'s');
+
+%% TEST case: a wrong start address is rejected
+figNum = 20002;
+titleString = sprintf('TEST case: a wrong start address is rejected');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+for badAddress = ["https://www.pasda.psu.edu/download/adamscounty", "https://www.pasda.psu.edu/"]
+    caughtError = [];
+    try
+        fcn_DEMImport_scrapePASDA(badAddress);
+    catch caughtError
+    end
+    assert(isa(caughtError,'MException'));
+    assert(strcmp(caughtError.identifier,'DEMImport:badStartAddress'));
+end
 
 
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = fcn_INTERNAL_fillSampleSite;
+startAddress = ['file:///' strrep(testFolder,'\','/') '/download/'];
+oldForm = fcn_DEMImport_scrapePASDA(startAddress, [], (-1));
+newForm = fcn_DEMImport_scrapePASDA(StartAddress=startAddress, FigNum=-1);
+assert(isequaln(newForm,oldForm));
+% A misspelled name is noticed
+caughtError = [];
+try
+    fcn_DEMImport_scrapePASDA(StartAdress=startAddress);
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
+rmdir(testFolder,'s');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -219,173 +167,6 @@ figure(figNum); clf;
 close all;
 fprintf(1,'Figure: 8XXXXXX: FAST mode cases\n');
 
-% %% Basic example - NO FIGURE
-% figNum = 80001;
-% fprintf(1,'Figure: %.0f: FAST mode, empty figNum\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% [cell_array_of_lap_indices, ...
-%     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%     fcn_DEMImport_scrapePASDA(...
-%     tempXYdata,...
-%     start_definition,...
-%     end_definition,...
-%     excursion_definition,...
-%     ([]));
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Basic fast mode - NO FIGURE, FAST MODE
-% figNum = 80002;
-% fprintf(1,'Figure: %.0f: FAST mode, figNum=-1\n',figNum);
-% figure(figNum); close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% [cell_array_of_lap_indices, ...
-%     cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%     fcn_DEMImport_scrapePASDA(...
-%     tempXYdata,...
-%     start_definition,...
-%     end_definition,...
-%     excursion_definition,...
-%     (-1));
-% 
-% % Check variable types
-% assert(iscell(cell_array_of_lap_indices));
-% assert(iscell(cell_array_of_entry_indices));
-% assert(iscell(cell_array_of_exit_indices));
-% 
-% % Check variable sizes
-% Nlaps = 3;
-% assert(isequal(Nlaps,length(cell_array_of_lap_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_entry_indices))); 
-% assert(isequal(Nlaps,length(cell_array_of_exit_indices))); 
-% 
-% % Check variable values
-% % Are the laps starting at expected points?
-% assert(isequal(2,min(cell_array_of_lap_indices{1})));
-% assert(isequal(102,min(cell_array_of_lap_indices{2})));
-% assert(isequal(215,min(cell_array_of_lap_indices{3})));
-% 
-% % Are the laps ending at expected points?
-% assert(isequal(88,max(cell_array_of_lap_indices{1})));
-% assert(isequal(199,max(cell_array_of_lap_indices{2})));
-% assert(isequal(293,max(cell_array_of_lap_indices{3})));
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% 
-% %% Compare speeds of pre-calculation versus post-calculation versus a fast variant
-% figNum = 80003;
-% fprintf(1,'Figure: %.0f: FAST mode comparisons\n',figNum);
-% figure(figNum);
-% close(figNum);
-% 
-% dataSetNumber = 9;
-% 
-% % Load some test data 
-% tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber);
-% 
-% start_definition = [10 3 0 0]; % Radius 10, 3 points must pass near [0,0]
-% end_definition = [30 3 0 -60]; % Radius 30, 3 points must pass near [0,-60]
-% excursion_definition = []; % empty
-% 
-% 
-% Niterations = 50;
-% 
-% % Do calculation without pre-calculation
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [cell_array_of_lap_indices, ...
-%         cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%         fcn_DEMImport_scrapePASDA(...
-%         tempXYdata,...
-%         start_definition,...
-%         end_definition,...
-%         excursion_definition,...
-%         ([]));
-% end
-% slow_method = toc;
-% 
-% % Do calculation with pre-calculation, FAST_MODE on
-% tic;
-% for ith_test = 1:Niterations
-%     % Call the function
-%     [cell_array_of_lap_indices, ...
-%         cell_array_of_entry_indices, cell_array_of_exit_indices] = ...
-%         fcn_DEMImport_scrapePASDA(...
-%         tempXYdata,...
-%         start_definition,...
-%         end_definition,...
-%         excursion_definition,...
-%         (-1));
-% end
-% fast_method = toc;
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
-% 
-% % Plot results as bar chart
-% figure(373737);
-% clf;
-% hold on;
-% 
-% X = categorical({'Normal mode','Fast mode'});
-% X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
-% Y = [slow_method fast_method ]*1000/Niterations;
-% bar(X,Y)
-% ylabel('Execution time (Milliseconds)')
-% 
-% 
-% % Make sure plot did NOT open up
-% figHandles = get(groot, 'Children');
-% assert(~any(figHandles==figNum));
 
 
 %% BUG cases
@@ -424,73 +205,21 @@ end
 %
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-% 
-% function INTERNAL_plot_results(tempXYdata,cell_array_of_entry_indices,cell_array_of_lap_indices,cell_array_of_exit_indices,figNum)
-% figure(figNum);
-% clf
-% 
-% % Make first subplot
-% subplot(1,3,1);  
-% axis square
-% hold on;
-% title('Laps');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_lap_indices)
-%     plot(tempXYdata(cell_array_of_lap_indices{ith_lap},1),tempXYdata(cell_array_of_lap_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp1 = axis;
-% 
-% % Make second subplot
-% subplot(1,3,2);  
-% axis square
-% hold on;
-% title('Entry');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_entry_indices)
-%     plot(tempXYdata(cell_array_of_entry_indices{ith_lap},1),tempXYdata(cell_array_of_entry_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp2 = axis;
-% 
-% % Make third subplot
-% subplot(1,3,3);  
-% axis square
-% hold on;
-% title('Exit');
-% legend_text = {};
-% 
-% for ith_lap = 1:length(cell_array_of_exit_indices)
-%     plot(tempXYdata(cell_array_of_exit_indices{ith_lap},1),tempXYdata(cell_array_of_exit_indices{ith_lap},2),'.-','Linewidth',3);
-%     legend_text = [legend_text, sprintf('Lap %d',ith_lap)]; %#ok<AGROW>    
-% end
-% h_legend = legend(legend_text);
-% set(h_legend,'AutoUpdate','off');
-% temp3 = axis;
-% 
-% % Set all axes to same value, maximum range
-% max_axis = max([temp1; temp2; temp3]);
-% min_axis = min([temp1; temp2; temp3]);
-% good_axis = [min_axis(1) max_axis(2) min_axis(3) max_axis(4)];
-% subplot(1,3,1); axis(good_axis);
-% subplot(1,3,2); axis(good_axis);
-% subplot(1,3,3); axis(good_axis);
-% 
-% 
-% end
-% 
-% %% fcn_INTERNAL_loadExampleData
-% function tempXYdata = fcn_INTERNAL_loadExampleData(dataSetNumber)
-% % Call the function to fill in an array of "path" type
-% laps_array = fcn_Laps_fillSampleLaps(-1);
-% 
-% 
-% % Use the last data
-% tempXYdata = laps_array{dataSetNumber};
-% end % Ends fcn_INTERNAL_loadExampleData
+
+%% fcn_INTERNAL_fillSampleSite
+function testFolder = fcn_INTERNAL_fillSampleSite
+% Saves pages like those of the PASDA website into a new temporary folder: two
+% folders, each with one file
+testFolder = tempname;
+pages = { ...
+    'download/',         '<dir> <A HREF="/download/countyA/">countyA</A><br> 6/15/2017  5:37 PM        <dir> <A HREF="/download/countyB/">countyB</A>'; ...
+    'download/countyA/', '1234 <A HREF="/download/countyA/one.zip">one.zip</A>'; ...
+    'download/countyB/', '5678 <A HREF="/download/countyB/two.zip">two.zip</A>'};
+for ith_page = 1:size(pages,1)
+    thisFolder = fullfile(testFolder,pages{ith_page,1});
+    mkdir(thisFolder);
+    fileID = fopen(fullfile(thisFolder,'index.html'),'w');
+    fprintf(fileID,'<html><body><pre><A HREF="/">[To Parent Directory]</A><br><br> 6/15/2017  4:05 AM        %s<br></pre></body></html>', pages{ith_page,2});
+    fclose(fileID);
+end
+end % Ends fcn_INTERNAL_fillSampleSite

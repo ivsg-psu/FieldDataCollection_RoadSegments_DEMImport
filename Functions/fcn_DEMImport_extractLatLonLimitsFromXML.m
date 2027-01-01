@@ -1,10 +1,15 @@
-function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XMLfileName, varargin)
+function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XMLfileName, figNum, options)
 % fcn_DEMImport_extractLatLonLimitsFromXML  extracts the latitude and
 % longitude limits from the XML file listing of a DEM.
 %
 % FORMAT:
 %
 %      [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XMLfileName,(figNum));
+%
+%      The optional inputs can also be given by name, in any order:
+%      FigNum
+%      Example: fcn_DEMImport_extractLatLonLimitsFromXML(...
+%          XMLfileName, FigNum=5)
 %
 % INPUTS:
 %
@@ -23,11 +28,12 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XML
 %      by [lat_low lat_high lon_low lon_high]
 %
 %      limitsFt - the ft limits of the DEM as given
-%      by [ west_ft east_ft south_ft north_ft]
+%      by [south_ft north_ft west_ft east_ft]
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_plotRoad_plotLL
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -36,6 +42,8 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XML
 %
 % This function was written on 2026_03_21 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -46,24 +54,53 @@ function [limitsLatLon, limitsFt] = fcn_DEMImport_extractLatLonLimitsFromXML(XML
 % 2026_04_03 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_extractLatLonLimitsFromXML
 %   % * Added limitsFt output
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Moved to IVSG template v1.10: plotting names its axes or figure
+% - In fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Corrected the header: the order of the feet limits
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_extractLatLonLimitsFromXML
+%   % * Fixed bug where a file that does not exist stopped with an error about
+%   %   % a variable; now a warning names the file, and the limits are NaN (B006)
+%   % * Fixed bug where the work file tempXML.xml was left in the current
+%   %   % folder; it is now in the temporary folder, and removed (B007)
+%   % * Fixed bug where an XML file of an unknown kind stopped the function if
+%   %   % the current folder has no XMLsWithProblems folder (B007)
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_03_21 by Sean Brennan, sbrennan@psu.edu
-% - (fill in items here)
+% - (add items here)
 
+arguments
+    XMLfileName
+    figNum = []
+    options.FigNum = []
+end
 
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["FigNum"];
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 2; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
-    flag_check_inputs = 0; % Flag to perform input checking
+    flag_check_inputs = 0; %#ok<NASGU> % Flag to perform input checking
     flag_max_speed = 1;
 else
     % Check to see if we are externally setting debug mode to be "on"
@@ -76,8 +113,6 @@ else
         flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
     end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
@@ -99,56 +134,15 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if 0==flag_max_speed
-    if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
-
-        % % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
-        % % or more
-        % fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
-    end
-end
-
-
-% % The following area checks for variable argument inputs (varargin)
-% 
-% % Does the user want to specify the end_definition?
-% % Set defaults first:
-% end_zone_definition = start_zone_definition; % Default case
-% flag_end_is_a_point_type = flag_start_is_a_point_type; % Inheret the start case
-% % Check for user input
-% if 3 <= nargin
-%     temp = varargin{1};
-%     if ~isempty(temp)
-%         % Set the end values
-%         [flag_end_is_a_point_type, end_zone_definition] = fcn_Laps_checkZoneType(temp, 'end_definition', -1);
-%     end
-% end
-% 
-% % Does the user want to specify excursion_definition?
-% flag_use_excursion_definition = 0; % Default case
-% flag_excursion_is_a_point_type = 1; % Default case
-% if 4 <= nargin
-%     temp = varargin{2};
-%     if ~isempty(temp)
-%         % Set the excursion values
-%         [flag_excursion_is_a_point_type, excursion_definition] = fcn_Laps_checkZoneType(temp, 'excursion_definition',-1);
-%         flag_use_excursion_definition = 1;
-%     end
-% end
+% No checks: what is wrong with a file is reported where it is read
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp; 
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -201,6 +195,10 @@ Nmethods = length(startOfLLASegmentStrings);
 
 Nfiles = size(XMLfileName,1);
 
+% If no file gives limits, the results stay NaN
+limitsLatLon = nan(1,4);
+limitsFt = nan(1,4);
+
 flagWasFound = false;
 for ith_file = 1:Nfiles
 
@@ -208,7 +206,8 @@ for ith_file = 1:Nfiles
 
 	if ~exist(thisXMLfileName,'file')
 		warning('backtrace','on');
-		warning('Unable to find XML file: %s\n Skipping\n',thisXMLfileName);
+		warning('DEMImport:noXMLfile','Unable to find XML file: %s\n Skipping\n',thisXMLfileName);
+		continue;
 	else
 
 		% Make sure the input file has line feeds (standard XML files are sometimes
@@ -216,12 +215,14 @@ for ith_file = 1:Nfiles
 		info = fcn_INTERNAL_detectCRType(thisXMLfileName);
 
 		if info.nLF==0
-			tempName = fullfile(pwd,'tempXML.xml');
+			% A work file, in the computer's temporary folder
+			tempName = [tempname '.xml'];
 			fcn_INTERNAL_xmlPrettify(thisXMLfileName, tempName);
+			stringArrayOfDEMXMLfile = readlines(tempName);
+			delete(tempName);
 		else
-			tempName = thisXMLfileName;
+			stringArrayOfDEMXMLfile = readlines(thisXMLfileName);
 		end
-		stringArrayOfDEMXMLfile = readlines(tempName);
 		allFlags = false(Nmethods,1);
 		allLimitsLatLon = nan(Nmethods,4);
 		allLimitsFt = nan(Nmethods,4);
@@ -275,15 +276,19 @@ for ith_file = 1:Nfiles
 
 	if ~flagWasFound && Nfiles==1 && ~contains(thisXMLfileName,'XMLsWithProblems')
 		warning('backtrace','on');
-		warning('Unknown XML type detected. Not configured yet for processing. Filename: \n\t%s ... Copying to "XMLsWithProblems" folder.',thisXMLfileName);
+		warning('Unknown XML type detected. Not configured yet for processing. Filename: \n\t%s',thisXMLfileName);
 
-		% Copy to backup location
-		[~,fileOnlyName] = fileparts(thisXMLfileName);
-		prefix = char(datetime('now','Format','yyyyMMddHHmmss'));
-		backupLocation = fullfile(pwd,'XMLsWithProblems',cat(2,'bup_',prefix,'_',fileOnlyName,'.xml'));
-		[status, msg, msgID] = copyfile(thisXMLfileName, backupLocation);
-		if ~status
-			error('Copy failed: %s (%s)', msg, msgID);
+		% Copy to backup location, if MATLAB is in the repo's root folder. In
+		% any other folder there is no place for it, and no reason to stop.
+		if isfolder(fullfile(pwd,'XMLsWithProblems'))
+			fprintf(1,'Copying it to the "XMLsWithProblems" folder.\n');
+			[~,fileOnlyName] = fileparts(thisXMLfileName);
+			prefix = char(datetime('now','Format','yyyyMMddHHmmss'));
+			backupLocation = fullfile(pwd,'XMLsWithProblems',cat(2,'bup_',prefix,'_',fileOnlyName,'.xml'));
+			[status, msg, msgID] = copyfile(thisXMLfileName, backupLocation);
+			if ~status
+				error('Copy failed: %s (%s)', msg, msgID);
+			end
 		end
 
 		limitsLatLon = [nan nan nan nan];
@@ -319,10 +324,11 @@ if flag_do_plots && ~all(isnan(limitsLatLon),'all')
     plotFormat.MarkerSize = 10;
     plotFormat.LineStyle = '-';
     plotFormat.LineWidth = 3;
-    fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
-	geolimits(limitsLatLon(1,1:2), limitsLatLon(1,3:4));
-	currentZoom = get(gca,'ZoomLevel');
-	set(gca,'ZoomLevel',currentZoom-2);
+    h_limits = fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
+	mapAxes = ancestor(h_limits(1),'geoaxes');
+	geolimits(mapAxes, limitsLatLon(1,1:2), limitsLatLon(1,3:4));
+	currentZoom = get(mapAxes,'ZoomLevel');
+	set(mapAxes,'ZoomLevel',currentZoom-2);
 end
 
 if flag_do_debug
@@ -430,7 +436,7 @@ if ~flagLLAWasFound || ~flagFtWasFound
 	end
 end
 
-end % fcn_INTERNAL_extractByStyle
+end % Ends fcn_INTERNAL_extractByStyle
 
 % %% fcn_INTERNAL_tagLinesAfterStartString
 % function flagIsAfterStartOfSegment = fcn_INTERNAL_tagLinesAfterStartString(stringArrayOfDEMXMLfile, foundStartOfSegmentStringIndex, foundEndOfSegmentStringIndex)
@@ -622,9 +628,9 @@ else
 end
 
 info = struct('nCRLF',nCRLF,'nLF',nLF,'nCR',nCR,'totalLines',totalLines,'type',t);
-end
+end % Ends fcn_INTERNAL_detectCRType
 
-%%
+%% fcn_INTERNAL_xmlPrettify
 function fcn_INTERNAL_xmlPrettify(inFile, outFile)
 
 flagBeVerbose = false;
@@ -652,7 +658,7 @@ catch
 end
 
 
-end
+end % Ends fcn_INTERNAL_xmlPrettify
 
 function [firstDigits, secondDigits] = fcn_INTERNAL_extractFtDigitsFromFilename(thisXMLfileName)
 
@@ -689,4 +695,4 @@ if lastCharacter < length(filenamepart2)
 	secondDigits = str2double(secondCharacters);
 end
 
-end
+end % Ends fcn_INTERNAL_extractFtDigitsFromFilename

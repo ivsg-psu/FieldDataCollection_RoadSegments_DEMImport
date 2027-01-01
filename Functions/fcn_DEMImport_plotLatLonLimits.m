@@ -1,9 +1,14 @@
-function h_geoplot = fcn_DEMImport_plotLatLonLimits(limitsLatLon, varargin)
+function h_geoplot = fcn_DEMImport_plotLatLonLimits(limitsLatLon, plotFormat, figNum, options)
 %fcn_DEMImport_plotLatLonLimits   geoplots Latitude and Longitude data with user-defined formatting strings
 %
 % FORMAT:
 %
 %       h_geoplot = fcn_DEMImport_plotLatLonLimits(limitsLatLon, (plotFormat), (figNum))
+%
+%      The optional inputs can also be given by name, in any order:
+%      LineSpec, FigNum
+%      Example: fcn_DEMImport_plotLatLonLimits(...
+%          limitsLatLon, LineSpec='r-', FigNum=5)
 %
 % INPUTS:
 %
@@ -29,11 +34,14 @@ function h_geoplot = fcn_DEMImport_plotLatLonLimits(limitsLatLon, varargin)
 %
 % OUTPUTS:
 %
-%      h_geoplot: the handle to the geoplot result
+%      h_geoplot: the handle of the plotted line, so that it can be changed
+%      afterwards, for example: set(h_geoplot,'LineWidth',5). In fast mode
+%      (figNum of -1) nothing is plotted, and it is empty.
 %
 % DEPENDENCIES:
 %
 %      fcn_plotRoad_plotLL
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -45,28 +53,58 @@ function h_geoplot = fcn_DEMImport_plotLatLonLimits(limitsLatLon, varargin)
 %
 % This function was written on 2026_04_10 by S. Brennan
 % Questions or comments? snb10@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
 % 2026_04_10 by S. Brennan
 % - In fcn_DEMImport_plotLatLonLimits
 %   % * First write of function
-
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_plotLatLonLimits
+%   % * Moved to IVSG template v1.10: plotting names its axes or figure
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_plotLatLonLimits
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_plotLatLonLimits
+%   % * Fixed bug where the output was always 0, not the handle of the plot
+%   %   % (B001)
+%   % * Fixed bug where a figure opened in fast mode (B002)
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
-% 
-% 2026_04_10 by Sean Brennan, sbrennan@psu.edu
+%
+% - (add items here)
+
+arguments
+    limitsLatLon
+    plotFormat = []
+    figNum = []
+    options.LineSpec = []
+    options.FigNum = []
+end
+
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["LineSpec" "FigNum"];
+plotFormat = fcn_DEMImport_pickInput("LineSpec", options.LineSpec, plotFormat, 'k', optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
-flag_max_speed = 0;
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
+flag_max_speed = 0; % The default. This runs code with all error checking
+if isequal(figNum,-1)
     flag_do_debug = 0; % % % % Flag to plot the results for debugging
-    flag_check_inputs = 0; % Flag to perform input checking
+    flag_check_inputs = 0; %#ok<NASGU> % Flag to perform input checking
     flag_max_speed = 1;
 else
     % Check to see if we are externally setting debug mode to be "on"
@@ -80,8 +118,6 @@ else
     end
 end
 
-% flag_do_debug = 1;
-
 if flag_do_debug
     st = dbstack; %#ok<*UNRCH>
     fprintf(1,'STARTING function: %s, in file: %s\n',st(1).name,st(1).file);
@@ -90,7 +126,7 @@ else
     debug_figNum = []; %#ok<NASGU>
 end
 
-%% check input arguments
+%% check input arguments?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____                   _
 %  |_   _|                 | |
@@ -102,47 +138,17 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% No checks: wrong limits or a wrong style are reported by the plot itself
 
-if 0 == flag_max_speed
-    if flag_check_inputs == 1
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
-    end
-end
-
-% Set plotting defaults
-plotFormat = 'k';
-
-% Check to see if user specifies plotFormat?
-if 2 <= nargin
-    input = varargin{1};
-    if ~isempty(input)
-        plotFormat = input;       
-    end
-end
-
-
-% Default is to make a plot - this starts the plotting process
-flag_do_plots = 1;
-figNum = []; % Initialize the figure number to be empty
-if (0==flag_max_speed) && (3<= nargin)
-    temp = varargin{end};
-    if ~isempty(temp)
-        figNum = temp;
-    else % An empty figure number is given by user, so we have to open a new one
-        % create new figure with next default index
-        figNum = figure;
-    end
-end
-
-% Is the figure number still empty? If so, then we need to open a new
-% figure
-if isempty(figNum)
+% Default is to make a plot, since that is what this function is for. In fast
+% mode there is no plot.
+flag_do_plots = (0==flag_max_speed);
+if flag_do_plots && isempty(figNum)
     % create new figure with next default index
     figNum = figure;
 end
 
-%% Write main code for plotting
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -154,7 +160,7 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 % Initialize the output
-h_geoplot = 0;
+h_geoplot = [];
 
 % Reshape matrix so that it makes boxes out of each limit corner
 LLplotDataReshaped = [...
@@ -177,7 +183,7 @@ LLplotData = reshape(temp,2,[])';
 % 	];
 
 
-%% Any debugging?
+%% Plot the results (for debugging)?
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   _____       _
 %  |  __ \     | |
@@ -191,14 +197,15 @@ LLplotData = reshape(temp,2,[])';
 
 if flag_do_plots == 1
 
-	fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
+	h_geoplot = fcn_plotRoad_plotLL(LLplotData, (plotFormat), (figNum));
+	mapAxes = ancestor(h_geoplot(1),'geoaxes');
 
 	minLatLon = min(LLplotData,[],1,'omitmissing');
 	maxLatLong = max(LLplotData,[],1,'omitmissing');
 
-	geolimits([minLatLon(1) maxLatLong(1)], [minLatLon(2) maxLatLong(2)]);
-	currentZoom = get(gca,'ZoomLevel');
-	set(gca,'ZoomLevel',currentZoom-2);
+	geolimits(mapAxes,[minLatLon(1) maxLatLong(1)], [minLatLon(2) maxLatLong(2)]);
+	currentZoom = get(mapAxes,'ZoomLevel');
+	set(mapAxes,'ZoomLevel',currentZoom-2);
 end
 if flag_do_debug
     fprintf(1,'ENDING function: %s, in file: %s\n\n',st(1).name,st(1).file);

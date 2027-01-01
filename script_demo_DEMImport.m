@@ -1,369 +1,213 @@
-
 %% Introduction to and Purpose of the Code
 % This is the explanation of the code that can be found by running
-%
 %       script_demo_DEMImport.m
-%
 % This is a script to demonstrate the functions within the DEMImport code
 % library. This code repo is typically located at:
-%
 %   https://github.com/ivsg-psu/FieldDataCollection_RoadSegments_DEMImport
 %
 % If you have questions or comments, please contact Sean Brennan at
 % sbrennan@psu.edu
 %
-% The purpose of the code is to import Digital Elevation Maps. For
-% Pennsylvania, these are stored at:
+% IVSG template: main demo v1.9 (2026-12-23)
+% IVSG template release: v1.11 (2026-12-28)
+%
+% The purpose of the code is to import Digital Elevation Maps, and to give
+% the elevation of the ground at a list of latitudes and longitudes. For
+% Pennsylvania, the maps are stored at:
 % https://pasda.maps.arcgis.com/apps/webappviewer/index.html?id=f8b951ee77094a81a0a3d6eaa824ebdd
+%
+% This script sets up the repo, then opens a menu of demos (in the
+% DemoScripts folder). It downloads libraries at the first run, but no
+% elevation files.
 
 % REVISION HISTORY:
-% 
+%
+% One line for each change. The full notes are in
+% Documents/Documentation_DEMImport_ReleaseNotes.md.
+%
 % 2026_03_13 by Sean Brennan, sbrennan@psu.edu
-% - In script_demo_DEMImport
-%   % * Created this demo script
-% - In script_test_fcn_DEMImport_ImportDEMsFromPAMAP
-%   % * Wrote the code originally, using breakDataIntoLaps as starter
-% - In fcn_DEMImport_ImportDEMsFromPAMAP
-%   % * Wrote the code originally, using breakDataIntoLaps as starter
+% - First version of the demo and of the import from PAMAP
 %
 % 2026_03_25 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_ImportDEMsFromPAMAP
-%   % * Changed root definition to start at "download" to match, exactly,
-%   %   % pasda website
+% - Folders start at "download", as on the PASDA website
 %
 % 2026_03_31 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_importZipFromURL.m
-%   % * Wrote the code originally, using breakDataIntoLaps as starter
+% - importZipFromURL written
 %
 % 2026_04_02 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_importZipFromURL.m
-%   % * Added estimated completion time as input, actual time as output
-%   % * Added error reporting
+% - importZipFromURL: times and error reports
 %
 % 2026_04_02 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
-%   % * Wrote the code originally, using script_test_scrapeDirectory as starter
-% 
+% - bulkCopyPASDAListingsToLocalDrive written
+%
 % 2026_04_07 by Aneesh Batchu, abb6486@psu.edu
-% - In script_test_DEM_load_plot_interpolate2
-%   % * Wrote this code originally
-% 
+% - First trial script for reading and interpolating a tile
+%
 % 2026_04_07 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_DEM_load_plot_interpolate2
-%   % * Added geoid correction to LLA hand-measured data to show that this
-%   %   % causes the DEM query result to match, exactly, the test track
-%   %   % results
-% 
+% - Heights converted to sea level in the trial script
+%
 % 2026_04_08 by Aneesh Batchu, abb6486@psu.edu
-% - In fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Wrote this code originally
-% - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Wrote this code originally
-% - In fcn_DEMImport_selectEntriesByZipPathStrings
-%   % * Wrote this code originally
-% - In script_test_fcn_DEMImport_selectEntriesByZipPathStrings
-%   % * Wrote this code originally
-% - In fcn_DEMImport_selectEntriesByBoundingBox
-%   % * Wrote this code originally
-% - In script_test_fcn_DEMImport_selectEntriesByBoundingBox
-%   % * Wrote this code originally
-% 
+% - Queries of one tile, and the selection of tiles by name and by area
+%
 % 2026_04_09 by Aneesh Batchu, abb6486@psu.edu
-% - In fcn_DEMImport_assignTilesToQueryPoints
-%   % * Wrote this code originally
-% - In script_test_fcn_DEMImport_assignTilesToQueryPoints
-%   % * Wrote this code originally
-% - In fcn_DEMImport_ensureLocalZipFromPASDAPath
-%   % * Wrote this code originally
-% - In script_test_fcn_DEMImport_ensureLocalZipFromPASDAPath
-%   % * Wrote this code originally
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * Wrote this code originally
-% - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * Wrote this code originally
+% - Tiles matched to points; missing tiles fetched; several tiles at once
 %
 % 2026_04_10 by Sean Brennan, sbrennan@psu.edu
-% - In script_demo_DEMImport
-%   % * Added demos showing how to do a series of queries using function
-%   %   % calls
-%   % * Added GPS library install
-%   % * Added plotting of test track
-%   % * Minor fixed throughout to prep for release
-% - In fcn_DEMImport_extractLatLonLimitsFromLASPRJ
-%   % * Fixed bug where outputs not filled
-% - In fcn_DEMImport_extractLimitsFromZipFile
-%   % * Functionalized plotting using call to fcn_DEMImport_plotLatLonLimits
-% - In script_test_fcn_DEMImport_extractLatLonLimitsFromLASPRJ
-%   % * Improved output checking to handle limitsFt
-% - In script_test_fcn_DEMImport_plotLatLonLimits
-%   % * Wrote this code originally
-% - In fcn_DEMImport_plotLatLonLimits
-%   % * First write of function
-% - In script_test_fcn_DEMImport_selectEntriesByZipPathStrings
-%   % * Improved case testing
-% - In fcn_DEMImport_selectEntriesByZipPathStrings
-%   % * Added plotting output using fcn_DEMImport_plotLatLonLimits
-% - In script_test_fcn_DEMImport_selectEntriesByBoundingBox
-%   % * Improved case testing
-% - In fcn_DEMImport_selectEntriesByBoundingBox
-%   % * Added plotting output using fcn_DEMImport_plotLatLonLimits
-% - In fcn_DEMImport_assignTilesToQueryPoints
-%   % * Modified input checking to allow mixed inputs for
-%   %   % overlappingLatLonLimits 
-% - In fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Fixed bug where reference_latitude, etc were not defined inside
-%   %   % plotting function
-% - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Cleaned up test scripts
-% - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * Cleaned up test scripts
-% - In fcn_DEMImport_importZipFromURL.m
-%   % Renamed from fcn_DEMImport_ImportZipFromURL.m
-% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
-%   % * Moved fcn_INTERNAL_timeStringFromSeconds into DebugTools
-%
-% (new release)
+% - Series of queries, plots of tile limits, GPS library; many fixes
 %
 % 2026_04_13 by Sean Brennan, sbrennan@psu.edu
-% - In script_demo_DEMImport
-%   % * Added PennDOT network query example
-%   % * Added PennDOT network info into Data folder
-% - In script_test_fcn_DEMImport_selectEntriesByZipPathStrings
-%   % * Added North or South testing case
-% - In script_test_fcn_DEMImport_queryElevations
-%   % * Wrote the code originally
-% - In fcn_DEMImport_queryElevations
-%   % * Wrote the code originally
-% - In fcn_DEMImport_selectEntriesByZipPathStrings
-%   % * Added ability to handle ' or ' string options
-% 
+% - queryElevations written; PennDOT road points added
+%
 % 2026_04_13 by Aneesh Batchu, abb6486@psu.edu
-% - In script_test_fcn_DEMImport_queryElevations
-%   % * Added a some DEMO and TEST cases
-% - In fcn_DEMImport_queryElevations
-%   % * Modified the instructions of the inputs
-% - In fcn_DEMImport_querySingleTile
-%   % * Added a helper function fcn_INTERNAL_determineProjectedCRS to
-%   %   % determine projected CRS (coordinate reference system) for a PASDA DEM
-%   %   % tile.
+% - More cases for queryElevations; map projection found by function
 %
 % 2026_04_15 by Sean Brennan, sbrennan@psu.edu
-%  - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
-%    % * Added a test case to specify localRootFolder
-%  - In script_test_fcn_DEMImport_queryElevations
-%    % * Added a test case to specify localRootFolder
-% - In fcn_DEMImport_queryElevations
-%   % * Fixed bug where input arguments were not being passed in correctly
+% - Test cases with a chosen root folder
 %
 % 2026_04_16 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * Fixed bug where input arguments are not imported if user specifies
-%   %   % fast mode and where input argument count number was wrong
-% - In fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Improved function naming to separate out CRS calculations more
-%   %   % clearly
-%   % * Added fcn_INTERNAL_determineProjectedCRSfromFileName to catch cases
-%   %   % where CRS is corrupted (see test case 1)
-%   % * Fixed output plotting to avoid connecting dots on queries
-%   % * Removed unnecessary for-loop processing each point 
-%   %   % individually instead of as a vector (VERY slow)
-% 
+% - Faster queries of one tile; fast-mode inputs fixed
+%
 % 2026_04_16 by Aneesh Batchu, abb6486@psu.edu
-% - In fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Added an option input to take queryMode as an input to extrpolate
-%   %   % the queryPoints on the LatLonLimits of the DEM tile. 
-% - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Added a test case to demonstrate EXTRAPOLATE query mode (20003).
-%   %   %Fixes the following bugs:
-% - In fcn_DEMImport_queryElevationsFromSingleTile
-%   % * The code is reporting that some queries, which are inside the
-%   %   % bounding box, are not actually valid. This is a bug. See PennDOT
-%   %   % demo case 10004 in script_test_fcn_DEMImport_queryElevations
-% - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Created "TEST Case: Query tile with points near edges (bug case)"
-%   %   % This is case 20002.
-%   %   % This illustrates the error above using the tile for the test
-%   %   % track. Need to fix this.
-% 
+% - Option to extrapolate at the edge of a tile
+%
 % 2026_04_17 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Separated inclusion validity checking for interpolate versus
-%   % extrapolate settings, so that warnings are not constantly thrown for
-%   % extrapolate cases.
-% - In script_test_fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Fixed minor error in assertion so script would complete correctly
-% - In fcn_DEMImport_extractLimitsFromZipFile
-%   % * Added special case handling where zip file may be corrupt
-% - In script_test_fcn_DEMImport_extractLimitsFromZipFile
-%   % * Added test case for DEM imports where fields are missing. See Test
-%   %   % case 20003
-% - In script_test_fcn_DEMImport_importZipFromURL
-%   % * Added expectedBytes input
-% - In fcn_DEMImport_importZipFromURL
-%   % * Added expectedBytes input
-%   % * Added skip of files if they exist and have expected bytes
-% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
-%   % * Updated call to fcn_DEMImport_importZipFromURL for new format
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * Fixed queryMode in call to
-%   %   % fcn_DEMImport_queryElevationsFromSingleTile 
+% - Edge checks, damaged zip files, skipping of complete files
 %
 % 2026_04_20 by Sean Brennan, sbrennan@psu.edu
-%  - In script_test_fcn_DEMImport_queryElevations
-%    % * Fixed bug with variable loading not working
+% - Loading in the test of queryElevations fixed
 %
 % 2026_04_22 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * Supressed printing if figNum is empty
-%   % * Supressed disp of results if figNum is given
-% - In fcn_DEMImport_queryElevationsFromSingleTile
-%   % * Shut off printing if data outside of DEM bounds, except in debug
-%   %   % mode
+% - Less printing
 %
-% (new release)
+% (GitHub release DEMImport_v2025_04_22, published on 2026-04-22)
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Wrong elevations fixed, no unasked downloads, template v1.10, three demos
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Template v1.11: a fourth demo, laserScan; test scripts in the template's
+%   % layout; these notes moved to the release-notes file
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - Ten bugs fixed, checked on real PASDA files
+% - No full drive needed: shared folder, a question before downloads
+% - All functions take their optional inputs by name too; a margin for
+%   % selectEntriesByBoundingBox; heights at bridges stated as a limit
+%
+% (GitHub release DEMImport_2027_01_01)
 
 % TO-DO:
 %
-% 2026_04_10 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_assignTilesToQueryPoints
-%   % * Need to be able to handle cases where the input,
-%   overlappingLatLonLimits, may be empty. This happens when the user might
-%   do a query over a location where there is no limit definition files.
-%
-% 2026_04_13 by Sean Brennan, sbrennan@psu.edu
-% - In script_test_fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * The test script is not in standard form (variable type, then size,
-%   %   % then values). Need to fix this.
-% - In fcn_DEMImport_selectEntriesByBoundingBox
-%   % * Need to rename the input and output variables for better clarity.
-%   %   % For example, user does not know what "matching" means in
-%   %   % matchingLatLonLimits. Why is this different than LatLonLimits?
-%   %   % Comments in header also do not explain inputs/outputs very well
-%   % * Need to rename outputs as well - current names are confusing
-%   % * Need to allow user to input margin of search, with a good
-%   %   % suggestion. Margin should be at least he size of the DEM box width in
-%   %   % the PASDA data
-%
-% 2026_04_15 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * If user selects 'first' as method, it still seems to loop through
-%   %   % ALL the DEM files, which can be VERY slow. Needs to only use first
-%   %   % valid DEM and then stop looping
-%
-% 2026_04_22 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * Need some type of graphical output, not print statements
+% - (add items here) Ideas for later are in README.md, "Future work"
 
 
 %% Make sure we are running out of root directory
-st = dbstack; 
+st = dbstack;
 thisFile = which(st(1).file);
-[filepath,name,ext] = fileparts(thisFile);
+[filepath,~,~] = fileparts(thisFile);
+repoSettings.StartFolder = pwd; % where MATLAB was, before the cd: the bootstrap says so if it differs
 cd(filepath);
 
-%%% START OF STANDARD INSTALLER CODE %%%%%%%%%
 
-%% Clear paths and folders, if needed
-if 1==1
-    clear flag_DEMImport_Folders_Initialized
-end
+%% Settings for this repo (EDIT HERE)
+% Everything a repo changes is in this section. The bootstrap block at the
+% end of this file reads these settings; it must not be edited.
 
-if 1==0
-    fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
-end
+% Short name of this repo, as used in function names (fcn_DEMImport_...)
+% and in its environment flags (MATLABFLAG_DEMIMPORT_...). The bootstrap
+% sets the two flags every function reads,
+% MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS and
+% MATLABFLAG_DEMIMPORT_FLAG_DO_DEBUG, from this name. (They are spelled
+% out here because fcn_DebugTools_testRepoForRelease looks for them as
+% text; replace DEMIMPORT in both with the new repo's name, upper case.)
+repoSettings.RepoShortName = 'DEMImport';
 
-if 1==0
-    % Resets all paths to factory default
-    restoredefaultpath;
-end
+% The MATLAB release this code is tested on. Users on another release are
+% warned at install.
+repoSettings.ExpectedRelease = '2025b';
 
-%% Install dependencies
-% Define a universal resource locator (URL) pointing to the repos of
-% dependencies to install. Note that DebugTools is always installed
-% automatically, first, even if not listed:
-clear dependencyURLs dependencySubfolders
-ith_repo = 0;
+% Folders of this repo to add to the MATLAB path
+repoSettings.ProjectFolders = {'Functions','Data','DemoScripts'};
 
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
+% Class repos only: set to true to create the Submissions and StudentWork
+% folders. Folders go on the path only if listed in ProjectFolders above
+% (for example 'Assignments' or 'Submissions')
+repoSettings.FlagClassRepo = false;
 
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_PathTools_GetUserInputPath';
-dependencySubfolders{ith_repo} = {''};
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_VisualizingFieldData_PlotRoad';
-dependencySubfolders{ith_repo} = {'Functions','Data'};
-
-ith_repo = ith_repo+1;
-dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/FieldDataCollection_GPSRelatedCodes_GPSClass';
-dependencySubfolders{ith_repo} = {'Functions'};
-
-% ith_repo = ith_repo+1;
-% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_GeomTools_GeomClassLibrary';
-% dependencySubfolders{ith_repo} = {'Functions','Data'};
-
-% ith_repo = ith_repo+1;
-% dependencyURLs{ith_repo} = 'https://github.com/ivsg-psu/PathPlanning_MapTools_MapGenClassLibrary';
-% dependencySubfolders{ith_repo} = {'Functions','testFixtures','GridMapGen'};
+% Dependencies: the GitHub repos this repo needs are listed in the file
+% dependencies.json at the repo root, not here (see README.md,
+% "Dependencies", for its format).
 
 
+%% Settings for installed libraries (EDIT HERE)
+% The map plots of this repo use the values below.
 
-%% Do we need to set up the work space?
-if ~exist('flag_DEMImport_Folders_Initialized','var')
-    
-    % Clear prior global variable flags
-    clear global FLAG_*
-
-    % Navigate to the Installer directory
-    currentFolder = pwd;
-    cd('Installer');
-    % Create a function handle
-    func_handle = @fcn_DebugTools_autoInstallRepos;
-
-    % Return to the original directory
-    cd(currentFolder);
-
-    % Call the function to do the install
-    func_handle(dependencyURLs, dependencySubfolders, (0), (-1));
-
-    % Add this function's folders to the path
-    this_project_folders = {...
-        'Functions','Data','LargeData'};
-    fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
-
-    flag_DEMImport_Folders_Initialized = 1;
-end
-
-%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
-
-%% Set environment flags for input checking in Laps library
-% These are values to set if we want to check inputs or do debugging
-setenv('MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS','1');
-setenv('MATLABFLAG_DEMIMPORT_FLAG_DO_DEBUG','0');
-
-%% Set environment flags that define the ENU origin
-% This sets the "center" of the ENU coordinate system for all plotting
-% functions
-% Location for Test Track base station
+% PlotRoad: the "center" of the ENU coordinate system for all plotting
+% functions (here, the Test Track base station)
 setenv('MATLABFLAG_PLOTROAD_REFERENCE_LATITUDE','40.86368573');
 setenv('MATLABFLAG_PLOTROAD_REFERENCE_LONGITUDE','-77.83592832');
 setenv('MATLABFLAG_PLOTROAD_REFERENCE_ALTITUDE','344.189');
 
-
-%% Set environment flags for plotting
-% These are values to set if we are forcing image alignment via Lat and Lon
-% shifting, when doing geoplot. This is added because the geoplot images
-% are very, very slightly off at the test track, which is confusing when
-% plotting data
+% PlotRoad: shifts in latitude and longitude that align MATLAB's geoplot
+% images with true positions (the images are very slightly off at the
+% Test Track)
 setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LAT','-0.0000008');
 setenv('MATLABFLAG_PLOTROAD_ALIGNMATLABLLAPLOTTINGIMAGES_LON','0.0000054');
 
-%% Check if repo is ready for release
+
+%% Setting for downloads of elevation files (EDIT HERE)
+% Elevation files come from the PASDA website, about 22 MB per tile.
+% With '0', a query that needs a tile that is not on this computer names it and
+% asks before it downloads it into the LargeData folder. Set to '1' to
+% download without being asked. The demos need no downloads.
+setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS','0');
+
+% A folder shared by a team can hold files for everyone. If you have one,
+% uncomment the line and give its path on this computer (see
+% Documents/Documentation_DEMImport_testFiles.md)
+% setenv('MATLABFLAG_DEMIMPORT_SHARED_FOLDER','C:\path\of\the\shared\folder');
+
+
+%% START OF STANDARD INSTALLER CODE %%%%%%%%%
+% Only the two flag names below carry the repo's short name; replace
+% "DEMImport" in both when starting a new repo.
+
+%%% Clear paths and folders, if needed
+if 1==1
+	clear flag_DEMImport_Folders_Initialized
+end
+
 if 1==0
+	fcn_INTERNAL_clearUtilitiesFromPathAndFolders;
+end
+
+if 1==0
+	% Resets all paths to factory default
+	restoredefaultpath;
+end
+
+
+% Do we need to set up the work space?
+if ~exist('flag_DEMImport_Folders_Initialized','var') || 0==flag_DEMImport_Folders_Initialized
+	fcn_INTERNAL_setupWorkspace(repoSettings);
+	flag_DEMImport_Folders_Initialized = 1;
+else
+	fprintf(1,'Skipping installs as it appears this was completed previously in this session.\n');
+end
+
+%%%% END OF STANDARD INSTALLER CODE %%%%%%%%%
+
+
+%% Check if repo is ready for release
+% Slow: runs every test script in the repo. Use before a release only. It
+% needs DebugTools, which a repo with an empty dependency list does not
+% install: it is installed here first, only for this check.
+if 1==0
+	if ~exist('fcn_DebugTools_testRepoForRelease','file')
+		fcn_INTERNAL_installLibraries({}, {});
+	end
 	figNum = 999999;
-	repoShortName = '_DEMImport_';
+	repoShortName = ['_' repoSettings.RepoShortName '_'];
 	fcn_DebugTools_testRepoForRelease(repoShortName, (figNum));
 end
 
@@ -383,474 +227,52 @@ end
 
 disp('Welcome to the demo code for the DEMImport library!')
 
-%% DEMO case: scrape PASDA directory (takes about 30 minutes)
-% This pulls everything from 'https://www.pasda.psu.edu/download/'
+%% The demo menu
+% A menu, in its own figure, of the demos in the DemoScripts folder
+% (fcn_DEMImport_demoMenu, in Functions): click a demo, or type its
+% number. Each says about how long it takes. Each demo is one script that
+% plays its work as panels in one figure, named with the demo's number
+% (rules: Documents/Documentation_Templates_DemoScripts.md in the Templates repo). The menu runs
+% it in the base workspace, so its results are there afterward, then
+% prints the one line that runs it outside the menu, so it can be copied.
+% Enter runs the next demo not yet shown; "Play all" runs every demo not
+% yet shown; "Start over" clears the "shown" marks; "Close" (or q) closes
+% the menu. The menu remembers which demos were shown in
+% Data/answersSoFar_DEMImport_demo.mat (git-ignored). It needs a person,
+% so it is skipped when MATLAB was started with -batch, unless a test
+% gives it answers in advance (see below).
 
-figNum = 10001;
-titleString = sprintf('DEMO case: scrape PASDA directory (takes about 30 minutes)');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
+% EDIT HERE: false skips the menu (for example, to only install)
+flagShowDemoMenu = true;
 
-if 1==0
-    if ~exist('scrapeDirectoryResultPASDA','var')
-    	saveFileName = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
-    	if exist(saveFileName,'file')
-    		load(saveFileName,'scrapeDirectoryResultPASDA');
-    	else
-    		warning('backtrace','on')
-            warning(['Unable to find load file for directory scrape: %s. ' ...
-                'Need to rebuild this - this takes a LONG time (an hour). User must MANUALLY uncomment to proceed.'],saveFileName);
-            if 1==0
-                % Call the function to build the data file scrapeDirectoryResultPASDA.mat
-            	fcn_DEMImport_scrapePASDA(-1)
-            else
-                error('Need to uncomment to proceed!');
-            end
-    	end
-    end
-end
+% EDIT HERE: the demos, one row each: the script's name (in DemoScripts),
+% its title, and about how long it takes. This is the only list of demos.
+demoList = {
+	'script_demo_DEMImport_queryElevation', 'Get the elevation at points on the test track', 'about 25 s';
+	'script_demo_DEMImport_findTiles',      'Find the file that holds the ground under a point', 'about 25 s';
+	'script_demo_DEMImport_tileEdge',       'Get an elevation at the very edge of a tile', 'about 25 s';
+	'script_demo_DEMImport_laserScan',      'Color a laser scan so that the road stands out', 'about 25 s';
+	};
 
-%% DEMO case: load pamap (9 TB - takes about 4 days)
-figNum = 10002;
-titleString = sprintf('DEMO case: load pamap (9 TB - takes about 4 days)');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
-
-if ~exist('scrapeDirectoryResultPASDA','var')
-	saveFileName = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
-	if exist(saveFileName,'file')
-		load(saveFileName,'scrapeDirectoryResultPASDA');
+if flagShowDemoMenu
+	% Under matlab -batch no one can click, so the menu is skipped, unless
+	% a test has given the answers in MATLABFLAG_DEMIMPORT_DEMO_MENU_RESPONSES
+	% (for example '3|q': run demo 3, then close; '' between two bars is
+	% Enter). Answers given that way never read or write the memory file,
+	% so a test leaves a person's marks as they were.
+	menuResponses = getenv('MATLABFLAG_DEMIMPORT_DEMO_MENU_RESPONSES');
+	if batchStartupOptionUsed && isempty(menuResponses)
+		fprintf(1,'The demo menu is skipped: MATLAB was started with -batch, so no one can answer it.\n');
 	else
-		error('Unable to find load file for directory scrape: %s',saveFileName);
-	end
-end
-
-dataStringToExtract = 'pamap';
-
-warning('This function takes DAYS to run and requires an external attached drive with at least 10 TB of free space! You must manually edit this code to FORCE the operation to occur.')
-if 1==0
-	% Call the function
-	fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResultPASDA, dataStringToExtract, -1)
-end
-
-%% DEMO case: load 38002090PAN_dem.zip directly from the PASDA website
-figNum = 10003;
-titleString = sprintf('DEMO case: load 38002090PAN_dem.zip directly from the PASDA website');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-% figure(figNum); clf;
-
-URLtoImport = 'https://www.pasda.psu.edu/download/pamap/pamap_lidar/cycle1/DEM/North/2007/30000000/38002090PAN_dem.zip';
-estimatedBytesPerSecond = [];
-
-% Call the function
-fcn_DEMImport_importZipFromURL.m(URLtoImport, (estimatedBytesPerSecond), (figNum));
-
-%% DEMO: process ALL data scraped under pamap_lidar folder
-% This cycles through all downloaded data and builds a database of "limits"
-% in latlong and in "foot" or ft coordinates (which are used by PASDA). To
-% do this, it finds EVERY zip file, unzips it, scans the results for XML
-% files, scrapes the XML files to determine if LLA limits and/or Ft limits
-% are specified in the XML. For XML files that "fail" to be scanned, it
-% puts the results into "XMLsWithProblems" folder.
-% This process takes about 8 to 12 hours to complete.
-
-figNum = 10004;
-titleString = sprintf('DEMO case: process ALL data scraped under pamap_lidar folder');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
-
-% Change this folder to match the one on the external drive
-rootPathName = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\pamap_lidar\';
-
-finalLimitsFileName = fullfile(pwd,'Data','latlonLimits_pamap_lidar.mat');
-
-if exist(finalLimitsFileName,'file')
-    load(finalLimitsFileName, 'LatLonLimits', 'zipPaths', 'FtLimits');
-
-    % If file gets corrupted, it should be the same as this 
-    if 1==0
-        sourceLimitsFileName = fullfile(rootPathName,'latlonLimitsThisBranch.mat');
-        load(sourceLimitsFileName, 'LatLonLimits', 'zipPaths', 'FtLimits');
-        LatLonLimits(contains(zipPaths,'2006\30000000\32001260PAS_dem.zip'),:)
-        LatLonLimits(contains(zipPaths,'2006\30000000\32001260PAS_dem.zip'),1:2)= [40.156390500000001  40.184612999999999];
-        LatLonLimits(contains(zipPaths,'2006\30000000\32001260PAS_dem.zip'),:)
-        save(finalLimitsFileName, 'LatLonLimits', 'zipPaths', 'FtLimits');
-    end
-
-else
-
-    fcn_plotRoad_plotLL([],[],figNum);
-    set(gca,'MapCenter',[41.2545 -78.0122], 'ZoomLevel', 6.875); % Entire state
-
-
-    % Flag is set to 1 to FORCE all files to be scanned, ignoring existing load
-    % files
-    flagIgnoreLoadFiles = 1;
-
-    warning('This function takes roughly 8 HOURS to run and requires an external attached drive with roughly 10 TB of PASDA data downloaded (see previous steps). You must manually edit this code to FORCE the operation to occur.')
-    if 1==1
-    	% Call the function
-    	[LatLonLimits, zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles(rootPathName, (flagIgnoreLoadFiles), (figNum));
-        % sourceLimitsFileName = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\pamap_lidar\';
-
-        % FIX BUG IN PASDA data!
-        LatLonLimits(contains(zipPaths,'2006\30000000\32001260PAS_dem.zip'),1:2)= [40.156390500000001  40.184612999999999];
-
-        % Save results
-        save(finalLimitsFileName, 'LatLonLimits', 'zipPaths', 'FtLimits');
-    end
-end
-%% DEMO: show how to pull out zip locations
-figNum = 10005;
-titleString = sprintf('DEMO case: show how to pull out zip locations');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
-
-
-% After the data is scraped, query it. 
-pamap_lidar_limitsFile = fullfile(pwd,'Data','latlonLimits_pamap_lidar.mat');
-
-
-if 1==0
-	% Do dumb load
-	load(pamap_lidar_limitsFile);
-else
-	% Do smart load, one variable at a time with warnings
-
-	matlabFileObject = matfile(pamap_lidar_limitsFile);        % returns matlab.io.MatFile object
-	vars = who(matlabFileObject);             % variable names in the file (no full load)
-	expectedVariables = {'FtLimits', 'LatLonLimits', 'zipPaths'};
-
-	for ith_expectedVariable = 1:length(expectedVariables)
-		thisExpectedVariable = expectedVariables{ith_expectedVariable};
-		% Read a variable only if it exists
-		if ismember(thisExpectedVariable, vars)
-			% loads only that variable/part
-			commandString = sprintf('%s = matlabFileObject.(thisExpectedVariable);',thisExpectedVariable);
-			eval(commandString);
+		if isempty(menuResponses)
+			menuMemoryFile = fullfile(filepath, 'Data', 'answersSoFar_DEMImport_demo.mat');
 		else
-			warning('Variable %s not found in the limits file: %s.', thisExpectedVariable, pamap_lidar_limitsFile);
+			menuMemoryFile = '';
 		end
+		fcn_DEMImport_demoMenu(demoList, MenuTitle=sprintf('%s demos', repoSettings.RepoShortName), ...
+			MemoryFile=menuMemoryFile, Responses=menuResponses);
 	end
 end
-
-kFtLimits = round(FtLimits./[100 100 1000 1000]);
-pamap_lidar_table = table(LatLonLimits,kFtLimits,zipPaths);
-
-% queryLatLon = [40.7142 -78.38];
-
-reference_latitude = 40.86368573;
-reference_longitude = -77.83592832;
-
-% queryLatLon = [reference_latitude reference_longitude];
-
-queryLatLon = [40.7142 -78.38];
-
-flagOfPossibleDataSources = LatLonLimits(:,1)<=queryLatLon(1,1) & LatLonLimits(:,2)>queryLatLon(1,1) & LatLonLimits(:,3)<=queryLatLon(1,2) & LatLonLimits(:,4)>queryLatLon(1,2);
-
-
-pathsToFilesContainingHeightData = zipPaths(flagOfPossibleDataSources);
-fprintf(1,'\n\n Here are all the files (DEMs, Breaklines, Contours, etc.) that contain the above query location:\n');
-disp(pathsToFilesContainingHeightData);
-
-% Show how to do a sub-query
-flagsPathsToDEMs = contains(pathsToFilesContainingHeightData,'\DEM\');
-pathsToDEMs = pathsToFilesContainingHeightData(flagsPathsToDEMs);
-fprintf(1,'\n\n Here are the DEMs that contain the above query location:\n');
-disp(pathsToDEMs);
-
-%% DEMO: Show how to do a series of queries using function calls
-figNum = 10006;
-titleString = sprintf('DEMO case:  Show how to do a series of queries using function calls');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
-
-%%%%%%%%%%
-% Load LatLonLimits and zipPaths (INPUTS)
-pamap_lidar_limitsFile = fullfile(pwd,'Data','latlonLimits_pamap_lidar.mat');
-
-
-if 1==0
-	% Do dumb load
-	load(pamap_lidar_limitsFile);
-else
-	% Do smart load, one variable at a time with warnings
-
-	matlabFileObject = matfile(pamap_lidar_limitsFile);        % returns matlab.io.MatFile object
-	vars = who(matlabFileObject);             % variable names in the file (no full load)
-	expectedVariables = {'LatLonLimits', 'zipPaths'};
-
-	for ith_expectedVariable = 1:length(expectedVariables)
-		thisExpectedVariable = expectedVariables{ith_expectedVariable};
-		% Read a variable only if it exists
-		if ismember(thisExpectedVariable, vars)
-			% loads only that variable/part
-			commandString = sprintf('%s = matlabFileObject.(thisExpectedVariable);',thisExpectedVariable);
-			eval(commandString);
-		else
-			warning('Variable %s not found in the limits file: %s.', thisExpectedVariable, pamap_lidar_limitsFile);
-		end
-	end
-end
-
-% INPUT
-requiredStrings = {'\DEM\', '\North\'}; 
-
-%%%%%%%%%%
-% Call the function to limit by strings
-[matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ... 
-    fcn_DEMImport_selectEntriesByZipPathStrings(requiredStrings, LatLonLimits, zipPaths, (figNum));
-
-queryBoundingBox = [40 41  -78 -77];
-
-%%%%%%%%%%
-% Call the function to limit by bounding box
-[overlappingLatLonLimits, overlappingZipPaths, overlapEntriesFlags] = ...
-      fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, matchingLatLonLimits, matchingZipPaths, (figNum));
-
-%%%%%%%%%%
-% Assign DEM tiles to each query point
-% Define query points
-mins = [40.77 -77.9];
-maxs = [40.9 -77.78];
-Nrows = 100;
-rng(1);
-LLAdata = fcn_INTERNAL_generateRandomInRange(mins,maxs,Nrows);
-[matchingTileIndexMatrix, pointTileLogicalMatrix, unmatchedPointFlags, ...
-    multipleMatchFlags, numMatchesPerPoint] = ...
-    fcn_DEMImport_assignTilesToQueryPoints(queryLatLon, overlappingLatLonLimits, figNum);
-
-%% DEMO: Show how to query elevation
-figNum = 10007;
-titleString = sprintf('DEMO case: Show how to query elevation');
-fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
-
-%% PennDOT Elevation
-% Calculates elevation for PennDOT segments
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%  _____                 _____   ____ _______   ______ _                 _   _
-% |  __ \               |  __ \ / __ \__   __| |  ____| |               | | (_)
-% | |__) |__ _ __  _ __ | |  | | |  | | | |    | |__  | | _____   ____ _| |_ _  ___  _ __
-% |  ___/ _ \ '_ \| '_ \| |  | | |  | | | |    |  __| | |/ _ \ \ / / _` | __| |/ _ \| '_ \
-% | |  |  __/ | | | | | | |__| | |__| | | |    | |____| |  __/\ V / (_| | |_| | (_) | | | |
-% |_|   \___|_| |_|_| |_|_____/ \____/  |_|    |______|_|\___| \_/ \__,_|\__|_|\___/|_| |_|
-%
-%
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=PennDOT+Elevation&x=none&v=4&h=4&w=80&we=false
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-
-sourceDataFileName = 'PennDOT_LLcoordinates';
-sourceDataFilePath = fullfile(pwd,'Data',cat(2,sourceDataFileName,'.mat'));
-if 1==1 && flag_loadDataFilesWhenPossible && exist(sourceDataFilePath,'file')
-    load(sourceDataFilePath,'PennDOT_LLSegments_matrix','PennDOT_LLSegments_cellArray','usableTableRows');
-else
-	error('Unable to find the PennDOT segments file inside the Data folder. This can be obtained form the PennDOTSHP repo.');
-end
-
-%% Test Track Plotting
-% Creates an image of the test track using DEMs
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%  _______        _     _______             _      _____  _       _   _   _
-% |__   __|      | |   |__   __|           | |    |  __ \| |     | | | | (_)
-%    | | ___  ___| |_     | |_ __ __ _  ___| | __ | |__) | | ___ | |_| |_ _ _ __   __ _
-%    | |/ _ \/ __| __|    | | '__/ _` |/ __| |/ / |  ___/| |/ _ \| __| __| | '_ \ / _` |
-%    | |  __/\__ \ |_     | | | | (_| | (__|   <  | |    | | (_) | |_| |_| | | | | (_| |
-%    |_|\___||___/\__|    |_|_|  \__,_|\___|_|\_\ |_|    |_|\___/ \__|\__|_|_| |_|\__, |
-%                                                                                  __/ |
-%                                                                                 |___/
-% See: https://patorjk.com/software/taag/#p=display&f=Big&t=Test+Track+Plotting&x=none&v=4&h=4&w=80&we=false
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
-
-
-% Files are from:
-% https://www.pasda.psu.edu/download/psu_opp/2022Orthophotos/LIDAR/las/255019425.las
-% https://www.pasda.psu.edu/download/psu_opp/2022Orthophotos/LIDAR/las/255019450.las
-% etc.
-
-files = {'255019425.las','255019450.las','257519425.las','257519450.las'};
-
-cameraViewfilename = fullfile('C:\Users\snb10\Desktop\GitHubRepos\IVSG\FieldDataCollection\RoadSegments\DEMImport','Data','pcshow_cameraview.mat');
-
-
-loc = [];
-intensity = [];
-for ith_file = 1:length(files)
-	thisFile = files{ith_file};
-	filepath = fullfile('C:\Users\snb10\Desktop\To_DeleteTemp\',thisFile);
-
-	lasReader = lasFileReader(filepath);
-
-	[ptCloud, ptAttributes] = readPointCloud(lasReader, "Attributes", "Classification");
-
-	loc = [loc; ptCloud.Location];   %#ok<AGROW> % Nx3
-	intensity = [intensity; ptCloud.Intensity]; %#ok<AGROW> % Nx1
-end
-
-
-%%%%
-%  Colorize by height
-
-z = double(loc(:,3));
-if isempty(z)
-    error('No points read from file.');
-end
-
-% Normalize Z to [0,1]
-zmin = 1150; % min(z);
-zmax = 1375; % max(z);
-
-z = min(z,zmax);
-z = max(z,zmin);
-
-locModified = loc;
-locModified(:,3) = min(locModified(:,3),zmax);
-locModified(:,3) = max(locModified(:,3),zmin);
-
-if zmax > zmin
-    znorm1 = (z - zmin) / (zmax - zmin);
-else
-    znorm1 = zeros(size(z)); % all equal height
-end
-
-znorm = znorm1;
-
-% Map normalized heights to a colormap (choose colormap and resolution)
-nColors = 256;
-cmap = parula(nColors);                      % nColors x 3
-idx = max(1, round(znorm*(nColors-1)) + 1);  % indices 1..nColors
-colors = uint8(255 * cmap(idx, :));          % Nx3 uint8
-
-% Show point cloud with color
-figure(1234);
-clf;
-
-pcshow(locModified, colors)
-title('Point Cloud Colored by Height (Z)')
-xlabel('X'); ylabel('Y'); zlabel('Z')
-colorbar('Ticks',[0 1], 'TickLabels', [num2str(zmin) ' ' num2str(zmax)])
-colormap(parula)
-
-% Set a good camera view
-s = load(cameraViewfilename);      % contains cam
-fcn_INTERNAL_setCameraView(s.cam);
-
-% Save new camera view?
-if 1==0
-	cam = getCameraView(gca, filename);
-end
-
-%%%%
-%  Colorize by intensity
-
-z = double(intensity);
-if isempty(z)
-    error('No points read from file.');
-end
-
-% Normalize Z to [0,1]
-zmin = min(z);
-zmax = 2000; % max(z);
-
-z = min(z,zmax);
-z = max(z,zmin);
-
-if zmax > zmin
-    znorm2 = (z - zmin) / (zmax - zmin);
-else
-    znorm2 = zeros(size(z)); % all equal height
-end
-
-znorm = znorm2;
-
-% Map normalized heights to a colormap (choose colormap and resolution)
-nColors = 256;
-cmap = parula(nColors);                      % nColors x 3
-idx = max(1, round(znorm*(nColors-1)) + 1);  % indices 1..nColors
-colors = uint8(255 * cmap(idx, :));          % Nx3 uint8
-
-% Show point cloud with color
-figure(2345);
-clf;
-
-pcshow(locModified, colors)
-title('Point Cloud Colored by Height (Z)')
-xlabel('X'); ylabel('Y'); zlabel('Z')
-colorbar('Ticks',[0 1], 'TickLabels', [num2str(zmin) ' ' num2str(zmax)])
-colormap(parula)
-
-% Set a good camera view
-s = load(cameraViewfilename);      % contains cam
-fcn_INTERNAL_setCameraView(s.cam);
-
-%%%%%
-%  Save image?
-if flag_exportFigures
-	h_fig = gcf;
-	figFileName = fullfile(pwd,'Images','testTrackDEM_Intensity.png');
-	exportgraphics(h_fig,figFileName,'Resolution',300)
-end
-
-
-
-%%%%%
-%  Colorize by blended height and intensity
-if 1==0
-	znorm = 0.5*znorm2 + 0.5*znorm1;
-	znorm = min(znorm,1);
-	znorm = max(znorm,0);
-
-	% Map normalized heights to a colormap (choose colormap and resolution)
-	nColors = 256;
-	cmap = parula(nColors);                      % nColors x 3
-	idx = max(1, round(znorm*(nColors-1)) + 1);  % indices 1..nColors
-	colors = uint8(255 * cmap(idx, :));          % Nx3 uint8
-
-	% Show point cloud with color
-	figure(3456);
-	clf;
-
-	pcshow(locModified, colors)
-	title('Point Cloud Colored by Height (Z)')
-	xlabel('X'); ylabel('Y'); zlabel('Z')
-	colorbar('Ticks',[0 1], 'TickLabels', [num2str(zmin) ' ' num2str(zmax)])
-	colormap(parula)
-
-	% Set a good camera view
-	s = load(cameraViewfilename);      % contains cam
-	fcn_INTERNAL_setCameraView(s.cam);
-end
-
-%%%%%%%
-%  Colorize by whichever of height and intensity is furthest from each mean
-diff1 = abs(znorm1 - mean(znorm1,'all','omitmissing'));
-% diff1 = (znorm1 -0.5);
-diff2 = abs(znorm2 - mean(znorm2,'all','omitmissing'));
-diffs = [diff1 diff2];
-[~,ind] = max(diffs,[],2);
-
-znorm = znorm1;
-znorm(ind==2) = znorm2(ind==2);
-
-% Map normalized heights to a colormap (choose colormap and resolution)
-nColors = 256;
-cmap = parula(nColors);                      % nColors x 3
-idx = max(1, round(znorm*(nColors-1)) + 1);  % indices 1..nColors
-colors = uint8(255 * cmap(idx, :));          % Nx3 uint8
-
-% Show point cloud with color
-figure(4567);
-clf;
-
-pcshow(locModified, colors)
-title('Point Cloud Colored by Height (Z)')
-xlabel('X'); ylabel('Y'); zlabel('Z')
-colorbar('Ticks',[0 1], 'TickLabels', [num2str(zmin) ' ' num2str(zmax)])
-colormap(parula)
-
-% Set a good camera view
-s = load(cameraViewfilename);      % contains cam
-fcn_INTERNAL_setCameraView(s.cam);
 
 
 %% Functions follow
@@ -865,6 +287,13 @@ fcn_INTERNAL_setCameraView(s.cam);
 % See: https://patorjk.com/software/taag/#p=display&f=Big&t=Functions
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%§
 
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) BEGIN %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Copy this block verbatim from Errata_MATLAB_Templates. Do not edit it:
+% everything a repo changes is in "Settings for this repo (EDIT HERE)" at
+% the top of this file. A newer version of this block is copied over the
+% whole block, from BEGIN to END.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 %% function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 function fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 % Clear out the variables
@@ -872,8 +301,9 @@ clear global flag* FLAG*
 clear flag*
 clear path
 
-% Clear out any path directories under Utilities
-path_dirs = regexp(path,'[;]','split');
+% Clear out any path directories under Utilities. pathsep is ';' on
+% Windows and ':' on Mac and Linux
+path_dirs = regexp(path,pathsep,'split');
 utilities_dir = fullfile(pwd,filesep,'Utilities');
 for ith_dir = 1:length(path_dirs)
     utility_flag = strfind(path_dirs{ith_dir},utilities_dir);
@@ -892,62 +322,377 @@ end
 
 end % Ends fcn_INTERNAL_clearUtilitiesFromPathAndFolders
 
-%% fcn_INTERNAL_generateRandomInRange
-function output = fcn_INTERNAL_generateRandomInRange(mins,maxs,Nrows)
-allOnes = ones(Nrows,1);
-output = allOnes*(maxs-mins) .* rand(Nrows,length(mins)) + allOnes*mins;
-end % Ends fcn_INTERNAL_generateRandomInRange
+%% function fcn_INTERNAL_checkForPriorDebugInstall
+function [flag_previousInstallFound, func_handle_autoInstallRepos] = fcn_INTERNAL_checkForPriorDebugInstall
 
-function cam = getCameraView(ax, filename)
-% getCameraView  Get camera settings from axes and optionally save to file
-% cam = getCameraView(ax)
-% cam = getCameraView(ax, filename)
-% ax       : axes handle (use gca if omitted)
-% filename : optional .mat filename to save the camera struct
-%
-% cam is a struct with fields: Position, Target, UpVector, ViewAngle, Projection
+% Initialize default outputs
+flag_previousInstallFound = false;
+func_handle_autoInstallRepos  = [];
 
-if nargin < 1 || isempty(ax)
-    ax = gca;
+% Look in the Utilities folder for installed DebugTools releases: folders
+% only, named DebugTools_<date>, such as DebugTools_2026_12_05
+utilitiesFolderSearch = fullfile(pwd,'Utilities');
+if exist(utilitiesFolderSearch,'dir')
+	listing = dir(fullfile(utilitiesFolderSearch,'DebugTools_*'));
+	listing = listing([listing.isdir]);
+
+	% Were any DebugTools installs found?
+	if ~isempty(listing)
+		% Pick the newest by the date in the folder name, not by
+		% alphabetical order: an old DebugTools_v2023_01_18 sorts after
+		% DebugTools_2026_12_05. A letter after the date (2026_12_04b)
+		% counts as newer than the date alone.
+		folderNames = {listing.name};
+		sortKeys = cell(size(folderNames));
+		for ith_name = 1:length(folderNames)
+			dateParts = regexp(folderNames{ith_name}, '(\d{4})[_.](\d{2})[_.](\d{2})([a-z]?)', 'tokens', 'once');
+			if isempty(dateParts)
+				sortKeys{ith_name} = '';
+			else
+				sortKeys{ith_name} = cat(2, dateParts{:});
+			end
+		end
+		[~, sortOrder] = sort(sortKeys);
+
+		% Use the newest release that holds the installer. An old one (such
+		% as a DebugTools_v2023_... folder left by the 2023 zip installer)
+		% may not have it; if none has it, Installer/ is used instead.
+		for ith_folder = flip(sortOrder)
+			mostRecentDebugInstall = fullfile(utilitiesFolderSearch, folderNames{ith_folder}, 'Functions');
+			if exist(fullfile(mostRecentDebugInstall,'fcn_DebugTools_autoInstallRepos.m'),'file')
+				flag_previousInstallFound = true; % Mark flag that it was found
+
+				currentFolder = pwd; % Save the current folder
+
+				cd(mostRecentDebugInstall); % Move into the utilities folder
+
+				% Create the function handle
+				func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos;
+
+				% Return to the root directory
+				cd(currentFolder);
+				break;
+			end
+		end
+	end
+end
+end % Ends fcn_INTERNAL_checkForPriorDebugInstall
+
+
+%% function fcn_INTERNAL_checkForAutoinstall
+function [flag_previousInstallFound, func_handle_autoInstallRepos] = fcn_INTERNAL_checkForAutoinstall
+
+flag_previousInstallFound = false;
+
+% Navigate to the Utilities directory
+autoinstallFolderSearch = fullfile(pwd,'Installer');
+if exist(autoinstallFolderSearch,'dir')
+	flag_previousInstallFound = true;% Set flag to indicate it was found
+	currentFolder = pwd; % Save the current folder
+	cd(autoinstallFolderSearch); % Move into the Installer folder
+	func_handle_autoInstallRepos = @fcn_DebugTools_autoInstallRepos; % Create function handle
+	cd(currentFolder); % Return to the root directory
+end
+end % fcn_INTERNAL_checkForAutoinstall
+
+%% fcn_INTERNAL_setupWorkspace
+function fcn_INTERNAL_setupWorkspace(repoSettings)
+
+%% Check the repo's folder first
+% Before the install, so that a folder the installer cannot work in gets a
+% clear message, not an error from inside the installer. First, which folder
+% this is, and whether a cloud service is syncing it (warnings only: they
+% never stop or wait)
+if isfield(repoSettings,'StartFolder')
+	startFolder = repoSettings.StartFolder;
+else
+	startFolder = pwd; % a demo script older than main demo v1.8 does not record it
+end
+fcn_INTERNAL_checkRepoLocation(pwd, startFolder);
+fcn_INTERNAL_checkWorkingPath(pwd);
+
+%% Install dependencies
+% The repos this repo needs are listed in dependencies.json at its root.
+% Only direct dependencies are listed there: each library lists its own,
+% and the installer installs those too. When the list is not empty, the
+% installer installs DebugTools first, then the list. When the list is
+% empty ([]), nothing is installed at all, and the repo runs on its own
+% folders and MATLAB (bootstrap v1.6). So a repo whose own code calls
+% DebugTools functions lists DebugTools like any other library, or better,
+% replaces those calls with MATLAB's own functions (bootstrap v1.8).
+[dependencyURLs, dependencySubfolders, dependencyNames] = fcn_INTERNAL_readDependencyList(fullfile(pwd,'dependencies.json'));
+if isempty(dependencyNames)
+	fprintf(1,'This %s repo needs no libraries (dependencies.json is empty): nothing to install.\n', repoSettings.RepoShortName);
+else
+	% DebugTools is named first, and only once if it is listed too. It is
+	% known by its URL, as in the installer
+	flagIsDebugTools = contains(dependencyURLs, 'DebugTools', 'IgnoreCase', true);
+	fprintf(1,'This %s repo needs (dependencies.json): %s\n', repoSettings.RepoShortName, ...
+		strjoin([{'DebugTools'}, dependencyNames(~flagIsDebugTools)], ', '));
+	fcn_INTERNAL_installLibraries(dependencyURLs, dependencySubfolders);
 end
 
-cam.Position   = campos(ax);
-cam.Target     = camtarget(ax);
-cam.UpVector   = camup(ax);
-cam.ViewAngle  = camva(ax);
-cam.Projection = camproj(ax);
-
-if nargin == 2 && ~isempty(filename)
-    save(filename, 'cam');
-end
-end
-
-%% fcn_INTERNAL_setCameraView
-function fcn_INTERNAL_setCameraView(cam, ax)
-% setCameraView  Apply a camera struct to axes used by pcshow
-% setCameraView(cam)
-% setCameraView(cam, ax)
-% cam : struct returned by getCameraView (or loaded from .mat)
-% ax  : target axes handle (defaults to gca)
-
-if nargin < 2 || isempty(ax)
-    ax = gca;
+%% Class repos only: create the Submissions and StudentWork folders
+% Done before the path is set, so that Submissions exists when it is added
+if repoSettings.FlagClassRepo
+	if ~exist(fullfile(pwd,'Submissions'),'dir')
+		mkdir('Submissions');
+	end
+	if ~exist(fullfile(pwd,'StudentWork'),'dir')
+		mkdir('StudentWork');
+	end
 end
 
-if ischar(cam) || isstring(cam)           % support passing a filename
-    s = load(cam, 'cam');
-    cam = s.cam;
+% Add this repo's folders to the path. ProjectFolders is the only list of
+% folders put on the path, including class folders such as Assignments
+this_project_folders = repoSettings.ProjectFolders;
+fprintf(1,'\tAdding this project folders to the path: \n');
+for ith_folder = 1:length(this_project_folders)
+	thisFolder = this_project_folders{ith_folder};
+	fprintf(1,'\t\tAdding subfolder: %s\n',thisFolder);
+end
+if exist('fcn_DebugTools_addSubdirectoriesToPath','file')
+	fcn_DebugTools_addSubdirectoriesToPath(pwd,this_project_folders)
+else
+	% No DebugTools (an empty dependency list): MATLAB's own addpath, each
+	% folder with its subfolders
+	for ith_folder = 1:length(this_project_folders)
+		thisFolder = fullfile(pwd, this_project_folders{ith_folder});
+		if exist(thisFolder,'dir')
+			addpath(genpath(thisFolder));
+		end
+	end
 end
 
-% Apply in sensible order: projection, position/target, upvector, viewangle
-camproj(ax, cam.Projection);
-camup(ax, cam.UpVector);
-campos(ax, cam.Position);
-camtarget(ax, cam.Target);
-camva(ax, cam.ViewAngle);
-drawnow;
-end % Ends fcn_INTERNAL_setCameraView
+% Take off the path any folders that could hide this repo's functions
+% (other repos' library copies, older releases, same-named functions).
+% This session only: restarting MATLAB gives back the usual path. The
+% check keeps this working with a DebugTools older than the function.
+% Report="oneLine" has DebugTools say in one line what it took off. An
+% offline computer may still have a DebugTools older than 2026_12_12,
+% which stops with an error on Report before doing anything: then the call
+% is made without it. Any other error simply happens again in that call.
+% With no DebugTools (an empty dependency list) this step is skipped.
+if exist('fcn_DebugTools_cleanPath','file')
+	try
+		fcn_DebugTools_cleanPath(RepoRoot=pwd, Report="oneLine");
+	catch
+		fcn_DebugTools_cleanPath(RepoRoot=pwd);
+	end
+end
 
 
+%% Set environment flags for input checking in this library
+% These are values to set if we want to check inputs or do debugging
+upperName = upper(repoSettings.RepoShortName);
+setenv(sprintf('MATLABFLAG_%s_FLAG_CHECK_INPUTS',upperName),'1');
+setenv(sprintf('MATLABFLAG_%s_FLAG_DO_DEBUG',upperName),'0');
 
 
+%% Set up warnings
+thisVersion = version('-release');
+thisVersionYear = str2double(thisVersion(1:4));
+expectedRelease = repoSettings.ExpectedRelease;
+expectedYear = str2double(expectedRelease(1:4));
+
+% Confirm that this is the expected release
+if ~strcmpi(thisVersion,expectedRelease)
+
+	% Save current backtrace state, turn it off, issue the warning, then restore
+	saved = warning("query","backtrace");
+	warning("off","backtrace");
+	if thisVersionYear<expectedYear
+		warning('Expected MATLAB release %s, but found older release %s instead.',expectedRelease,thisVersion);
+		fcn_INTERNAL_printRed('Many errors may be introduced by using an older MATLAB version.\n Users of out-of-date versions are far more likely to face additional challenges in running this code.\n');
+	else
+		warning('Expected MATLAB release %s, but found release %s instead.',expectedRelease,thisVersion);
+		fcn_INTERNAL_printRed('Other versions have not been tested yet but should work.\nPlease report any code discrepancies so that the code can remain up-to-date!\n');
+	end
+	warning(saved);
+	fcn_INTERNAL_waitForKey;
+end
+
+end % Ends fcn_INTERNAL_setupWorkspace
+
+%% fcn_INTERNAL_installLibraries
+function fcn_INTERNAL_installLibraries(dependencyURLs, dependencySubfolders)
+% Installs DebugTools, then the listed libraries, with the newest installer
+% to hand: the one in the newest Utilities/DebugTools_* release that has
+% it, else the copy in Installer/. With empty lists it installs DebugTools
+% alone (the release check uses this, as it needs DebugTools).
+[flag_previousDebugFound, func_handle_autoInstallReposDebug] = fcn_INTERNAL_checkForPriorDebugInstall;
+[flag_previousAutoinstallFound, func_handle_autoInstallReposAutoinstall] = fcn_INTERNAL_checkForAutoinstall;
+
+if ~flag_previousDebugFound && ~flag_previousAutoinstallFound
+	error('Installers are missing. Irrecoverable error!');
+else
+	% Decide which autoInstaller to use, defaulting to the most recent
+	% one
+	if flag_previousDebugFound
+		func_handle_autoInstallRepos = func_handle_autoInstallReposDebug;
+	else
+		func_handle_autoInstallRepos = func_handle_autoInstallReposAutoinstall;
+	end
+end
+
+% Clear prior global variable flags
+clear global FLAG_*
+
+% Call the function to do the install. Offline (or near GitHub's hourly
+% limit), the installer itself uses the newest installed release of each
+% library, and stops with one error listing any that are missing.
+func_handle_autoInstallRepos(dependencyURLs, dependencySubfolders, (0), (-1));
+end % Ends fcn_INTERNAL_installLibraries
+
+%% fcn_INTERNAL_printRed
+function fcn_INTERNAL_printRed(messageText)
+% Prints a warning's explanation in red with DebugTools' cprintf when it
+% is installed; else in plain text (an empty dependency list installs no
+% DebugTools)
+if exist('fcn_DebugTools_cprintf','file')
+	fcn_DebugTools_cprintf('*red', messageText);
+else
+	fprintf(1, messageText);
+end
+end % Ends fcn_INTERNAL_printRed
+
+%% fcn_INTERNAL_checkRepoLocation
+function fcn_INTERNAL_checkRepoLocation(repoFolder, startFolder)
+% Says which folder the demo runs from, so that a second or older copy run
+% by mistake is noticed, and warns when that folder is inside a
+% cloud-synced one. It only prints: it never stops the demo or waits for a
+% key, so it cannot get in the way when time is short (bootstrap v1.7).
+fprintf(1,'Running from this folder: %s\n', repoFolder);
+if ~strcmpi(startFolder, repoFolder)
+	fprintf(1,'\tMATLAB''s current folder was different: %s\n', startFolder);
+	fprintf(1,'\tIt has been changed to the folder above. If that is not the copy you meant to run, open the demo script in the copy you want and run it there.\n');
+end
+
+syncService = fcn_INTERNAL_findSyncService(repoFolder);
+if ~isempty(syncService)
+	saved = warning("query","backtrace");
+	warning("off","backtrace");
+	warning(['This repo is inside a folder that %s keeps in sync: %s\n' ...
+		'%s changes files while you work, so git can show nearly every file ' ...
+		'as changed, and pulls can fail. The demo goes on, but please clone ' ...
+		'the repo again into a folder outside %s, for example C:\\GitHub, and ' ...
+		'work in that copy.'], syncService, repoFolder, syncService, syncService);
+	warning(saved);
+end
+end % Ends fcn_INTERNAL_checkRepoLocation
+
+%% fcn_INTERNAL_findSyncService
+function syncService = fcn_INTERNAL_findSyncService(thisFolder)
+% The name of the cloud service that syncs this folder, or '' for none. A
+% folder counts as synced when a folder in its path is named as the
+% service names its own, or when it is inside a folder that Windows lists
+% in the OneDrive environment variables. Uses only MATLAB's own functions.
+syncService = '';
+
+% Each service, and the names it gives its folders (whole folder names, so
+% a repo called "DropboxTools" or "ToolBox" is not taken for one)
+serviceNames = {
+	'OneDrive',     '^OneDrive([ -].*)?$';                 % "OneDrive - Penn State"; "OneDrive-PennState" on a Mac
+	'Dropbox',      '^Dropbox([ -]*\(.*\))?$';             % "Dropbox (Personal)"
+	'Google Drive', '^(Google ?Drive([ -].*)?|My Drive)$'; % "GoogleDrive-name@..." on a Mac
+	'iCloud Drive', '^(iCloud ?Drive|Mobile Documents|com~apple~CloudDocs)$';
+	'Box',          '^Box( Sync|-.*)?$'};                  % "Box-Box" on a Mac
+folderNames = regexp(thisFolder, '[\\/]+', 'split');
+for ith_service = 1:size(serviceNames,1)
+	if any(~cellfun(@isempty, regexpi(folderNames, serviceNames{ith_service,2}, 'once')))
+		syncService = serviceNames{ith_service,1};
+		return;
+	end
+end
+
+% OneDrive can sync a folder of any name; Windows lists its folders here
+for variableName = {'OneDrive','OneDriveCommercial','OneDriveConsumer'}
+	syncedFolder = regexprep(getenv(variableName{1}), '[\\/]+$', '');
+	if ~isempty(syncedFolder) && (strcmpi(thisFolder, syncedFolder) || ...
+			startsWith(thisFolder, [syncedFolder filesep], 'IgnoreCase', true))
+		syncService = 'OneDrive';
+		return;
+	end
+end
+end % Ends fcn_INTERNAL_findSyncService
+
+%% fcn_INTERNAL_checkWorkingPath
+function fcn_INTERNAL_checkWorkingPath(thisPath)
+% Checks the folder the repo is in, before anything is installed, so the
+% warning comes first even if something later fails. Uses only MATLAB's
+% own functions, because DebugTools may not be installed yet.
+% - A minus sign in the path (a plain "git clone" of a repo named
+%   ivsg-psu-... gives one in the repo's own folder name) or a space may
+%   cause errors in some functions: a warning, then a wait for a key.
+%   (Installers older than DebugTools_2026_12_14 stop with "Invalid use of
+%   operator." in a folder whose name has a minus sign.)
+saved = warning("query","backtrace");
+warning("off","backtrace");
+if contains(thisPath,'-')
+	warning(['A minus sign was found in the path: %s\n' ...
+		'Minus signs in folder names can cause errors in some functions, and ' ...
+		'installers older than DebugTools_2026_12_14 stop on them. Please ' ...
+		'consider renaming the folder (for example, replace each - with _).'], thisPath);
+	fcn_INTERNAL_waitForKey;
+end
+if contains(thisPath,' ')
+	warning(['A space was found in the path: %s\n' ...
+		'Spaces in folder names can cause errors in some functions. Please ' ...
+		'consider moving the repo into a folder that has no spaces in its path.'], thisPath);
+	fcn_INTERNAL_waitForKey;
+end
+warning(saved);
+end % Ends fcn_INTERNAL_checkWorkingPath
+
+%% fcn_INTERNAL_waitForKey
+function fcn_INTERNAL_waitForKey
+% Waits for a key after a warning, so it can be read. Started with -batch,
+% MATLAB has no one to press a key (and pause with no arguments stops with
+% an error there), so it goes on at once.
+if batchStartupOptionUsed
+	return;
+end
+fprintf(1,'Press any key to continue.\n');
+pause;
+end % Ends fcn_INTERNAL_waitForKey
+
+%% fcn_INTERNAL_readDependencyList
+function [dependencyURLs, dependencySubfolders, dependencyNames] = fcn_INTERNAL_readDependencyList(listFile)
+% Reads dependencies.json, the list of the repos this repo needs. Uses
+% only MATLAB's own jsondecode, because DebugTools may not be installed
+% yet. The file holds a list, [] when there are none, such as:
+%   [ {"Name": "PathClass",
+%      "URL": "https://github.com/ivsg-psu/PathPlanning_PathTools_PathClassLibrary",
+%      "Subfolders": ["Functions", "Data"]} ]
+% A missing file counts as an empty list.
+dependencyURLs = {};
+dependencySubfolders = {};
+dependencyNames = {};
+if ~exist(listFile,'file')
+	return;
+end
+
+dependencyList = jsondecode(fileread(listFile));
+
+% jsondecode gives a struct array when every entry has the same fields,
+% and a cell array of structs when they differ: make both a cell array
+if isstruct(dependencyList)
+	dependencyList = num2cell(dependencyList);
+elseif ~iscell(dependencyList) && ~isempty(dependencyList)
+	error('%s must hold a list of entries, [] when there are none.', listFile);
+end
+
+for ith_repo = 1:length(dependencyList)
+	thisEntry = dependencyList{ith_repo};
+	if ~isstruct(thisEntry) || ~all(isfield(thisEntry,{'Name','URL','Subfolders'}))
+		error('Entry %d of %s needs the fields Name, URL and Subfolders.', ith_repo, listFile);
+	end
+	dependencyNames{ith_repo} = thisEntry.Name; %#ok<AGROW>
+	dependencyURLs{ith_repo} = thisEntry.URL; %#ok<AGROW>
+	% One subfolder decodes as text, several as a cell array: make both a
+	% row cell array
+	dependencySubfolders{ith_repo} = reshape(cellstr(thisEntry.Subfolders),1,[]); %#ok<AGROW>
+end
+end % Ends fcn_INTERNAL_readDependencyList
+
+%% IVSG BOOTSTRAP v1.8 (2026-12-23) END %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

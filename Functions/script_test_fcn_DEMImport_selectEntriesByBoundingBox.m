@@ -10,6 +10,24 @@
 % 2026_04_10 by Sean Brennan, sbrennan@psu.edu
 % - In script_test_fcn_DEMImport_selectEntriesByBoundingBox
 %   % * Improved case testing
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_selectEntriesByBoundingBox
+%   % * Plot checks look in the case's own figure
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_selectEntriesByBoundingBox
+%   % * Moved to IVSG template v1.11: section titles as in the template, each
+%   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_selectEntriesByBoundingBox
+%   % * Cases for the margin, both input forms and wrong inputs, in place of
+%   %   % an empty case
+
+% TO-DO:
+%
+% - (add items here)
 
 %% Set up the workspace
 close all
@@ -103,9 +121,9 @@ assert(size(overlapEntriesFlags,2)==1);
 % assert(isequal(round(limitsFt/1E6,4),round([0.1900    0.2000    1.8900    1.9000],4)));
 
 % Make sure plot opened up
-assert(isequal(get(gcf,'Number'),figNum));
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
 
-%% Test cases start here. These are very simple, usually trivial
+%% Check assertions for basic path operations and function testing
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
 %  _______ ______  _____ _______ _____
@@ -124,15 +142,86 @@ assert(isequal(get(gcf,'Number'),figNum));
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: Weird case 1
+%% TEST case: which tiles are kept, with and without a margin
 figNum = 20001;
-titleString = sprintf('TEST case: Not coded yet');
+titleString = sprintf('TEST case: which tiles are kept, with and without a margin');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
 
+% Four made-up tiles of 1 by 1 degree: one that holds the area, its neighbor to
+% the east, its neighbor to the north, and one far away
+LatLonLimits = [40 41 -78 -77; 40 41 -77 -76; 41 42 -78 -77; 45 46 -70 -69];
+zipPaths = ["holds.zip"; "east.zip"; "north.zip"; "far.zip"];
+queryBoundingBox = [40.4 40.6 -77.3 -77.2];
 
+[selectedLatLonLimits, selectedZipPaths, flagsTileSelected] = ...
+    fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, LatLonLimits, zipPaths);
+assert(islogical(flagsTileSelected));
+assert(isequal(flagsTileSelected,[true; false; false; false]));
+assert(isequal(selectedZipPaths,"holds.zip"));
+assert(isequal(selectedLatLonLimits,[40 41 -78 -77]));
 
+% A margin of 0.3 degrees reaches the tile to the east, one of 0.5 all but the last
+[~,~,flagsTileSelected] = fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, LatLonLimits, zipPaths, MarginInDegrees=0.3);
+assert(isequal(flagsTileSelected,[true; true; false; false]));
+[~,~,flagsTileSelected] = fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, LatLonLimits, zipPaths, MarginInDegrees=0.5);
+assert(isequal(flagsTileSelected,[true; true; true; false]));
 
+% An area that only shares an edge with a tile keeps it; an area without tiles
+% gives empty results
+[~,~,flagsTileSelected] = fcn_DEMImport_selectEntriesByBoundingBox([40.4 40.6 -77 -76.9], LatLonLimits, zipPaths);
+assert(isequal(flagsTileSelected,[true; true; false; false]));
+[selectedLatLonLimits, selectedZipPaths] = fcn_DEMImport_selectEntriesByBoundingBox([10 11 10 11], LatLonLimits, zipPaths);
+assert(isequal(size(selectedLatLonLimits),[0 4]));
+assert(isempty(selectedZipPaths));
+
+%% TEST case: the older and the newer form of the inputs give the same results
+figNum = 20002;
+titleString = sprintf('TEST case: the older and the newer form of the inputs give the same results');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+figure(figNum); close(figNum);
+
+LatLonLimits = [40 41 -78 -77; 40 41 -77 -76];
+zipPaths = ["one.zip"; "two.zip"];
+queryBoundingBox = [40.4 40.6 -77.3 -77.2];
+
+% Fast mode, and a margin together with the older form
+results = cell(4,3);
+[results{1,:}] = fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, LatLonLimits, zipPaths);
+[results{2,:}] = fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, LatLonLimits, zipPaths, -1);
+[results{3,:}] = fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, LatLonLimits, zipPaths, FigNum=-1);
+[results{4,:}] = fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, LatLonLimits, zipPaths, [], MarginInDegrees=0);
+for ith_form = 2:4
+    assert(isequal(results(ith_form,:),results(1,:)));
+end
+[~,~,flagsTileSelected] = fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, LatLonLimits, zipPaths, -1, MarginInDegrees=0.3);
+assert(isequal(flagsTileSelected,[true; true]));
+
+% The figure number by name opens the plot
+assert(isempty(findall(groot,'Type','figure','Number',figNum)));
+fcn_DEMImport_selectEntriesByBoundingBox(queryBoundingBox, LatLonLimits, zipPaths, FigNum=figNum);
+assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$')));
+
+%% TEST case: wrong inputs are rejected
+figNum = 20003;
+titleString = sprintf('TEST case: wrong inputs are rejected');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+LatLonLimits = [40 41 -78 -77];
+zipPaths = "one.zip";
+for badMargin = {-1, [1 2], NaN, 'a'}
+    caughtError = [];
+    try
+        fcn_DEMImport_selectEntriesByBoundingBox(LatLonLimits, LatLonLimits, zipPaths, MarginInDegrees=badMargin{1});
+    catch caughtError
+    end
+    assert(strcmp(caughtError.identifier,'DEMImport:badMargin'));
+end
+caughtError = [];
+try
+    fcn_DEMImport_selectEntriesByBoundingBox(LatLonLimits, LatLonLimits, zipPaths, figNum, FigNum=figNum);
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:inputGivenTwice'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -376,7 +465,7 @@ X = categorical({'Normal mode','Fast mode'});
 X = reordercats(X,{'Normal mode','Fast mode'}); % Forces bars to appear in this exact order, not alphabetized
 Y = [slow_method fast_method ]*1000/Niterations;
 bar(X,Y)
-ylabel('Execution time (Milliseconds)')
+ylabel('Execution time [ms]')
 
 
 % Make sure plot did NOT open up

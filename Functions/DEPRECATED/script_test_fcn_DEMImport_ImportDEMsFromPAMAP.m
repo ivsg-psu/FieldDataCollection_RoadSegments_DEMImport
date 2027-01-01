@@ -14,6 +14,9 @@
 
 
 %% Set up the workspace
+% DEPRECATED since 2027-01-01: kept for reference only
+warning('DEMImport:deprecated','script_test_fcn_DEMImport_ImportDEMsFromPAMAP is deprecated: it is old code, kept for reference, and no longer maintained. Use script_test_fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive instead.');
+
 close all
 
 %% Code demos start here

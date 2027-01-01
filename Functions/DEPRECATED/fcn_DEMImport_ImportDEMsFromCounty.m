@@ -40,6 +40,11 @@ function fcn_DEMImport_ImportDEMsFromCounty(varargin)
 % - In fcn_DEMImport_ImportDEMsFromCounty
 %   % * Changed root definition to start at "download" to match, exactly,
 %   %   % pasda website
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_ImportDEMsFromCounty
+%   % * Warns that it is deprecated, and names the function to use instead
+%   % * Stops unless downloads are allowed; before, it downloaded unasked
 
 
 % TO-DO:
@@ -48,6 +53,12 @@ function fcn_DEMImport_ImportDEMsFromCounty(varargin)
 % - (fill in items here)
 
 
+
+% DEPRECATED since 2027-01-01: kept for reference only
+warning('DEMImport:deprecated','fcn_DEMImport_ImportDEMsFromCounty is deprecated: it is old code, kept for reference, and no longer maintained. Use fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive instead.');
+if ~strcmp(getenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS'),'1')
+    error('DEMImport:downloadNotAllowed','This old code downloads files without asking, so it stops here. To allow downloads in this MATLAB session, type: setenv(''MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS'',''1'')');
+end
 
 %% Debugging and Input checks
 

@@ -1,10 +1,21 @@
-function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, dataStringToExtract, varargin)
+function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, dataStringToExtract, rootOfLargeDataPath, figNum, options)
 % fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive  copies subfolders from
 % PASDA website to local drive
 %
 % FORMAT:
 %
-%      fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(URLtoImport, (estimatedSeconds), (figNum));
+%      fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, dataStringToExtract, (rootOfLargeDataPath), (figNum));
+%
+%      The older form without rootOfLargeDataPath still works:
+%      fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, dataStringToExtract, (figNum));
+%
+%      Before a large copy (more than about 2 seconds), it shows the amount and
+%      the estimated time, and asks Y/N in the Command Window.
+%
+%      The optional inputs can also be given by name, in any order:
+%      RootOfLargeDataPath, FigNum
+%      Example: fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(...
+%          scrapeDirectoryResult, 'pamap', RootOfLargeDataPath='D:\LargeData\download')
 %
 % INPUTS:
 %
@@ -16,6 +27,10 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %
 %      (OPTIONAL INPUTS)
 %
+%      rootOfLargeDataPath - the folder that mirrors PASDA's "download"
+%      folder. Default: fullfile(pwd,'LargeData','download'). To use a big
+%      external drive, give its folder here.
+%
 %      figNum - a figure number to plot results. If set to -1,
 %      skips any input checking or debugging, no figures will be generated,
 %      and sets up code to maximize speed.
@@ -26,9 +41,9 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_DEMImport_importZipFromURL
-%      
+%      fcn_DEMImport_pickInput
+%
 % EXAMPLES:
 %
 %     See the script: script_test_fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
@@ -36,6 +51,8 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %
 % This function was written on 2026_04_02 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -50,26 +67,61 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 % 2026_04_17 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
 %   % * Updated call to fcn_DEMImport_importZipFromURL for new format
+%
+% 2026_12_27 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Moved to IVSG template v1.10: no calls to DebugTools
+% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Added optional input rootOfLargeDataPath; the default is this repo's
+%   %   % LargeData, not one computer's drive
+%   % * Fixed bug where lists of fewer than 5 entries stopped with an error
+%
+% 2026_12_31 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Moved to IVSG template v1.11: section titles and the ends of inner
+%   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
+%   % * Before a large copy it asks Y/N; before, it stopped, and could only be
+%   %   % used by editing this file (B004)
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_04_11 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
-%   % * (add items here)
+% - (add items here)
 
+arguments
+    scrapeDirectoryResult
+    dataStringToExtract
+    rootOfLargeDataPath = []
+    figNum = []
+    options.RootOfLargeDataPath = []
+    options.FigNum = []
+end
 
+% Older form: the third input is the figure number, not a folder
+if isnumeric(rootOfLargeDataPath) && ~isempty(rootOfLargeDataPath) && isempty(figNum)
+    figNum = rootOfLargeDataPath;
+    rootOfLargeDataPath = [];
+end
 
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["RootOfLargeDataPath" "FigNum"];
+rootOfLargeDataPath = fcn_DEMImport_pickInput("RootOfLargeDataPath", options.RootOfLargeDataPath, rootOfLargeDataPath, fullfile(pwd,'LargeData','download'), optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
-    flag_check_inputs = 0; % Flag to perform input checking
+    flag_check_inputs = 0; %#ok<NASGU> % Flag to perform input checking
     flag_max_speed = 1;
 else
     % Check to see if we are externally setting debug mode to be "on"
@@ -82,8 +134,6 @@ else
         flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
     end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
@@ -105,56 +155,15 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if 0==flag_max_speed
-    if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
-
-        % % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
-        % % or more
-        % fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
-    end
-end
-
-
-% % The following area checks for variable argument inputs (varargin)
-% 
-% % Does the user want to specify the estimatedSeconds?
-% % Set defaults first:
-% estimatedSeconds = []; % Default case
-% 
-% % Check for user input
-% if 3 <= nargin
-%     temp = varargin{1};
-%     if ~isempty(temp)
-%         % Set the estimatedSeconds
-%         estimatedSeconds = temp;
-%     end
-% end
-% 
-% % Does the user want to specify excursion_definition?
-% flag_use_excursion_definition = 0; % Default case
-% flag_excursion_is_a_point_type = 1; % Default case
-% if 4 <= nargin
-%     temp = varargin{2};
-%     if ~isempty(temp)
-%         % Set the excursion values
-%         [flag_excursion_is_a_point_type, excursion_definition] = fcn_Laps_checkZoneType(temp, 'excursion_definition',-1);
-%         flag_use_excursion_definition = 1;
-%     end
-% end
+% No checks: what is wrong with a file is reported where it is read
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp; %#ok<NASGU>
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
-%% Main code starts here
+%% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %   __  __       _
 %  |  \/  |     (_)
@@ -176,19 +185,28 @@ isemptyFlags = cellfun(@isempty, allURLs);
 goodListings = scrapeDirectoryResult(~isemptyFlags,:);
 
 listingsToDownload = fcn_INTERNAL_extractSpecificString(goodListings, dataStringToExtract);
-Nlistings = length(listingsToDownload);
+Nlistings = size(listingsToDownload,1); % not length: that gives 5, the number of columns, for short lists
 bytesVector = cell2mat(listingsToDownload(:,4));
-totalGBytes = fcn_DebugTools_number2string(sum(bytesVector)/1E9);
+totalGBytes = sprintf('%.2f',sum(bytesVector)/1E9);
 totalTime = sum(bytesVector)/estimatedBytesPerSecond;
 fprintf(1,'Total GB of %s data: %s\n',dataStringToExtract, totalGBytes);
-totalTimeString = fcn_DebugTools_printTimeStringFromSeconds(totalTime);
+totalTimeString = sprintf('%s (hours:minutes:seconds)', string(seconds(totalTime),'hh:mm:ss'));
 fprintf(1,'Estimated copy time, assuming all need to be copied: %s \n',totalTimeString);
 fprintf(1,'Total number of listings to transfer: %.0d files and/or folders\n',Nlistings);
 
+% A large copy starts only after a yes. With no one at the keyboard (matlab
+% -batch) nobody can say yes, so nothing is copied, unless the answer was given
+% in advance: setenv('MATLABFLAG_DEMIMPORT_BULKCOPY_ANSWER','Y')
 flag_keepGoing = 1;
 if totalTime>2
-	warning('This is a large total time. User must manually uncomment to continue!');
-    flag_keepGoing = 0;
+    answerGiven = getenv('MATLABFLAG_DEMIMPORT_BULKCOPY_ANSWER');
+    if isempty(answerGiven) && ~batchStartupOptionUsed
+        answerGiven = input(sprintf('Copy %s GB into %s? Y/N [N]: ', totalGBytes, strrep(rootOfLargeDataPath,'\','\\')),'s');
+    end
+    flag_keepGoing = strcmpi(strtrim(answerGiven),'Y');
+    if 0==flag_keepGoing
+        fprintf(1,'Nothing was copied.\n');
+    end
 end
 
 if 1==flag_keepGoing
@@ -211,7 +229,6 @@ if 1==flag_keepGoing
     		estimatedSeconds = bytesToCopy/estimatedBytesPerSecond;
             expectedBytes = bytesToCopy;
     		PASDA_URL_Prefix = [];
-    		rootOfLargeDataPath = 'G:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download';
     		saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, (estimatedSeconds), (expectedBytes), (PASDA_URL_Prefix), (rootOfLargeDataPath), (-1));
 
     		% If the file is large, update copy estimate

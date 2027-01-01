@@ -84,6 +84,13 @@ function [mergedElevations, rawElevationMatrix, queryStatus] = ...
 % 2026_04_15 by Sean Brennan, sbrennan@psu.edu
 % - In fcn_DEMImport_queryElevations
 %   % * Fixed bug where input arguments were not being passed in correctly
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_queryElevationsByRow
+%   % * Warns that it is deprecated, and names the function to use instead
+
+% DEPRECATED since 2027-01-01: kept for reference only
+warning('DEMImport:deprecated','fcn_DEMImport_queryElevationsByRow is deprecated: it is old code, kept for reference, and no longer maintained. Use fcn_DEMImport_queryElevations instead.');
 
 %% Debugging and Input checks
 
