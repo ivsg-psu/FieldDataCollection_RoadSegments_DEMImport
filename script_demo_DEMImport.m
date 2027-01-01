@@ -90,19 +90,12 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - Ten bugs fixed, checked on real PASDA files
 % - No full drive needed: shared folder, a question before downloads
+% - All functions take their optional inputs by name too; a margin for
+%   % selectEntriesByBoundingBox; heights at bridges stated as a limit
 
 % TO-DO:
 %
-% 2026_04_13 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_selectEntriesByBoundingBox
-%   % * Need to rename the input and output variables for better clarity.
-%   %   % For example, user does not know what "matching" means in
-%   %   % matchingLatLonLimits. Why is this different than LatLonLimits?
-%   %   % Comments in header also do not explain inputs/outputs very well
-%   % * Need to rename outputs as well - current names are confusing
-%   % * Need to allow user to input margin of search, with a good
-%   %   % suggestion. Margin should be at least he size of the DEM box width in
-%   %   % the PASDA data
+% - (add items here) Ideas for later are in README.md, "Future work"
 
 
 %% Make sure we are running out of root directory

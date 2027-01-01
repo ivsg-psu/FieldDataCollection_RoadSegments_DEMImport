@@ -1,6 +1,6 @@
 function [mergedElevations, rawElevationMatrix, queryStatus] = ...
     fcn_DEMImport_queryElevationsFromMatchedTiles(...
-    queryLatLon, matchingTileIndexMatrix, overlappingZipPaths, varargin)
+    queryLatLon, matchingTileIndexMatrix, overlappingZipPaths, mergeMethod, localRootFolder, figNum, options)
 %% fcn_DEMImport_queryElevationsFromMatchedTiles 
 % 
 % Queries elevations for a set of latitude/longitude points using the DEM
@@ -12,11 +12,21 @@ function [mergedElevations, rawElevationMatrix, queryStatus] = ...
 % file is available locally, queries elevations from that tile, and then
 % merges multiple DEM results for points that belong to more than one tile.
 %
+% NOTE: elevations are of the bare ground. The tiles do not contain bridges, so
+% for a point on a bridge the result is the ground or water below it, several
+% meters too low for a vehicle on the bridge, and there is no warning.
+%
 % FORMAT: 
 %       [mergedElevations, rawElevationMatrix, queryStatus] = ...
 %           fcn_DEMImport_queryElevationsFromMatchedTiles(...
 %               queryLatLon, matchingTileIndexMatrix, overlappingZipPaths,..
 %               (mergeMethod), (localRootFolder), (figNum))
+%
+%      The optional inputs can also be given by name, in any order:
+%      MergeMethod, LocalRootFolder, FigNum
+%      Example: fcn_DEMImport_queryElevationsFromMatchedTiles(...
+%          queryLatLon, matchingTileIndexMatrix, overlappingZipPaths, MergeMethod='mean')
+%
 % INPUTS:
 %   queryLatLon:  N x 2 matrix of query latitude/longitude points
 % 
@@ -77,7 +87,10 @@ function [mergedElevations, rawElevationMatrix, queryStatus] = ...
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_ensureLocalZipFromPASDAPath
+%      fcn_DEMImport_findLocalFile
+%      fcn_DEMImport_queryElevationsFromSingleTile
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -87,6 +100,8 @@ function [mergedElevations, rawElevationMatrix, queryStatus] = ...
 %
 % This function was written on 2026_04_09 by Aneesh Batchu
 % Questions or comments? abb6486@psu.edu or sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -127,22 +142,42 @@ function [mergedElevations, rawElevationMatrix, queryStatus] = ...
 %   %   % it stopped with an error (Q019)
 %   % * Closed two older TO-DO entries: optional inputs in fast mode (fixed
 %   %   % 2026_04_16), graphical output (this change)
+%   % * The help now says that a point on a bridge gives the ground below it (Q022)
+%   % * Closed a TO-DO entry of 2026_04_13: the test script now checks type,
+%   %   % size and values
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_04_13 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromMatchedTiles
-%   % * The test script is not in standard form (variable type, then size,
-%   %   % then values). Need to fix this.
+% - (add items here)
+
+arguments
+    queryLatLon
+    matchingTileIndexMatrix
+    overlappingZipPaths
+    mergeMethod = []
+    localRootFolder = []
+    figNum = []
+    options.MergeMethod = []
+    options.LocalRootFolder = []
+    options.FigNum = []
+end
+
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["MergeMethod" "LocalRootFolder" "FigNum"];
+mergeMethod = fcn_DEMImport_pickInput("MergeMethod", options.MergeMethod, mergeMethod, 'first', optionNames);
+localRootFolder = fcn_DEMImport_pickInput("LocalRootFolder", options.LocalRootFolder, localRootFolder, fullfile(pwd,'LargeData'), optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 6; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -180,48 +215,18 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed
     if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(3,MAX_NARGIN);
-
         % Check queryLatLon input
         if ~isnumeric(queryLatLon) || ~ismatrix(queryLatLon) || isempty(queryLatLon) || size(queryLatLon,2)~=2
             error('DEMImport:badQueryLatLon','queryLatLon must be a list of points: numbers in 2 columns, latitude and longitude, with at least one row.');
         end
-
-    end
-end
-
-
-% Does user want to specify mergeMethod
-mergeMethod = 'first';
-if (4 <= nargin)
-    temp = varargin{1};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        mergeMethod = temp;
-    end
-end
-
-
-% Does user want to specify localRootFolder
-localRootFolder = fullfile(pwd,'LargeData');
-if (5 <= nargin)
-    temp = varargin{2};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        localRootFolder = temp;
     end
 end
 
 % Does user want to show the plots?
-figNum = [];
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
-
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

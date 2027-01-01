@@ -1,5 +1,5 @@
 function [matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ... 
-    fcn_DEMImport_selectEntriesByZipPathStrings(requiredStrings, LatLonLimits, zipPaths, varargin)
+    fcn_DEMImport_selectEntriesByZipPathStrings(requiredStrings, LatLonLimits, zipPaths, figNum, options)
 %% fcn_DEMImport_selectEntriesByZipPathStrings
 %
 % Selects rows whose zip path contains ALL required string fragments and
@@ -10,6 +10,11 @@ function [matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ...
 % 
 % [matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = fcn_DEMImport_selectEntriesByZipPathStrings(requiredStrings, LatLonLimits, zipPaths, (figNum))
 % 
+%      The optional inputs can also be given by name, in any order:
+%      FigNum
+%      Example: fcn_DEMImport_selectEntriesByZipPathStrings(...
+%          requiredStrings, LatLonLimits, zipPaths, FigNum=5)
+%
 % INPUTS:
 % 
 %   requiredStrings: cell array or string array of strings that must be in
@@ -35,8 +40,8 @@ function [matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ...
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_DEMImport_plotLatLonLimits
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -46,6 +51,8 @@ function [matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ...
 %
 % This function was written on 2026_04_08 by Aneesh Batchu
 % Questions or comments? abb6486@psu.edu or sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -69,19 +76,36 @@ function [matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ...
 % - In fcn_DEMImport_selectEntriesByZipPathStrings
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_selectEntriesByZipPathStrings
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
 % - (add items here)
 
+arguments
+    requiredStrings
+    LatLonLimits
+    zipPaths
+    figNum = []
+    options.FigNum = []
+end
+
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["FigNum"];
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -119,9 +143,6 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed
     if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(3,MAX_NARGIN);
-
         % Check LatLonLimits input
         if ~isnumeric(LatLonLimits) || ~ismatrix(LatLonLimits) || isempty(LatLonLimits) || size(LatLonLimits,2)~=4
             error('DEMImport:badLimits','LatLonLimits must be a list of limits: numbers in 4 columns, [lat_min lat_max lon_min lon_max], with at least one row.');
@@ -140,14 +161,9 @@ end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
-
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

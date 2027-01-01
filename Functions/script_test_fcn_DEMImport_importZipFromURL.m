@@ -22,6 +22,10 @@
 % - In script_test_fcn_DEMImport_importZipFromURL
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_importZipFromURL
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -102,6 +106,30 @@ setenv('MATLABFLAG_DEMIMPORT_FLAG_ALLOW_DOWNLOADS',oldSetting);
 assert(isa(caughtError,'MException'));
 assert(strcmp(caughtError.identifier,'DEMImport:downloadNotAllowed'));
 assert(~isfile(fullfile(testFolder,'pamap','a.zip')));
+rmdir(testFolder,'s');
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A file that is already there with the expected size is not downloaded: -1
+testFolder = tempname;
+mkdir(fullfile(testFolder,'testOnly'));
+writelines("1234567890",fullfile(testFolder,'testOnly','a.zip'));
+fileInfo = dir(fullfile(testFolder,'testOnly','a.zip'));
+thisURL = 'https://www.pasda.psu.edu/download/testOnly/a.zip';
+oldForm = fcn_DEMImport_importZipFromURL(thisURL, [], (fileInfo.bytes), [], (testFolder), (-1));
+newForm = fcn_DEMImport_importZipFromURL(thisURL, ExpectedBytes=fileInfo.bytes, RootOfLargeDataPath=testFolder, FigNum=-1);
+assert(isequaln(newForm,oldForm));
+assert(newForm==-1);
+% A misspelled name is noticed
+caughtError = [];
+try
+    fcn_DEMImport_importZipFromURL(thisURL, ExpectdBytes=5);
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
 rmdir(testFolder,'s');
 
 %% Fast Mode Tests

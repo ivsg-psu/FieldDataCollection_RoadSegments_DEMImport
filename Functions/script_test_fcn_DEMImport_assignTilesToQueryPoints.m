@@ -20,6 +20,10 @@
 % - In script_test_fcn_DEMImport_assignTilesToQueryPoints
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_assignTilesToQueryPoints
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -355,6 +359,20 @@ end
 
 % Only the single-tile function also rejects NaN
 assert(strcmp(fcn_INTERNAL_catchError(@() fcn_DEMImport_queryElevationsFromSingleTile('a.zip', [nan nan])).identifier,'DEMImport:badQueryLatLon'));
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+points = [40.5 -77.5; 50 0];
+limits = [40 41 -78 -77; 40 41 -77.8 -76];
+oldForm = cell(1,5);
+newForm = cell(1,5);
+[oldForm{:}] = fcn_DEMImport_assignTilesToQueryPoints(points, limits, (-1));
+[newForm{:}] = fcn_DEMImport_assignTilesToQueryPoints(points, limits, FigNum=-1);
+assert(isequaln(newForm,oldForm));
+assert(isequal(newForm{5},[2; 0]));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

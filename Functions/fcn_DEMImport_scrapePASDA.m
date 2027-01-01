@@ -1,4 +1,4 @@
-function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
+function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(startAddress, saveFileName, figNum, options)
 % fcn_DEMImport_scrapePASDA  lists all files and folders on the PASDA website,
 % with their sizes. It downloads no files. By default it saves the list into the
 % 'Data' subfolder, in the file 'scrapeDirectoryResultPASDA.mat'
@@ -8,6 +8,11 @@ function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
 %      scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA((startAddress), (saveFileName), (figNum));
 %
 %      The older form still works: fcn_DEMImport_scrapePASDA((figNum))
+%
+%      The optional inputs can also be given by name, in any order:
+%      StartAddress, SaveFileName, FigNum
+%      Example: fcn_DEMImport_scrapePASDA(...
+%          SaveFileName='myList.mat')
 %
 % INPUTS:
 %
@@ -46,7 +51,7 @@ function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -55,6 +60,8 @@ function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
 %
 % This function was written on 2026_04_02 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -78,33 +85,44 @@ function scrapeDirectoryResultPASDA = fcn_DEMImport_scrapePASDA(varargin)
 %   % * It waits for a key only before a scan of the whole site, and not if
 %   %   % no one is at the keyboard (matlab -batch)
 %   % * Fixed bug where the last folder's size was counted twice in the total
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_04_02 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_scrapePASDA
-%   % * Move fcn_INTERNAL_timeStringFromSeconds into DebugTools
+% - (add items here)
 
+arguments
+    startAddress = []
+    saveFileName = []
+    figNum = []
+    options.StartAddress = []
+    options.SaveFileName = []
+    options.FigNum = []
+end
 
+% Older form: the only input is the figure number, not an address
+if isnumeric(startAddress) && ~isempty(startAddress) && isempty(saveFileName) && isempty(figNum)
+    figNum = startAddress;
+    startAddress = [];
+end
 
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["StartAddress" "SaveFileName" "FigNum"];
+startAddress = fcn_DEMImport_pickInput("StartAddress", options.StartAddress, startAddress, 'https://www.pasda.psu.edu/download/', optionNames);
+saveFileName = fcn_DEMImport_pickInput("SaveFileName", options.SaveFileName, saveFileName, [], optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 3; % The largest Number of argument inputs to the function
-
-% Older form: the only input is the figure number, not an address
-if isscalar(varargin) && isnumeric(varargin{1})
-	varargin = {[], [], varargin{1}};
-end
-flagFigNumGiven = length(varargin)==MAX_NARGIN;
-
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (flagFigNumGiven && isequal(varargin{end},-1))
+if isequal(figNum,-1)
 	flag_do_debug = 0; % Flag to plot the results for debugging
-	flag_check_inputs = 0; % Flag to perform input checking
+	flag_check_inputs = 0; %#ok<NASGU> % Flag to perform input checking
 	flag_max_speed = 1;
 else
 	% Check to see if we are externally setting debug mode to be "on"
@@ -117,8 +135,6 @@ else
 		flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
 	end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
 	st = dbstack; %#ok<*UNRCH>
@@ -140,73 +156,24 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if 0==flag_max_speed
-	if flag_check_inputs
-		% Are there the right number of inputs?
-		narginchk(0,MAX_NARGIN);
+% No checks: what is wrong with a file is reported where it is read
 
-		% % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
-		% % or more
-		% fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
-	end
-end
-
-
-% % The following area checks for variable argument inputs (varargin)
-%
-% % Does the user want to specify the estimatedSeconds?
-% % Set defaults first:
-% estimatedSeconds = []; % Default case
-%
-% % Check for user input
-% if 3 <= nargin
-%     temp = varargin{1};
-%     if ~isempty(temp)
-%         % Set the estimatedSeconds
-%         estimatedSeconds = temp;
-%     end
-% end
-%
-% % Does the user want to specify excursion_definition?
-% flag_use_excursion_definition = 0; % Default case
-% flag_excursion_is_a_point_type = 1; % Default case
-% if 4 <= nargin
-%     temp = varargin{2};
-%     if ~isempty(temp)
-%         % Set the excursion values
-%         [flag_excursion_is_a_point_type, excursion_definition] = fcn_Laps_checkZoneType(temp, 'excursion_definition',-1);
-%         flag_use_excursion_definition = 1;
-%     end
-% end
-
-% Does the user want to specify startAddress?
-wholeSiteAddress = 'https://www.pasda.psu.edu/download/';
-rootHyperlink = wholeSiteAddress; % Default value
-if ~isempty(varargin) && ~isempty(varargin{1})
-	rootHyperlink = char(varargin{1});
-end
-flagWholeSite = strcmp(rootHyperlink,wholeSiteAddress);
+rootHyperlink = char(startAddress);
+flagWholeSite = strcmp(rootHyperlink,'https://www.pasda.psu.edu/download/');
 if ~contains(rootHyperlink,'/download/') || rootHyperlink(end)~='/'
-	error('DEMImport:badStartAddress','startAddress must contain ''/download/'' and end in ''/''. It is: %s', rootHyperlink);
+    error('DEMImport:badStartAddress','startAddress must contain ''/download/'' and end in ''/''. It is: %s', rootHyperlink);
 end
 
-% Does the user want to specify saveFileName?
-saveFileName = ''; % Default value: do not save, unless the whole site is listed
-if flagWholeSite
-	saveFileName = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
+% Without a file name the list is not saved, unless the whole site is listed
+if isempty(saveFileName) && flagWholeSite
+    saveFileName = fullfile(pwd,'Data','scrapeDirectoryResultPASDA.mat');
 end
-if 2<=length(varargin) && ~isempty(varargin{2})
-	saveFileName = char(varargin{2});
-end
+saveFileName = char(saveFileName);
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && flagFigNumGiven
-	temp = varargin{end};
-	if ~isempty(temp) % Did the user NOT give an empty figure number?
-		figNum = temp; %#ok<NASGU>
-		flag_do_plots = 1;
-	end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 %% Main code

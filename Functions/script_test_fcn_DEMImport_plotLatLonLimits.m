@@ -20,6 +20,7 @@
 % - In script_test_fcn_DEMImport_plotLatLonLimits
 %   Cases 20001 and 80002 test the output and fast mode (B001, B002);
 %     % they were empty or commented out
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -210,6 +211,31 @@ set(h_geoplot,'LineWidth',5);
 assert(isequal(get(h_geoplot,'LineWidth'),5));
 assert(max(abs([min(h_geoplot.LatitudeData) max(h_geoplot.LatitudeData) min(h_geoplot.LongitudeData) max(h_geoplot.LongitudeData)] - limitsLatLon)) < 1e-9);
 
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+limits = [40 41 -78 -77];
+% 'p', a five-pointed star, would be lost if the option were named PlotFormat:
+% MATLAB would take it for the start of that name
+oldForm = fcn_DEMImport_plotLatLonLimits(limits, ('p'), (figNum));
+assert(strcmp(oldForm.Marker,'pentagram'));
+newForm = fcn_DEMImport_plotLatLonLimits(limits, LineSpec='p', FigNum=figNum);
+assert(strcmp(newForm.Marker,'pentagram'));
+assert(isequal(ancestor(newForm,'figure').Number,figNum));
+for thisHandle = {fcn_DEMImport_plotLatLonLimits(limits, 'p'), fcn_DEMImport_plotLatLonLimits(limits, 'p', [])}
+    assert(strcmp(thisHandle{1}.Marker,'pentagram'));
+    close(ancestor(thisHandle{1},'figure')); % a new figure, since no number was given
+end
+% A misspelled name is noticed
+caughtError = [];
+try
+    fcn_DEMImport_plotLatLonLimits(limits, LineSpc='r-');
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

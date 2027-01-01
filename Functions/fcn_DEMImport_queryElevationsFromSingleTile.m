@@ -1,10 +1,14 @@
-function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon] = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, varargin)
+function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon] = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, queryMode, figNum, options)
 %% fcn_DEMImport_queryElevationsFromSingleTile
 %
 % This function uses a single LOCAL DEM tile to interpolate elevations at
 % the input query lat/lon points. This function assumes the zip file
 % already exists locally.
 % 
+% NOTE: elevations are of the bare ground. The tiles do not contain bridges, so
+% for a point on a bridge the result is the ground or water below it, several
+% meters too low for a vehicle on the bridge, and there is no warning.
+%
 % NOTE: If the function extrapolates the queryPoints to find the
 % elevations, the insideTileFlag would still show that the points are
 % outside. However, the elevationInMeters would have the extrapolated
@@ -13,6 +17,11 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 % FORMAT:
 %
 %     [elevationsInMeters, insideTileFlag, limitsLatLon] = fcn_DEMImport_queryElevationsFromSingleTile(localZipFilePath, queryLatLon, (figNum));
+%
+%      The optional inputs can also be given by name, in any order:
+%      QueryMode, FigNum
+%      Example: fcn_DEMImport_queryElevationsFromSingleTile(...
+%          localZipFilePath, queryLatLon, QueryMode='extrapolate')
 %
 % INPUTS:
 % 
@@ -59,7 +68,10 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 % 
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_extractLimitsFromZipFile
+%      fcn_DEMImport_plotLatLonLimits
+%      fcn_plotRoad_plotLL
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -69,6 +81,8 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 %
 % This function was written on 2026_04_08 by Aneesh Batchu
 % Questions or comments? abb6486@psu.edu or sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 % 
@@ -135,23 +149,38 @@ function [elevationsInMeters, insideTileFlag, limitsLatLon, trueTileCornerLatLon
 %   % * In the plot, the queried points can be seen, and heights are elevations
 %   %   % above sea level, not meters above the base station (B010)
 %   % * An empty or damaged zip file is named in the error (B012)
+%   % * The help now says that a point on a bridge gives the ground below it (Q022)
+%   % * Closed a TO-DO entry of 2026_04_16 (points inside the stated limits
+%   %   % without an answer): solved by 'extrapolate' and by the limits of the grid
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_04_16 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_queryElevationsFromSingleTile
-%   % * The code is reporting that some queries, which are inside the
-%   %   % bounding box, are not actually valid. This is a bug. See PennDOT
-%   %   % demo case 10004 in script_test_fcn_DEMImport_queryElevations
+% - (add items here)
+
+arguments
+    localZipFilePath
+    queryLatLon
+    queryMode = []
+    figNum = []
+    options.QueryMode = []
+    options.FigNum = []
+end
+
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["QueryMode" "FigNum"];
+queryMode = fcn_DEMImport_pickInput("QueryMode", options.QueryMode, queryMode, 'interpolate', optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -189,9 +218,6 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed
     if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
-        
         % Check queryLatLon input
         if ~isnumeric(queryLatLon) || ~ismatrix(queryLatLon) || isempty(queryLatLon) || size(queryLatLon,2)~=2 || any(isnan(queryLatLon),'all')
             error('DEMImport:badQueryLatLon','queryLatLon must be a list of points: numbers (not NaN) in 2 columns, latitude and longitude, with at least one row.');
@@ -204,27 +230,11 @@ if 0==flag_max_speed
     end
 end
 
-
-% Does the user want to specify queryMode?
-queryMode = 'interpolate';
-if nargin >= 3
-    temp = varargin{1};
-    if ~isempty(temp)
-        queryMode = temp;
-    end
-end
-
-
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
-
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

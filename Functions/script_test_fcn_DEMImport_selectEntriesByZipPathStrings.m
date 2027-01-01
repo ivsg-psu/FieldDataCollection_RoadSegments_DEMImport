@@ -23,6 +23,11 @@
 % - In script_test_fcn_DEMImport_selectEntriesByZipPathStrings
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_selectEntriesByZipPathStrings
+%   % * A case that checks which entries are kept, in place of an empty one
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -260,15 +265,41 @@ assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp'
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: Weird case 1
+%% TEST case: all strings must be found, " or " gives a choice, upper case does not matter
 figNum = 20001;
-titleString = sprintf('TEST case: Not coded yet');
+titleString = sprintf('TEST case: all strings must be found, " or " gives a choice');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
 
+zipPaths = ["\DEM\North\a.zip"; "\DEM\South\b.zip"; "\LAS\North\c.zip"; "\DEM\County\d.zip"];
+LatLonLimits = [1 2 3 4; 5 6 7 8; 9 10 11 12; 13 14 15 16];
 
+[matchingLatLonLimits, matchingZipPaths, matchingEntriesFlags] = ...
+    fcn_DEMImport_selectEntriesByZipPathStrings({'\DEM\','\North\'}, LatLonLimits, zipPaths);
+assert(isequal(matchingEntriesFlags,[true; false; false; false]));
+assert(isequal(matchingZipPaths,zipPaths(1)));
+assert(isequal(matchingLatLonLimits,LatLonLimits(1,:)));
 
+[~,~,matchingEntriesFlags] = fcn_DEMImport_selectEntriesByZipPathStrings({'\DEM\','\North\ or \South\'}, LatLonLimits, zipPaths);
+assert(isequal(matchingEntriesFlags,[true; true; false; false]));
+[~,~,matchingEntriesFlags] = fcn_DEMImport_selectEntriesByZipPathStrings("\dem\", LatLonLimits, zipPaths);
+assert(isequal(matchingEntriesFlags,[true; true; false; true]));
+[matchingLatLonLimits, matchingZipPaths] = fcn_DEMImport_selectEntriesByZipPathStrings("nowhere", LatLonLimits, zipPaths);
+assert(isequal(size(matchingLatLonLimits),[0 4]));
+assert(isempty(matchingZipPaths));
 
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+limits = [1 2 3 4; 5 6 7 8];
+paths = ["\DEM\a.zip"; "\LAS\b.zip"];
+oldForm = cell(1,3);
+newForm = cell(1,3);
+[oldForm{:}] = fcn_DEMImport_selectEntriesByZipPathStrings({'\DEM\'}, limits, paths, (-1));
+[newForm{:}] = fcn_DEMImport_selectEntriesByZipPathStrings({'\DEM\'}, limits, paths, FigNum=-1);
+assert(isequaln(newForm,oldForm));
+assert(isequal(newForm{3},[true; false]));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -20,6 +20,10 @@
 % - In script_test_fcn_DEMImport_buildLatLonLimitFiles
 %   % * Moved to IVSG template v1.11: section titles as in the template, each
 %   %   % figure number used once; no case was removed
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_buildLatLonLimitFiles
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -191,6 +195,29 @@ assert(isequal(string(zipPaths(:)), ["\download\North\99990001PAN_dem.zip"; "\do
 assert(isequal(savedLimits, LatLonLimits));
 assert(isequal(savedPaths, zipPaths));
 assert(isequal(savedFtLimits, FtLimits));
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = tempname;
+rootPathName = fullfile(testFolder,'LargeData','download');
+trueLimits = fcn_DEMImport_fillSampleTile(fullfile(rootPathName,'North','99990001PAN_dem.zip'), 1000*ones(5,5));
+oldForm = cell(1,3);
+newForm = cell(1,3);
+[oldForm{:}] = fcn_DEMImport_buildLatLonLimitFiles(rootPathName, (1), (-1));
+[newForm{:}] = fcn_DEMImport_buildLatLonLimitFiles(rootPathName,FlagIgnoreLoadFiles=1, FigNum=-1);
+assert(isequaln(newForm,oldForm));
+assert(max(abs(newForm{1} - trueLimits)) < 1e-6);
+% A misspelled name is noticed
+caughtError = [];
+try
+    fcn_DEMImport_buildLatLonLimitFiles(testFolder, FlagIgnoreFiles=1);
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
+rmdir(testFolder,'s');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

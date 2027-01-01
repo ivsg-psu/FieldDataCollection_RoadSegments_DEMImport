@@ -1,5 +1,5 @@
 # Work queue: DEMImport   (updated 2027-01-01)
-Next IDs: Q023 · S001 · W025 · D010 · T006 · B015 · L001 · R001
+Next IDs: Q027 · S001 · W026 · D012 · T007 · B015 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -15,87 +15,38 @@ Next IDs: Q023 · S001 · W025 · D010 · T006 · B015 · L001 · R001
 - **Download guard**: `fcn_DEMImport_downloadFile`, which stops unless downloads are allowed by a setting.
 
 ## Priorities
-*As of: 2027-01-01 02:30*
+*As of: 2027-01-01 03:21*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 A query on a bridge gives a height that makes sense
-*On a bridge, a query gives the ground under it: 6.5 m too low at point 10 of the test track (bug B014, Sean). The elevation tiles do not contain bridges; the laser scan does. A trial with the scan gave 0.29 m.*
-- **Status:** Waiting
-- **Goal:** G1
-- **What:** Either a way to ask for the height on top, from a laser scan, or a clear statement that elevation tiles give the ground under a bridge.
-- **Why:** Vehicles drive on top of bridges, and the answer comes without a warning.
-- **Next by:** Sean
-- **Next:** Answer Q022: fix it before the first release, or state it as a limit
-- **Sean's part:** Light: one answer, 1 min
-- **Duration:** Claude 2 h, Sean 1 min
-- **Can start:** after the answer
-- **Waits on:** Sean's answer to Q022
-- **As of:** 2027-01-01 02:30
-- **W-items:**
-  - W022 (Claude, waiting): heights on top of a bridge come from a laser scan; steps in Documents/Documentation_DEMImport_laserScanIdeas.md, section 2. Resumes when: Q022 is answered
-
-### #2 The release check passes
-*Sean has tried everything by hand, and one bug is open, the height at bridges (card #1). What is left before a release is the release check itself, and moving the notes of the first release under its name.*
+### #1 The first release is ready to ask for
+*All known bugs are closed, and what is left out is listed in the README under "Future work". The release check passes and a clean install works. Left: a short try by hand of the new inputs by name, then the two requests.*
 - **Status:** Now
 - **Goal:** G2
-- **What:** Run fcn_DebugTools_testRepoForRelease with the 20 real files, fix what it finds, and prepare the release request (skill merge-and-release).
+- **What:** Sean tries the inputs by name (T006); then Claude sends the merge request and the release request.
 - **Why:** Other repos and computers get this code only through a release; `main` still has the code of April 2026.
-- **Next by:** Claude
-- **Next:** W020, in a copy of the repo, hidden
-- **Sean's part:** Light: later, the merge and the release
+- **Next by:** Sean
+- **Next:** T006, two minutes; then Claude prepares the two requests (skill merge-and-release)
+- **Sean's part:** Light: the merge and the release, 10 min
 - **Duration:** Claude 30 min, Sean 10 min
 - **Can start:** now
-- **As of:** 2027-01-01 02:30
+- **As of:** 2027-01-01 03:21
 - **W-items:**
-  - W020 (Claude, now): the release check passes; next: run it in a copy of the repo
-
-### #3 Laser scans show roads, colors and a driver's view
-*Ideas of Sean, 2027-01-01. Finding roads and the driver's view worked in a quick trial; colors from aerial photos need a download first. All steps and results: Documents/Documentation_DEMImport_laserScanIdeas.md.*
-- **Status:** Someday
-- **Goal:** G1
-- **What:** Turn the trials into functions or demos, one at a time.
-- **Why:** Roads could be found quickly in any scan, and the view from above hides much of the height information.
-- **Next by:** Sean
-- **Next:** Say which one to start, and when
-- **Sean's part:** Light: one answer, 1 min; later, judge the pictures
-- **Duration:** Claude 2 h each, Sean 5 min each
-- **Can start:** someday
-- **As of:** 2027-01-01 02:30
-- **W-items:**
-  - W021 (Claude, someday): roads found by smooth and dark ground, scored against known road positions in a second scan
-  - W023 (Claude, someday): the scan colored from PASDA's aerial photos of 2022; the first square is a download of 762 MB and needs Sean's yes
-  - W024 (Claude, someday): a driver's view along the test track, with finer cells near the road
-
-### #4 The remaining wish of the demo's TO-DO list is done
-*Sean's TO-DO of 2026-04-13: clearer names, and a margin input, for the function that picks tiles by area.*
-- **Status:** Someday
-- **Goal:** G1
-- **What:** Clearer names and a margin for fcn_DEMImport_selectEntriesByBoundingBox.
-- **Why:** "Matching" in its names does not say what matches. Nothing gives a wrong answer because of it.
-- **Next by:** Claude
-- **Next:** Propose the new names to Sean
-- **Sean's part:** Light: one answer, 2 min
-- **Duration:** Claude 30 min, Sean 2 min
-- **Can start:** someday
-- **As of:** 2027-01-01 01:16
-- **W-items:**
-  - W011 (Claude, someday): clearer names and a margin input for selecting tiles by area
+  - T006 (Sean, light): are inputs by name easy to use, and is the error for a misspelled name clear?
+  - W020 (Claude, waiting): the merge request and the release request. Resumes when: T006 is answered
 
 ## Waiting on the user
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to. Asked in this repo's own chat (the Kit's KIT-D105).*
-- **Q022** (2027-01-01): a query on a bridge gives the ground below it (B014). The elevation tiles hold no bridges, so the library cannot get this right from a tile. How should the first release handle it? (A) State it as a limit, in the README and the help of the query functions; the height on top from laser scans comes later. (B) Fix it first: the release waits for a new function that takes the height on top from a laser scan, where one exists.
+- none
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T005 (someday; Sean, 2027-01-01: "starting up a new computer and copying over the data is a very long process"): on a second computer, `fcn_DEMImport_checkTestFiles('<path of the shared folder>')` says 20 of 20.
+- T006: Documents/Documentation_DEMImport_templateUpdate.md, "Tests for the user".
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
-- **B014** (Sean, 2027-01-01): "The scan returns for bridges, in the functions as built, often give the height of the location under the bridge, even when the location queried is on top of the bridge."
-  Repro: demo 1, point 10 (40.8642186, -77.8372341). Expected: about 368.2 m, the road. Actual: 6.5 m lower.
-  Cause: the elevation tiles are maps of the ground, without bridges. Status: open, waits for Q022. Found earlier as B009 and closed once the bridge was known as the reason; Sean counts the height itself as a bug.
+- none known.
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
@@ -109,6 +60,12 @@ Next IDs: Q023 · S001 · W025 · D010 · T006 · B015 · L001 · R001
 - `XMLsWithProblems/` holds the same tiles two or three times (three runs in April 2026). It is data of this repo, so it stays.
 
 ## Finished (newest first)
+- 2027-01-01 The release check (fcn_DebugTools_testRepoForRelease) passes: 432 test sections run, 432 passed, 2 cases skipped (downloads are off; a file of the PennDOTSHP repo). A clean install from an empty folder works: three libraries from GitHub, four demos to their last panel, the README example gives 366.24 m.
+- 2027-01-01 W025: the 15 older functions take optional inputs by name too, and no commented-out DebugTools checks are left (Q026). Checked: 28 results of older calls on real tiles are the same before and after; a test of both forms in each test script.
+- 2027-01-01 W011: fcn_DEMImport_selectEntriesByBoundingBox: clearer names, help, and MarginInDegrees (Q023).
+- 2027-01-01 Found by the release check and fixed: a test that expected a plot of files that cannot be read; three test cases that tested nothing; help texts that named functions no longer called; two old TO-DO notes already solved.
+- 2027-01-01 B014: a query on a bridge gives the ground below it. Cause: the elevation tiles hold no bridges. Stated as a limit in the README and the help (Q022 A, D010).
+- 2027-01-01 W021 to W024, T005: closed here and listed in README.md, "Future work" (Q025 A, D011): roads in a laser scan, heights on top of bridges, colors from photos (download of 762 MB approved), driver's view, the shared folder on a second computer.
 - 2027-01-01 Laser scan ideas tried and written down: roads, bridges, photos, driver's view (Documents/Documentation_DEMImport_laserScanIdeas.md). No library code changed.
 - 2027-01-01 T004 (Sean): demo 4 "looks clear"; the download question and the NaN are "very clear"; the second computer waits (T005).
 - 2027-01-01 W019: a second try after 5 seconds when a data drive does not answer (Q020, D009): unzipping a tile, making folders, the hash check, the earlier results of the area job. Also seen on the real drive D: while it was asleep: the first read of a good tile failed with "Invalid ZIP file", the second worked (24.7 s in all; 0.2 s once awake). Tests: 404 sections pass, 7 of them skipped.

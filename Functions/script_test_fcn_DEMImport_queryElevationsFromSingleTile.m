@@ -37,6 +37,7 @@
 %   % * Added cases 20007 and 20008 (B010, B012)
 %   % * Cases that need real PASDA files are skipped, and say so, if the files
 %   %   % are not on this computer (Sean, 2027-01-01)
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -537,6 +538,32 @@ assert(isa(caughtError,'MException'));
 assert(strcmp(caughtError.identifier,'DEMImport:noGridInZip'));
 assert(contains(caughtError.message,localZipFilePath));
 
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+localRootFolder = tempname;
+zipPaths = {'\download\A\DEM\North\99990001PAN_dem.zip'; '\download\B\DEM\North\99990002PAN_dem.zip'};
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(50,50));
+fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{2}), 2000*ones(50,50));
+queryLatLon = [mean(limits(1:2)) mean(limits(3:4))];
+zipFile = fullfile(localRootFolder,zipPaths{1});
+pointsInAndOut = [queryLatLon; limits(1)-0.0005 queryLatLon(2)];
+oldForm = cell(1,4);
+newForm = cell(1,4);
+[oldForm{:}] = fcn_DEMImport_queryElevationsFromSingleTile(zipFile, pointsInAndOut, ('extrapolate'), (-1));
+[newForm{:}] = fcn_DEMImport_queryElevationsFromSingleTile(zipFile, pointsInAndOut, QueryMode='extrapolate', FigNum=-1);
+assert(isequaln(newForm,oldForm));
+% A misspelled name is noticed
+caughtError = [];
+try
+    fcn_DEMImport_queryElevationsFromSingleTile(zipFile, pointsInAndOut, QuryMode='extrapolate');
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
+rmdir(localRootFolder,'s');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -77,4 +77,18 @@ If a read from a drive fails, the code waits about 5 seconds and tries once more
 Why: "This is a spinning drive, so it takes about 2 to 3 seconds after a pause or first request for data to come through. Unfortunately, windows doesn't typically wait and will return an access error. A retry nearly always works."
 Affects: W019, fcn_DEMImport_retryOnce and the functions that call it.
 
+## D010 · 2027-01-01 02:55 ET · Sean Brennan (in this repo's own chat)
+The height at bridges is stated as a limit of the elevation tiles, in the README and the help of the query functions; the first release does not wait for a fix.  ← Q022 A ("State it as a limit")
+Why: the tiles hold no bridges, so a query of a tile cannot give the height on top.
+Affects: B014 (closed), W022, README.md.
+
+## D011 · 2027-01-01 02:56 to 03:06 ET · Sean Brennan (in this repo's own chat)
+- "For a release, we should minimize open questions, known issues, to-do items, and open cards. Anything that remains should be intentional, and documented, not accidental."
+- fcn_DEMImport_selectEntriesByBoundingBox gets clearer names and a margin, given by name: "We don't want to add input positions. As well, last value of positional arguments is always figure number in styling, so we don't want to break that convention either".  ← Q023 A
+- A clean install may be tried: a copy in Claude's work folder, with the three libraries downloaded from GitHub.  ← Q024 A
+- Ideas for later go into one list, "Future work" in the README, and their cards close.  ← Q025 A
+- The other 14 older functions take optional inputs by name too: "A. As well, be sure to remove DebugTools input checking also, as noted in the Template."  ← Q026 A
+- The download of one aerial photo (255019425.zip, 762 MB) is approved, as part of the future work: "Please add this to the README future work also. Sean approves."
+Affects: W011, W020 to W024, T005, all functions, README.md.
+
 Claude's own choices under D007, open to Sean's correction: fcn_DEMImport_extractLimitsFromZipFile has a third, optional output, the folder of the unzipped files (needed for B007); a tile file of 0 bytes counts as missing (B012); the look of the two plots (B003, B010).

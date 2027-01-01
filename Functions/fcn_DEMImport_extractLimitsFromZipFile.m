@@ -1,4 +1,4 @@
-function [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, varargin)
+function [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, figNum, options)
 % fcn_DEMImport_extractLimitsFromZipFile  extracts the given zip file to a
 % temporary folder, searches for XML files, uses the XML file to find
 % LatLonLimits, and removes the temporary folder when done
@@ -6,6 +6,11 @@ function [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFr
 % FORMAT:
 %
 %      [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (figNum));
+%
+%      The optional inputs can also be given by name, in any order:
+%      FigNum
+%      Example: fcn_DEMImport_extractLimitsFromZipFile(...
+%          zipFile, FigNum=5)
 %
 % INPUTS:
 %
@@ -32,7 +37,11 @@ function [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFr
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%      fcn_DEMImport_extractLatLonLimitsFromXML
+%      fcn_DEMImport_plotLatLonLimits
+%      fcn_DEMImport_retryOnce
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -41,6 +50,8 @@ function [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFr
 %
 % This function was written on 2026_03_26 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -80,22 +91,31 @@ function [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFr
 %   % * Added a third output, the folder that figNum of -2 keeps
 %   % * If a data drive does not answer, for example since it is starting up,
 %   %   % waits and tries once more (Q020)
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_03_26 by Sean Brennan, sbrennan@psu.edu
-% - (fill in items here)
+% - (add items here)
 
+arguments
+    zipFile
+    figNum = []
+    options.FigNum = []
+end
 
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["FigNum"];
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 2; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -110,8 +130,6 @@ else
         flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
     end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
@@ -135,9 +153,6 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed
     if flag_check_inputs
-        % Are there the right number of inputs?
-		narginchk(1,MAX_NARGIN);
-
 		% Input validation
 		if ~ischar(zipFile) && ~isstring(zipFile)
 			error('zipFile must be a character vector or string scalar.');
@@ -146,49 +161,13 @@ if 0==flag_max_speed
 		if ~isfile(zipFile)
 			error('Zip file does not exist: %s', zipFile);
 		end
-
     end
 end
 
-
-% % The following area checks for variable argument inputs (varargin)
-% 
-% % Does the user want to specify the end_definition?
-% % Set defaults first:
-% end_zone_definition = start_zone_definition; % Default case
-% flag_end_is_a_point_type = flag_start_is_a_point_type; % Inheret the start case
-% % Check for user input
-% if 3 <= nargin
-%     temp = varargin{1};
-%     if ~isempty(temp)
-%         % Set the end values
-%         [flag_end_is_a_point_type, end_zone_definition] = fcn_Laps_checkZoneType(temp, 'end_definition', -1);
-%     end
-% end
-% 
-% % Does the user want to specify excursion_definition?
-% flag_use_excursion_definition = 0; % Default case
-% flag_excursion_is_a_point_type = 1; % Default case
-% if 4 <= nargin
-%     temp = varargin{2};
-%     if ~isempty(temp)
-%         % Set the excursion values
-%         [flag_excursion_is_a_point_type, excursion_definition] = fcn_Laps_checkZoneType(temp, 'excursion_definition',-1);
-%         flag_use_excursion_definition = 1;
-%     end
-% end
-
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-figNum = [];
-if (0==flag_max_speed) && (MAX_NARGIN == nargin) 
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp; 
-		if figNum>0
-			flag_do_plots = 1;
-		end
-    end
+if (0==flag_max_speed) && ~isempty(figNum) && figNum>0
+    flag_do_plots = 1;
 end
 
 %% Main code

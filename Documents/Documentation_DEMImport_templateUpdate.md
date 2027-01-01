@@ -5,7 +5,7 @@
 **Status:** v1.10 BUILT, 2026-12-27 (Kit Q392 A; D005). v1.11 BUILT, 2026-12-31 (Kit Q433; D006). C17 done 2027-01-01 (Q009 A).
 
 ## Review now
-- Nothing waiting.
+- T006, in "Tests for the user" (2 min).
 
 What came out differently from the list:
 - C9: DebugTools stays in `dependencies.json`. Two calls in a switched-off part of one test still use it, and the release check needs it.
@@ -67,7 +67,7 @@ Each plays as panels: goal, setup, steps, summary. No dotted lines, and a unit o
 
 ## 5. Before a release
 Not ready. No release of a repo with known bugs, and a function that does not fully work, or works poorly in a person's hands, is a bug (Sean, 2026-12-30; relayed by the Kit). No bug is known to be open since 2027-01-01 (B001 to B013 are closed; `Documents/Claude/work_queue.md`). Sean tried the demos, the functions and the README by hand, and ran the install part. Still open:
-- The release check itself (fcn_DebugTools_testRepoForRelease) has not been run on this state.
+- T006. (The release check passed on 2027-01-01: 432 of 432 sections. A clean install works.)
 
 ## 6. From v1.10 to v1.11 (2026-12-31, W016)
 - **Demos:** the three demos already had solid lines only, and a unit on every axis and number, so only their version line changed.
@@ -75,10 +75,20 @@ Not ready. No release of a repo with known bugs, and a function that does not fu
 - **Functions and test scripts:** section titles, names and ends of inner functions, TO-DO sections, one use of each figure number, "Execution time [ms]". The v1.10 pass had missed these; the kit's template check, new since then, finds them.
 - **Helpers:** fcn_DEMImport_demoPanels and the three helpers' test scripts copied again from Templates_2026_12_28.
 - **Revision notes** of the main demo moved to `Documents/Documentation_DEMImport_ReleaseNotes.md`, word for word (C18).
-- **Left as advice:** the older functions keep their positional inputs, so they carry no "function v1.2" line; changing that would change every call.
+- **Older functions:** since 2027-01-01 they take optional inputs by name too, and carry the "function v1.2" line (Q026). Older calls still work.
 
 ## Tests for the user
-T001 to T004 were answered by Sean on 2027-01-01 (Change log). For someday: T005, which is step 3 of T004. Kept for reference:
+T001 to T004 were answered by Sean on 2027-01-01 (Change log). Step 3 of T004, the second computer, is future work (README.md). Kept for reference:
+- **T006: are inputs by name easy to use?** (2 min; new since your hand tests, Q026)
+  1. Run `script_demo_DEMImport` once and close its menu, so that the new files are in use. Then type:
+     ```matlab
+     root = fullfile(pwd,'Data','demoTiles');
+     tile = {'\download\DEM\North\testTrackPAN_dem.zip'};
+     limits = fcn_DEMImport_extractLimitsFromZipFile(fullfile(root,tile{1}));
+     fcn_DEMImport_queryElevations([40.8623 -77.8365], limits, tile, LocalRootFolder=root, FigNum=5)
+     ```
+     Judge: is the call easy to read, and is the map what you expect?
+  2. Type the last line again with a typing error: `LocalRotFolder=root`. Judge: does the error tell you what to fix?
 - **T004: are the changes after your hand tests right?** (about 5 min)
   1. Run `script_demo_DEMImport` and choose demo 4. Judge: does the test track look right, and is each panel clear?
   2. Type the lines below. The point is in Harrisburg; its tile is not on your computer, so MATLAB should name it and ask Y/N. Judge: is the question clear? Answer N, then look at the result: is it clear why it is NaN?

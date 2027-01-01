@@ -30,6 +30,7 @@
 %   % * Cases that need real PASDA files are skipped, and say so, if the files
 %   %   % are not on this computer (Sean, 2027-01-01)
 %   % * Added case 20006: a tile that cannot be read at first (Q020)
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -117,35 +118,20 @@ end % Ends the part that needs real files
 close all;
 fprintf(1,'Figure: 2XXXXXX: TEST mode cases\n');
 
-%% TEST case: Weird case 1
+%% TEST case: a zip file without a description of the tile gives NaN
 figNum = 20001;
-titleString = sprintf('TEST case: Weird case 1');
+titleString = sprintf('TEST case: a zip file without a description of the tile gives NaN');
 fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
-figure(figNum); clf;
 
-% zipFile = 'D:\GitHubMirror\IVSG\FieldDataCollection\RoadSegments\DEMImport\LargeData\download\pamap\LidarMosaics\CountyMosaics\county_DEM_3M\PAMAP_DEM_mosaic_York_3m.zip';
-% 
-% % Call the function
-% [limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, figNum);
-% 
-% sgtitle(titleString, 'Interpreter','none');
-% 
-% 
-% % Check variable types
-% assert(isnumeric(limitsLatLon));
-% assert(isnumeric(limitsFt));
-% 
-% % Check variable sizes
-% assert(isequal(size(limitsLatLon),[1 4]));
-% assert(isequal(size(limitsFt),[1 4]));
-% 
-% % Check variable values
-% assert(isequal(round(limitsLatLon,4),[39.6799   40.2378  -77.1762  -76.2045]));
-% assert(isequal(round(limitsFt/1E6,4),round([0.1300    0.3300    2.1300    2.4000],4)));
-% 
-% % Make sure plot opened up
-% assert(isequal(get(gcf,'Number'),figNum));
-
+testFolder = tempname;
+mkdir(testFolder);
+writelines("no tile here",fullfile(testFolder,'notes.txt'));
+zipFile = fullfile(testFolder,'noTile.zip');
+zip(zipFile,'notes.txt',testFolder);
+[limitsLatLon, limitsFt] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, -1);
+rmdir(testFolder,'s');
+assert(isequal(size(limitsLatLon),[1 4]) && all(isnan(limitsLatLon)));
+assert(isequal(size(limitsFt),[1 4]) && all(isnan(limitsFt)));
 
 %% TEST case: Test with -2 option to avoid deleting extraction directory
 figNum = 20002;
@@ -287,6 +273,24 @@ limitsLatLon = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (-1));
 delete(lateCopy);
 rmdir(testFolder,'s');
 assert(max(abs(limitsLatLon - trueLimits)) < 1e-6);
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = tempname;
+zipFile = fullfile(testFolder,'99990001PAN_dem.zip');
+fcn_DEMImport_fillSampleTile(zipFile, 1000*ones(5,5));
+oldForm = cell(1,2);
+newForm = cell(1,2);
+[oldForm{:}] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (-1));
+[newForm{:}] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, FigNum=-1);
+[~, ~, extractFolder] = fcn_DEMImport_extractLimitsFromZipFile(zipFile, FigNum=-2);
+assert(isfolder(extractFolder)); % -2 keeps the unzipped files
+rmdir(extractFolder,'s');
+rmdir(testFolder,'s');
+assert(isequaln(newForm,oldForm));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

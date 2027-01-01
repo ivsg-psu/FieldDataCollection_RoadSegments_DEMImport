@@ -1,4 +1,4 @@
-function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
+function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, estimatedSeconds, expectedBytes, PASDA_URL_Prefix, rootOfLargeDataPath, figNum, options)
 % fcn_DEMImport_importZipFromURL  imports PAMAP DEMs from the PASDA
 % database
 %
@@ -6,6 +6,12 @@ function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
 %
 %      fcn_DEMImport_importZipFromURL(URLtoImport,  ...
 %      (estimatedSeconds), (expectedBytes), (PASDA_URL_Prefix), (rootOfLargeDataPath), (figNum));
+%
+%      The optional inputs can also be given by name, in any order:
+%      EstimatedSeconds, ExpectedBytes, PasdaUrlPrefix, 
+%      RootOfLargeDataPath, FigNum
+%      Example: fcn_DEMImport_importZipFromURL(...
+%          URLtoImport, ExpectedBytes=19980348)
 %
 % INPUTS:
 %
@@ -37,6 +43,7 @@ function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
 % DEPENDENCIES:
 %
 %      fcn_DEMImport_downloadFile (stops unless downloads are allowed)
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -45,6 +52,8 @@ function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
 %
 % This function was written on 2026_03_31 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -86,25 +95,44 @@ function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
 % - In fcn_DEMImport_importZipFromURL
 %   % * If a data drive does not answer, for example since it is starting up,
 %   %   % waits and tries once more (Q020)
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_03_31 by Sean Brennan, sbrennan@psu.edu
-% - Nothing to add here
+% - (add items here)
 
+arguments
+    URLtoImport
+    estimatedSeconds = []
+    expectedBytes = []
+    PASDA_URL_Prefix = []
+    rootOfLargeDataPath = []
+    figNum = []
+    options.EstimatedSeconds = []
+    options.ExpectedBytes = []
+    options.PasdaUrlPrefix = []
+    options.RootOfLargeDataPath = []
+    options.FigNum = []
+end
 
-
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["EstimatedSeconds" "ExpectedBytes" "PasdaUrlPrefix" "RootOfLargeDataPath" "FigNum"];
+estimatedSeconds = fcn_DEMImport_pickInput("EstimatedSeconds", options.EstimatedSeconds, estimatedSeconds, [], optionNames);
+expectedBytes = fcn_DEMImport_pickInput("ExpectedBytes", options.ExpectedBytes, expectedBytes, -1, optionNames);
+PASDA_URL_Prefix = fcn_DEMImport_pickInput("PasdaUrlPrefix", options.PasdaUrlPrefix, PASDA_URL_Prefix, 'https://www.pasda.psu.edu/download/', optionNames);
+rootOfLargeDataPath = fcn_DEMImport_pickInput("RootOfLargeDataPath", options.RootOfLargeDataPath, rootOfLargeDataPath, fullfile(pwd,'LargeData','download'), optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 6; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
-    flag_check_inputs = 0; % Flag to perform input checking
+    flag_check_inputs = 0; %#ok<NASGU> % Flag to perform input checking
     flag_max_speed = 1;
 else
     % Check to see if we are externally setting debug mode to be "on"
@@ -117,8 +145,6 @@ else
         flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
     end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
@@ -140,73 +166,12 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if 0==flag_max_speed
-    if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(1,MAX_NARGIN);
-
-        % % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
-        % % or more
-        % fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
-    end
-end
-
-
-% The following area checks for variable argument inputs (varargin)
-
-% Does the user want to specify the estimatedSeconds?
-estimatedSeconds = []; % Default case
-% Check for user input
-if 2 <= nargin
-    temp = varargin{1};
-    if ~isempty(temp)
-        % Set the estimatedSeconds
-        estimatedSeconds = temp;
-    end
-end
-
-% Does the user want to specify the estimatedSeconds?
-expectedBytes = -1; % Default case
-% Check for user input
-if 3 <= nargin
-    temp = varargin{2};
-    if ~isempty(temp)
-        % Set the estimatedSeconds
-        expectedBytes = temp;
-    end
-end
-
-
-
-
-% Does the user want to specify PASDA_URL_Prefix?
-PASDA_URL_Prefix = 'https://www.pasda.psu.edu/download/'; % Default value
-if 4 <= nargin
-    temp = varargin{3};
-    if ~isempty(temp)
-        PASDA_URL_Prefix = temp;
-    end
-end
-
-
-% Does the user want to specify rootOfLargeDataPath?
-rootOfLargeDataPath = fullfile(pwd,'LargeData','download'); % Default value
-if 5 <= nargin
-    temp = varargin{4};
-    if ~isempty(temp)
-        rootOfLargeDataPath = temp;
-    end
-end
-
+% No checks: what is wrong with a file is reported where it is read
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp; %#ok<NASGU>
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 %% Main code

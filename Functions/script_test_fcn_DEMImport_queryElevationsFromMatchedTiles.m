@@ -33,6 +33,7 @@
 %   % * Added cases 20004 and 20005 (B008, B003)
 %   % * Cases that need real PASDA files are skipped, and say so, if the files
 %   %   % are not on this computer (Sean, 2027-01-01)
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -500,6 +501,31 @@ assert(isa(caughtError,'MException'));
 assert(strcmp(caughtError.identifier,'DEMImport:downloadFailed'));
 assert(strcmp(settingAfterwards,'0'));
 
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+localRootFolder = tempname;
+zipPaths = {'\download\A\DEM\North\99990001PAN_dem.zip'; '\download\B\DEM\North\99990002PAN_dem.zip'};
+limits = fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{1}), 1000*ones(50,50));
+fcn_DEMImport_fillSampleTile(fullfile(localRootFolder,zipPaths{2}), 2000*ones(50,50));
+queryLatLon = [mean(limits(1:2)) mean(limits(3:4))];
+oldForm = cell(1,3);
+newForm = cell(1,3);
+[oldForm{:}] = fcn_DEMImport_queryElevationsFromMatchedTiles(queryLatLon, [1 2], zipPaths, ('mean'), (localRootFolder), (-1));
+[newForm{:}] = fcn_DEMImport_queryElevationsFromMatchedTiles(queryLatLon, [1 2], zipPaths, LocalRootFolder=localRootFolder, MergeMethod='mean', FigNum=-1);
+assert(isequaln(newForm,oldForm));
+assert(abs(newForm{1} - 1500/3.2808398950131) < 1e-3);
+% A misspelled name is noticed
+caughtError = [];
+try
+    fcn_DEMImport_queryElevationsFromMatchedTiles(queryLatLon, [1 2], zipPaths, MergMethod='mean');
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
+rmdir(localRootFolder,'s');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

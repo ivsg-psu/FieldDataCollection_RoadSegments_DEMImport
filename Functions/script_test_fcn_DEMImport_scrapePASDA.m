@@ -22,6 +22,7 @@
 %     % website in a temporary folder (B005). Cases 10002 and 10003 are gone:
 %     % they were switched off, and called this function with the inputs of
 %     % another one
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -128,6 +129,25 @@ for badAddress = ["https://www.pasda.psu.edu/download/adamscounty", "https://www
     assert(strcmp(caughtError.identifier,'DEMImport:badStartAddress'));
 end
 
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = fcn_INTERNAL_fillSampleSite;
+startAddress = ['file:///' strrep(testFolder,'\','/') '/download/'];
+oldForm = fcn_DEMImport_scrapePASDA(startAddress, [], (-1));
+newForm = fcn_DEMImport_scrapePASDA(StartAddress=startAddress, FigNum=-1);
+assert(isequaln(newForm,oldForm));
+% A misspelled name is noticed
+caughtError = [];
+try
+    fcn_DEMImport_scrapePASDA(StartAdress=startAddress);
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
+rmdir(testFolder,'s');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

@@ -1,10 +1,10 @@
 # DEMImport: ideas for laser scans, tried out and kept for later
 <!-- For people: four ideas of Sean Brennan (2027-01-01) about the laser scan of the test track: what was tried, how, what came out, and what is left to do. None of this is in the library yet. -->
 
-Written 2027-01-01. Everything here is a quick trial, not a tested function. The open work is in `Documents/Claude/work_queue.md` under the numbers given.
+Written 2027-01-01. Everything here is a quick trial, not a tested function. The open work is listed in README.md, "Future work"; the W numbers are from when it was tried.
 
 ## Review now
-- **(Claude to user)** Q022: how the first release handles heights at bridges (section 2, and "Open questions").
+- Nothing waiting. These ideas are for after the first release (README.md, "Future work").
 
 | Idea | Result of the trial | Work item |
 |---|---|---|
@@ -89,7 +89,7 @@ Not tried. From PASDA's list (`Data/scrapeDirectoryResultPASDA.mat`):
 
 The photos of 2022 have the same square names as the scan. If the files also state their position, as such photos normally do, aligning them means looking up the pixel under each point, with no fitting. That is expected, not checked.
 
-**Steps to try:** download one square, `255019425` (bridge, points 1 and 8 to 12); read it with `readgeoraster`; check that it uses the same coordinates as the scan (feet, EPSG 2271); look up red, green and blue at each point; check the alignment on sharp edges such as road paint and roof corners.
+**Steps to try:** download one square, `255019425` (762 MB; approved by Sean, 2027-01-01) (bridge, points 1 and 8 to 12); read it with `readgeoraster`; check that it uses the same coordinates as the scan (feet, EPSG 2271); look up red, green and blue at each point; check the alignment on sharp edges such as road paint and roof corners.
 
 **Known weak spots:** a photo shows only what is on top, so the ground below a bridge or tree gets the wrong color; tall things can lean in such photos, so their sides may be shifted.
 
@@ -109,16 +109,17 @@ From point 8 to point 11, 271 m, over the bridge. Gray: laser intensity. Green: 
 **To do:** cells of 0.25 to 0.5 m near the road (the scan has 22 points per square meter, so about 1 to 5 per cell); trees as points instead of a surface; the colors of idea 3; a centerline measured by GPS instead of a found path.
 
 ## Plan
-Bridges first (section 2), since that is a bug and its layers also help sections 1 and 4. The others are for later, in Sean's order.
+After the first release (Q025). Bridges first (section 2): its layers also help sections 1 and 4.
 
 ## Tests for the user
 None yet.
 
 ## Open questions
-- **Q022:** an elevation tile holds no bridges, so a query on a bridge gives the ground below it. For the first release: (A) state it as a limit in the README and the help of the query functions, and add the height on top from laser scans later; (B) fix it first, with a new function that uses a laser scan where one exists.
+- None.
 
 ## Change log
 - 2027-01-01, Sean Brennan: asked whether smooth ground can show roads; then, on the pictures: "The images do seem to show that the road is captured, other than the bridge areas, at least at the track." Asked for this document, and about bridges, aerial photos and a driver's view.
+- 2027-01-01, Sean Brennan: Q022 A, for the first release the height at bridges is stated as a limit; the download for section 3 (one square, 762 MB) is approved.
 - 2027-01-01, Claude: trials of sections 1, 2 and 4; section 3 from PASDA's list only.
 
 ## Sources

@@ -20,6 +20,10 @@
 %   % * Moved to IVSG template v1.11: sections as in the template
 %   % * Cases 10001, 20002, 80001 and 80002 run, with a made-up file; before,
 %   %   % all cases but one were commented out
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In script_test_fcn_DEMImport_extractLatLonLimitsFromLASPRJ
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -126,6 +130,20 @@ assert(contains(errorMessage,'Could not interpret WKT'));
 % in this repo; it was checked by hand in April 2026):
 %   limitsLatLon, to 4 decimals: [40.3788 40.3862 -79.8856 -79.8759]
 %   limitsFt/1E6, to 4 decimals: [0.3880 0.3907 1.3737 1.3763]
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+[testFolder, lasFilepath, prjFilepath] = fcn_INTERNAL_fillSampleScan;
+oldForm = cell(1,2);
+newForm = cell(1,2);
+[oldForm{:}] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, (-1));
+[newForm{:}] = fcn_DEMImport_extractLatLonLimitsFromLASPRJ(lasFilepath, prjFilepath, FigNum=-1);
+rmdir(testFolder,'s');
+assert(isequaln(newForm,oldForm));
+assert(~any(isnan(newForm{1})));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

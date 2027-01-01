@@ -1,4 +1,4 @@
-function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, dataStringToExtract, varargin)
+function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, dataStringToExtract, rootOfLargeDataPath, figNum, options)
 % fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive  copies subfolders from
 % PASDA website to local drive
 %
@@ -11,6 +11,11 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %
 %      Before a large copy (more than about 2 seconds), it shows the amount and
 %      the estimated time, and asks Y/N in the Command Window.
+%
+%      The optional inputs can also be given by name, in any order:
+%      RootOfLargeDataPath, FigNum
+%      Example: fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(...
+%          scrapeDirectoryResult, 'pamap', RootOfLargeDataPath='D:\LargeData\download')
 %
 % INPUTS:
 %
@@ -36,9 +41,9 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
 %      fcn_DEMImport_importZipFromURL
-%      
+%      fcn_DEMImport_pickInput
+%
 % EXAMPLES:
 %
 %     See the script: script_test_fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
@@ -46,6 +51,8 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 %
 % This function was written on 2026_04_02 by S. Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -78,33 +85,43 @@ function fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(scrapeDirectoryResult, 
 % - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
 %   % * Before a large copy it asks Y/N; before, it stopped, and could only be
 %   %   % used by editing this file (B004)
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
-% 2026_04_11 by Sean Brennan, sbrennan@psu.edu
-% - In fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
-%   % * (add items here)
+% - (add items here)
 
+arguments
+    scrapeDirectoryResult
+    dataStringToExtract
+    rootOfLargeDataPath = []
+    figNum = []
+    options.RootOfLargeDataPath = []
+    options.FigNum = []
+end
 
+% Older form: the third input is the figure number, not a folder
+if isnumeric(rootOfLargeDataPath) && ~isempty(rootOfLargeDataPath) && isempty(figNum)
+    figNum = rootOfLargeDataPath;
+    rootOfLargeDataPath = [];
+end
 
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["RootOfLargeDataPath" "FigNum"];
+rootOfLargeDataPath = fcn_DEMImport_pickInput("RootOfLargeDataPath", options.RootOfLargeDataPath, rootOfLargeDataPath, fullfile(pwd,'LargeData','download'), optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
 
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 4; % The largest Number of argument inputs to the function
-
-% Older form: the third input is the figure number, not a folder
-if nargin==3 && isnumeric(varargin{1})
-    varargin = {[], varargin{1}};
-end
-flagFigNumGiven = length(varargin)==2;
-
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (flagFigNumGiven && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
-    flag_check_inputs = 0; % Flag to perform input checking
+    flag_check_inputs = 0; %#ok<NASGU> % Flag to perform input checking
     flag_max_speed = 1;
 else
     % Check to see if we are externally setting debug mode to be "on"
@@ -117,8 +134,6 @@ else
         flag_check_inputs  = str2double(MATLABFLAG_DEMIMPORT_FLAG_CHECK_INPUTS);
     end
 end
-
-% flag_do_debug = 1;
 
 if flag_do_debug % If debugging is on, print on entry/exit to the function
     st = dbstack; %#ok<*UNRCH>
@@ -140,59 +155,12 @@ end
 %              |_|
 % See: http://patorjk.com/software/taag/#p=display&f=Big&t=Inputs
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-if 0==flag_max_speed
-    if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(2,MAX_NARGIN);
-
-        % % Check the input_path to be sure it has 2 or 3 columns, minimum 2 rows
-        % % or more
-        % fcn_DebugTools_checkInputsToFunctions(input_path, '2or3column_of_numbers',[2 3]);
-    end
-end
-
-
-% % The following area checks for variable argument inputs (varargin)
-% 
-% % Does the user want to specify the estimatedSeconds?
-% % Set defaults first:
-% estimatedSeconds = []; % Default case
-% 
-% % Check for user input
-% if 3 <= nargin
-%     temp = varargin{1};
-%     if ~isempty(temp)
-%         % Set the estimatedSeconds
-%         estimatedSeconds = temp;
-%     end
-% end
-% 
-% % Does the user want to specify excursion_definition?
-% flag_use_excursion_definition = 0; % Default case
-% flag_excursion_is_a_point_type = 1; % Default case
-% if 4 <= nargin
-%     temp = varargin{2};
-%     if ~isempty(temp)
-%         % Set the excursion values
-%         [flag_excursion_is_a_point_type, excursion_definition] = fcn_Laps_checkZoneType(temp, 'excursion_definition',-1);
-%         flag_use_excursion_definition = 1;
-%     end
-% end
-
-% Does the user want to specify rootOfLargeDataPath?
-rootOfLargeDataPath = fullfile(pwd,'LargeData','download'); % Default value
-if ~isempty(varargin) && ~isempty(varargin{1})
-    rootOfLargeDataPath = varargin{1};
-end
+% No checks: what is wrong with a file is reported where it is read
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && flagFigNumGiven
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp; %#ok<NASGU>
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
 
 %% Main code

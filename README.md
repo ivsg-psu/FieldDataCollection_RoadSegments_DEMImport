@@ -51,6 +51,7 @@ The purpose of this code is to support the import of Digital Elevation Maps (DEM
         <li><a href="#definition-of-elevations-units-and-limits">Definition of Elevations, Units and Limits</a></li>
       </ul>
     </li>
+    <li><a href="#future-work">Future work</a></li>
     <li><a href="#license">License</a></li>
     <li><a href="#release-notes">Release notes</a></li>
     <li><a href="#contact">Contact</a></li>
@@ -152,7 +153,7 @@ The main function of this repo: gives the elevation, in meters, at a list of lat
 3. fcn_DEMImport_assignTilesToQueryPoints - finds the tile, or tiles, that contain each point.
 4. fcn_DEMImport_queryElevationsFromMatchedTiles - reads each tile once, and merges the results if a point is in several tiles.
 
-A point without elevation is returned as NaN, with a warning. Give a figure number as the last input to see the points on a map, colored by elevation.
+A point without elevation is returned as NaN, with a warning. Give a figure number as the last input to see the points on a map, colored by elevation. On a bridge, the result is the ground below it, not the road (see "Definition of Elevations, Units and Limits" below).
 
 #### fcn_DEMImport_queryElevationsFromSingleTile
 
@@ -169,6 +170,7 @@ Gives the elevations at points within one tile, from the zip file of that tile.
 * fcn_DEMImport_findLocalFile - finds a PASDA file on the computer, in the LargeData folder or in the shared folder of a team.
 * fcn_DEMImport_checkTestFiles - checks the size and the contents of the real files that the tests use.
 * fcn_DEMImport_retryOnce - tries an access to a file a second time after 5 seconds, since a large external drive that is asleep gives an error at first.
+* fcn_DEMImport_pickInput - lets optional inputs be given by name or by place, and notices a misspelled name.
 * fcn_DEMImport_importZipFromURL - copies one file from PASDA into the same folder structure on the computer.
 * fcn_DEMImport_extractLimitsFromZipFile - gives the area that a tile covers. It calls fcn_DEMImport_extractLatLonLimitsFromXML or fcn_DEMImport_extractLatLonLimitsFromLASPRJ, depending on the files in the zip file.
 * fcn_DEMImport_plotLatLonLimits - draws the area of tiles on a map.
@@ -241,6 +243,8 @@ for any function to view function details.
 
    The result is about 366.2 meters.
 
+   Optional inputs can be given by name, for example MergeMethod='mean' or FigNum=1 (a map of the points, in figure 1). Older calls, with the optional inputs in a fixed order and the figure number last, work too.
+
 3. Run any of the test scripts in the Functions folder, from the root folder of the repo.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
@@ -251,10 +255,26 @@ for any function to view function details.
 
 * **Points** are given as [latitude longitude], in degrees.
 * **Elevations** are in meters above sea level. This is not the altitude that a GPS receiver usually gives, which is the height above an ellipsoid: at the Penn State test track, the two differ by more than 30 meters. To compare them, convert one of them, for example with MATLAB's egm96geoid function.
+* **Bridges** are not in the elevation tiles, which are maps of the bare ground. For a point on a bridge, the result is the ground or water below it, without a warning. On the bridge of the Penn State test track, that is 6.5 meters lower than the road.
 * **Tiles** are squares of 10,000 by 10,000 feet. The files hold elevations in feet, on the grid of the Pennsylvania State Plane (North or South). The code converts the units.
 * **Limits in degrees** of a tile are given as [latitude_low latitude_high longitude_low longitude_high].
 * **Limits in feet** of a tile are given as [south north west east].
 * **At the edge of a tile**, the area stated for the tile is slightly larger than its grid. With "interpolate", points outside the grid are NaN; with "extrapolate", which fcn_DEMImport_queryElevations uses, they get the value found by extending the grid.
+
+<a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
+
+***
+
+<!-- FUTURE WORK -->
+## Future work
+
+Left out of the current version on purpose. None of it is needed to get elevations of the ground. The steps, pictures and results of the first four are in [Documentation_DEMImport_laserScanIdeas.md](Documents/Documentation_DEMImport_laserScanIdeas.md).
+
+* **The height on top of a bridge.** The elevation tiles hold no bridges, but laser scans do. A trial at the bridge of the test track came within 0.3 meters of the surveyed road. It waits because only one bridge was tried, and it needs a laser scan of the place.
+* **Roads found in a laser scan,** as ground that is smooth and dark. It worked by eye at the test track. It waits for a test against known road positions.
+* **A laser scan colored from aerial photos.** PASDA has photos of 2022 for the same squares as the scan. It starts with a download of 762 MB, the square with the bridge of the test track: download/psu_opp/2022Orthophotos/Aerials/255019425.zip. Sean Brennan approved this download on 2027-01-01.
+* **A driver's view** along a road, through the heights of a laser scan. A trial works; it needs finer cells near the road.
+* **The shared folder on a second computer.** The check of the team's shared folder (see [Downloads](#downloads)) has been run on one computer only. It waits because copying the files takes an hour or more.
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>
 
@@ -271,8 +291,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Release notes
 
-This code is still in development (alpha testing), and has no release yet. The changes so far are listed in [Documentation_DEMImport_ReleaseNotes.md](Documents/Documentation_DEMImport_ReleaseNotes.md). Ideas for later, tried on the laser scan of the test track: [Documentation_DEMImport_laserScanIdeas.md](Documents/Documentation_DEMImport_laserScanIdeas.md).
-
+This code is still in development (alpha testing), and has no release yet. The changes so far are listed in [Documentation_DEMImport_ReleaseNotes.md](Documents/Documentation_DEMImport_ReleaseNotes.md).
 This repo follows the IVSG template, release v1.11. How a release is made: see "Making a release" in the README of [Errata_MATLAB_Templates](https://github.com/ivsg-psu/Errata_MATLAB_Templates).
 
 <a href="#fielddatacollection_roadsegments_demimport">Back to top</a>

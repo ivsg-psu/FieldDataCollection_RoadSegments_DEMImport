@@ -1,13 +1,23 @@
 function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = ...
-    fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, varargin)
+    fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths, requiredStrings, mergeMethod, localRootFolder, figNum, options)
 %% fcn_DEMImport_queryElevations 
 % 
 % Queries elevations for a set of latitude/longitude points 
+%
+% NOTE: elevations are of the bare ground. The tiles do not contain bridges, so
+% for a point on a bridge the result is the ground or water below it, several
+% meters too low for a vehicle on the bridge, and there is no warning.
 %
 % FORMAT: 
 %       [queriedElevationsInMeters] = ...
 %           fcn_DEMImport_queryElevations(queryLatLon, LatLonLimits, zipPaths,..
 %               (requiredStrings), (mergeMethod), (localRootFolder), (figNum))
+%
+%      The optional inputs can also be given by name, in any order:
+%      RequiredStrings, MergeMethod, LocalRootFolder, FigNum
+%      Example: fcn_DEMImport_queryElevations(...
+%          queryLatLon, LatLonLimits, zipPaths, MergeMethod='mean', FigNum=5)
+%
 % INPUTS:
 %      queryLatLon:  N x 2 matrix of query latitude/longitude points
 %    
@@ -34,8 +44,10 @@ function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = 
 %    
 %      localRootFolder: Folder used to store local DEM zip files downloaded
 %      from PASDA. Default: fullfile(pwd,'LargeData'). A tile that is not
-%      there is downloaded only if downloads are allowed; if not, the
-%      function stops and says so (see fcn_DEMImport_downloadFile).
+%      there is looked for in the shared folder of the team, if one is set
+%      (see fcn_DEMImport_findLocalFile). If it is not there either, the
+%      function asks before it downloads it. With the answer N, its points
+%      get NaN.
 %
 %      figNum: a figure number to plot results. If set to -1,
 %      skips any input checking or debugging, no figures will be generated,
@@ -64,7 +76,12 @@ function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = 
 %
 % DEPENDENCIES:
 %
-%      fcn_DebugTools_checkInputsToFunctions
+%      fcn_DEMImport_assignTilesToQueryPoints
+%      fcn_DEMImport_queryElevationsFromMatchedTiles
+%      fcn_DEMImport_selectEntriesByBoundingBox
+%      fcn_DEMImport_selectEntriesByZipPathStrings
+%      fcn_plotRoad_plotLL
+%      fcn_DEMImport_pickInput
 %
 % EXAMPLES:
 %
@@ -74,6 +91,8 @@ function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = 
 %
 % This function was written on 2026_04_13 by Sean Brennan
 % Questions or comments? sbrennan@psu.edu
+%
+% IVSG template: function v1.2 (2026-12-16)
 
 % REVISION HISTORY:
 %
@@ -107,19 +126,43 @@ function [mergedElevations, rawElevationMatrix, queryStatus, flagTileWasUsed] = 
 % - In fcn_DEMImport_queryElevations
 %   % * Fixed bug where nothing was drawn when a figure number was given: the
 %   %   % points are now on a map, colored by elevation (B003)
+%   % * The help now says that a point on a bridge gives the ground below it (Q022)
+%   % * Help text only: lists the functions that are really called
+%   % * The optional inputs can be given by name too; older calls still work
+%   %   % (Q026)
+%   % * Removed the commented-out input checks of DebugTools
 
 % TO-DO:
 %
 % - (add items here)
 
+arguments
+    queryLatLon
+    LatLonLimits
+    zipPaths
+    requiredStrings = []
+    mergeMethod = []
+    localRootFolder = []
+    figNum = []
+    options.RequiredStrings = []
+    options.MergeMethod = []
+    options.LocalRootFolder = []
+    options.FigNum = []
+end
+
+% The optional inputs: each by name, or by its place as in older calls
+optionNames = ["RequiredStrings" "MergeMethod" "LocalRootFolder" "FigNum"];
+requiredStrings = fcn_DEMImport_pickInput("RequiredStrings", options.RequiredStrings, requiredStrings, {'\DEM\', '\North\ or \South\'}, optionNames);
+mergeMethod = fcn_DEMImport_pickInput("MergeMethod", options.MergeMethod, mergeMethod, 'first', optionNames);
+localRootFolder = fcn_DEMImport_pickInput("LocalRootFolder", options.LocalRootFolder, localRootFolder, fullfile(pwd,'LargeData'), optionNames);
+figNum = fcn_DEMImport_pickInput("FigNum", options.FigNum, figNum, [], optionNames);
+
 %% Debugging and Input checks
 
-% Check if flag_max_speed set. This occurs if the figNum variable input
-% argument (varargin) is given a number of -1, which is not a valid figure
-% number.
-MAX_NARGIN = 7; % The largest Number of argument inputs to the function
+% Check if flag_max_speed set. This occurs if the figure number
+% is -1, which is not a valid figure number.
 flag_max_speed = 0; % The default. This runs code with all error checking
-if (nargin==MAX_NARGIN && isequal(varargin{end},-1))
+if isequal(figNum,-1)
     flag_do_debug = 0; % Flag to plot the results for debugging
     flag_check_inputs = 0; % Flag to perform input checking
     flag_max_speed = 1;
@@ -157,9 +200,6 @@ end
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if 0==flag_max_speed
     if flag_check_inputs
-        % Are there the right number of inputs?
-        narginchk(3,MAX_NARGIN);
-
         % Check queryLatLon input
         if ~isnumeric(queryLatLon) || ~ismatrix(queryLatLon) || isempty(queryLatLon) || size(queryLatLon,2)~=2
             error('DEMImport:badQueryLatLon','queryLatLon must be a list of points: numbers in 2 columns, latitude and longitude, with at least one row.');
@@ -172,50 +212,14 @@ if 0==flag_max_speed
 
 		% Check zipPaths input
         assert(size(zipPaths,1)==size(LatLonLimits,1));
-
-    end
-end
-
-% Does user want to specify requiredStrings
-requiredStrings = {'\DEM\', '\North\ or \South\'}; 
-if (4 <= nargin)
-    temp = varargin{1};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        requiredStrings = temp;
-    end
-end
-
-
-
-% Does user want to specify mergeMethod
-mergeMethod = 'first';
-if (5 <= nargin)
-    temp = varargin{2};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        mergeMethod = temp;
-    end
-end
-
-
-% Does user want to specify localRootFolder
-localRootFolder = fullfile(pwd,'LargeData');
-if (6 <= nargin)
-    temp = varargin{3};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        localRootFolder = temp;
     end
 end
 
 % Does user want to show the plots?
 flag_do_plots = 0; % Default is to NOT show plots
-if (0==flag_max_speed) && (MAX_NARGIN == nargin)
-    temp = varargin{end};
-    if ~isempty(temp) % Did the user NOT give an empty figure number?
-        figNum = temp;
-        flag_do_plots = 1;
-    end
+if (0==flag_max_speed) && ~isempty(figNum)
+    flag_do_plots = 1;
 end
-
 
 %% Main code
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

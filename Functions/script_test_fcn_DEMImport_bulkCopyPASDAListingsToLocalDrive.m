@@ -19,6 +19,7 @@
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In script_test_fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive
 %   Added case 20003: a large copy asks first (B004)
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -217,6 +218,27 @@ setenv('MATLABFLAG_DEMIMPORT_BULKCOPY_ANSWER',oldAnswer);
 if isfolder(testFolder), rmdir(testFolder,'s'); end
 assert(isequal(flagWentOn,strcmp(answers,'Y')));
 
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A list with one folder, which is made, and no file to download
+testFolder = tempname;
+listing = {'https://www.pasda.psu.edu/download/testOnly/', 'https://www.pasda.psu.edu/download/', "2026", 0, 1};
+fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'testOnly', (fullfile(testFolder,'old')), (-1));
+fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'testOnly', RootOfLargeDataPath=fullfile(testFolder,'new'), FigNum=-1);
+assert(isfolder(fullfile(testFolder,'old','testOnly')));
+assert(isfolder(fullfile(testFolder,'new','testOnly')));
+% A misspelled name is noticed
+caughtError = [];
+try
+    fcn_DEMImport_bulkCopyPASDAListingsToLocalDrive(listing, 'testOnly', RootOfDataPath=testFolder);
+catch caughtError
+end
+assert(strcmp(caughtError.identifier,'DEMImport:unknownInputName'));
+rmdir(testFolder,'s');
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

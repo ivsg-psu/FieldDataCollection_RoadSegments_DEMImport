@@ -6,6 +6,27 @@
 
 ## Changes before the first release
 
+### 2027-01-01: Optional inputs by name, in all functions
+
+By Sean Brennan, drafted with Claude.
+
+```text
+- In the 15 older functions
+  % * Optional inputs can be given by name, for example MergeMethod='mean'.
+  %   % Older calls still work, with the same results
+  % * Removed the commented-out input checks of DebugTools
+- In fcn_DEMImport_pickInput, and its test script
+  % * New: takes an optional input from either form; an input given twice, or
+  %   % a misspelled name, is an error
+- In fcn_DEMImport_selectEntriesByBoundingBox
+  % * Clearer names of inputs and outputs, and a help text that explains them
+  % * New optional input MarginInDegrees
+- In the test scripts
+  % * A case for both forms of the inputs in each; three cases that tested
+  %   % nothing replaced by real ones; the case for XMLsWithProblems no longer
+  %   % expects a plot of files that cannot be read
+```
+
 ### 2027-01-01: No full drive needed: shared folder, a question before downloads, real data in demo 4
 
 By Sean Brennan, drafted with Claude.
@@ -20,6 +41,11 @@ By Sean Brennan, drafted with Claude.
 - In fcn_DEMImport_checkTestFiles, and its test script
   % * New: compares the size and SHA-256 hash of the tests' real files with the
   %   % list in Data/testFiles.csv
+- In the help of the query functions, and README.md
+  % * A point on a bridge gives the ground below it: a limit of the elevation
+  %   % tiles, now stated (Q022)
+- In the help of all functions
+  % * Lists the functions that are really called
 - In fcn_DEMImport_retryOnce, and its test script
   % * New: if a file cannot be read or written, waits 5 seconds and tries once
   %   % more. A large spinning drive that is asleep gives an error at the first

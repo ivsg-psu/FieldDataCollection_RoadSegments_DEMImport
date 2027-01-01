@@ -29,6 +29,7 @@
 %   % * Added case 20002: an empty file counts as missing (B012)
 %   % * Cases that need real PASDA files are skipped, and say so, if the files
 %   %   % are not on this computer (Sean, 2027-01-01)
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -197,6 +198,19 @@ assert(strcmp(warningID,'DEMImport:emptyZipFile'));
 assert(isa(caughtError,'MException'));
 assert(strcmp(caughtError.identifier,'DEMImport:downloadNotAllowed'));
 
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+testFolder = tempname;
+fcn_DEMImport_fillSampleTile(fullfile(testFolder,'download','99990001PAN_dem.zip'), 1000*ones(5,5));
+oldForm = fcn_DEMImport_ensureLocalZipFromPASDAPath('download\99990001PAN_dem.zip', testFolder, (-1));
+newForm = fcn_DEMImport_ensureLocalZipFromPASDAPath('download\99990001PAN_dem.zip', testFolder, FigNum=-1);
+assert(isfile(newForm));
+rmdir(testFolder,'s');
+assert(isequaln(newForm,oldForm));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

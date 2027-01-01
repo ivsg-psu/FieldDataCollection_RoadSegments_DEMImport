@@ -21,6 +21,7 @@
 % - In script_test_fcn_DEMImport_extractLatLonLimitsFromXML
 %   Added cases 20005 and 20006: a missing file, and nothing left in the
 %     % current folder (B006, B007)
+%   % * A case for both forms of the optional inputs (Q026)
 
 % TO-DO:
 %
@@ -247,18 +248,21 @@ for ith_file = 1:NfilesChecked
 	% assert(isequal(round(limitsLatLon,4),[39.9939   40.0077  -79.6351  -79.6178]));
 	% assert(all(isnan(limitsFt),'all'));
 
-	% Make sure plot opened up
-	assert(~isempty(findobj(findall(groot,'Type','figure','Number',figNum),'-regexp','Type','axes$'))); % looks in this case's own figure
-
-	if all(isnan([limitsLatLon limitsFt]),'all')
+	% These are files that gave problems: some still cannot be read, and then
+	% there is nothing to plot
+	if all(isnan(limitsLatLon),'all')
 		filesBroken(ith_file,1) = true;
 		fprintf(1,'This file is broken: %s \n',thisFile);
 	else
 		fprintf(1,'This file works: %s \n',thisFile);
-		set(gca,'MapCenter',[41.2545 -78.0122], 'ZoomLevel', 6.875); % Entire state
+		% Make sure plot opened up, in this case's own figure
+		axesHandle = findobj(findall(groot,'Type','figure','Number',figNum),'Type','geoaxes');
+		assert(~isempty(axesHandle));
+		set(axesHandle,'MapCenter',[41.2545 -78.0122], 'ZoomLevel', 6.875); % Entire state
 		drawnow
 	end
 end
+fprintf(1,'%.0f of %.0f files cannot be read.\n',sum(filesBroken),NfilesChecked);
 
 %% TEST case: a file that does not exist gives NaN and a warning
 figNum = 20005;
@@ -301,6 +305,19 @@ assert(~any(isnan(goodLimits)));
 assert(all(isnan(unknownLimits)));
 assert(isequal({filesAfter(~[filesAfter.isdir]).name},{'oneLine.xml','unknownKind.xml'}));
 
+
+%% TEST case: the optional inputs by place (older form) and by name (newer form)
+figNum = 20090;
+titleString = sprintf('TEST case: the optional inputs by place and by name');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+XMLfileName = fullfile(pwd,'Data','XMLexamples','PAMAP_DEM_mosaic_Adams_1m.tif.xml');
+oldForm = cell(1,2);
+newForm = cell(1,2);
+[oldForm{:}] = fcn_DEMImport_extractLatLonLimitsFromXML(XMLfileName, (-1));
+[newForm{:}] = fcn_DEMImport_extractLatLonLimitsFromXML(XMLfileName, FigNum=-1);
+assert(isequaln(newForm,oldForm));
+assert(~any(isnan(newForm{1})));
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
