@@ -1,5 +1,5 @@
 # Work queue: DEMImport   (updated 2027-01-01)
-Next IDs: Q021 · S001 · W020 · D010 · T005 · B014 · L001 · R001
+Next IDs: Q021 · S001 · W022 · D010 · T006 · B014 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -15,27 +15,40 @@ Next IDs: Q021 · S001 · W020 · D010 · T005 · B014 · L001 · R001
 - **Download guard**: `fcn_DEMImport_downloadFile`, which stops unless downloads are allowed by a setting.
 
 ## Priorities
-*As of: 2027-01-01 02:02*
+*As of: 2027-01-01 02:15*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 Sean has seen what changed after the hand tests
-*Sean tried the demos, the functions and the README by hand on 2027-01-01: good, with two findings. Demo 4 now shows the real test track, and a query asks before it downloads a missing tile. Both changes were only tested hidden.*
-- **Status:** Waiting
+### #1 The release check passes
+*Sean has tried everything by hand, and no bug is known. What is left before a release is the release check itself, and moving the notes of the first release under its name.*
+- **Status:** Now
 - **Goal:** G2
-- **What:** Sean looks at the new demo 4 and answers the new download question once; Sean copies the staged folder to the shared folder of the team.
-- **Why:** Look and clarity can only be judged by a person, and there is no release before that (Sean, 2026-12-30, relayed by the Kit).
-- **Then:** Claude checks the release steps in Documents/Documentation_DEMImport_templateUpdate.md, section 5.
-- **Next by:** Sean
-- **Next:** T004
-- **Sean's part:** Light: 5 min, and a copy of 2.1 GB
+- **What:** Run fcn_DebugTools_testRepoForRelease with the 20 real files, fix what it finds, and prepare the release request (skill merge-and-release).
+- **Why:** Other repos and computers get this code only through a release; `main` still has the code of April 2026.
+- **Next by:** Claude
+- **Next:** W020, in a copy of the repo, hidden
+- **Sean's part:** Light: later, the merge and the release
 - **Duration:** Claude 30 min, Sean 10 min
 - **Can start:** now
-- **Waits on:** Sean's test T004
-- **As of:** 2027-01-01 02:02
+- **As of:** 2027-01-01 02:15
 - **W-items:**
-  - T004 (Sean, light): does demo 4 look right, is the download question clear, does the shared folder work on a second computer?
+  - W020 (Claude, now): the release check passes; next: run it in a copy of the repo
 
-### #2 The remaining wish of the demo's TO-DO list is done
+### #2 Roads can be found in a laser scan
+*Sean asked on 2027-01-01 whether smooth ground shows the roads. A quick try says: smooth alone no, smooth and dark together yes. Numbers in the item notes.*
+- **Status:** Someday
+- **Goal:** G1
+- **What:** Decide whether this becomes a function or a fifth demo; first test it against road positions that are known from another source.
+- **Why:** It could find roads quickly in any scan.
+- **Next by:** Sean
+- **Next:** Say whether to go on
+- **Sean's part:** Light: one answer, 1 min
+- **Duration:** Claude 2 h, Sean 1 min
+- **Can start:** someday
+- **As of:** 2027-01-01 02:15
+- **W-items:**
+  - W021 (Claude, someday): the method is tested against known road positions, in a second scan
+
+### #3 The remaining wish of the demo's TO-DO list is done
 *Sean's TO-DO of 2026-04-13: clearer names, and a margin input, for the function that picks tiles by area.*
 - **Status:** Someday
 - **Goal:** G1
@@ -58,7 +71,7 @@ Next IDs: Q021 · S001 · W020 · D010 · T005 · B014 · L001 · R001
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
-- T004: Documents/Documentation_DEMImport_templateUpdate.md, "Tests for the user".
+- T005 (someday; Sean, 2027-01-01: "starting up a new computer and copying over the data is a very long process"): on a second computer, `fcn_DEMImport_checkTestFiles('<path of the shared folder>')` says 20 of 20.
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
@@ -70,12 +83,14 @@ Next IDs: Q021 · S001 · W020 · D010 · T005 · B014 · L001 · R001
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
+- **W021, the quick try:** roughness = spread of the points around a plane fitted to 3 by 3 m. Test track (22 points per square meter): 0.7 to 1.7 cm at 10 of the 12 surveyed points; the other two are at the bridge. Dark ground, mostly asphalt: median 1.1 cm; bright ground, mostly grass: 1.6 cm, so a limit of 1.5 cm keeps 73% of the first but also 44% of the second. Smooth (below 2 cm) and dark (intensity below 450) shows the loop and the roads nearly alone, with the parking lots. Allegheny County (2.8 points per square meter): the same idea shows the streets, in broken pieces, with other limits (3 cm, intensity below 46). Judged by eye: no PennDOT road point lies in either scan. Pictures and scripts: `Project_DEMImport\scratch\smooth.png`, `smooth2.png`, `claudeRun_smooth.m`, `claudeRun_smooth2.m`.
 - **Real files for the tests:** the 20 files of `Data/testFiles.csv` are staged, whole and hashed, in `C:\Users\snb10\Desktop\Claude\Project_DEMImport\SharedTestFiles_DEMImport`, for Sean to copy to the shared folder of the team.
 - **The copy of LargeData on drive D:** (Sean, 2027-01-01; read only): of 13,931 elevation tiles that PASDA lists with data, 6,167 have the right size, 7,306 are not there (all of the South, and North/2006/20000000), and 458 are empty files (298 in North/2008/30000000, 160 in North/2008/40000000). Their names: `Project_DEMImport\copy_of_LargeData_wrong_sizes.txt`. It is a temporary scratch drive; 14 test files were added to it on 2027-01-01. It is a spinning disk: a first access after a pause can fail with "fatal device hardware error" while it spins up, which is normal and not a fault (Sean, relayed by the Kit, 2027-01-01 2:00 AM). Wait, then try once more; only an error while it is already running is worth reporting.
 - **Looked wrong, is not** (2026-12-31): (1) 37,401 of the 51,332 elevation entries in the list state no area: PASDA keeps empty files for squares not flown that year. All 40,000 PennDOT road points tried (of 370,023, over the whole state) lie in a tile with a known area. (2) The XML reader gives one answer for a list of files: they are alternatives for one tile.
 - `XMLsWithProblems/` holds the same tiles two or three times (three runs in April 2026). It is data of this repo, so it stays.
 
 ## Finished (newest first)
+- 2027-01-01 T004 (Sean): demo 4 "looks clear"; the download question and the NaN are "very clear"; the second computer waits (T005).
 - 2027-01-01 W019: a second try after 5 seconds when a data drive does not answer (Q020, D009): unzipping a tile, making folders, the hash check, the earlier results of the area job. Also seen on the real drive D: while it was asleep: the first read of a good tile failed with "Invalid ZIP file", the second worked (24.7 s in all; 0.2 s once awake). Tests: 404 sections pass, 7 of them skipped.
 - 2027-01-01 W018: the repo no longer needs the full drive (D008). 20 real files for testing, listed with sizes and hashes; a shared folder; test cases without their file say SKIPPED. Tests: 390 sections pass with the 20 files, 7 of them skipped; with no real files 31 are skipped and none fails.
 - 2027-01-01 B013 (Sean, T003): a query for a tile that was not on the computer stopped with a red error. Expected: a question. Cause: the download guard stops with an error, by design. Fix: fcn_DEMImport_queryElevationsFromMatchedTiles asks Y/N first. Guard: its test case 20006.

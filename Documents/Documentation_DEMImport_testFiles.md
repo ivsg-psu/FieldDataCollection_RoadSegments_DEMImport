@@ -33,7 +33,12 @@ It compares the size and the SHA-256 hash of each file with the list, and says `
 **Where the hashes come from:** from files downloaded from PASDA, whose sizes match PASDA's list. They show that a copy equals that download. PASDA's own hashes, if it has any, were not found, so they do not prove that the download itself was perfect.
 
 ## 4. If a cloud service holds the shared folder
-It may show a file that is not really on your computer yet. Mark the folder "always keep on this device", or the first use of each file waits for its download.
+It may show a file that is not really on your computer yet; the first use of each file then waits for its download. Copying all 2.1 GB can take an hour or more (Sean's first upload: a quarter in 15 minutes), and nobody needs all of it at once:
+- **Most tests** need one file of 20 MB, the tile of the test track.
+- **All tests** need 16 files, 330 MB: the folders `download/pamap` and `download/alleghenycountyimagery2015`. Mark these "always keep on this device".
+- **The four laser scans**, 1.8 GB in `download/psu_opp`, are only for making the README picture and the data of demo 4 again. Leave them in the cloud.
+
+`fcn_DEMImport_checkTestFiles` reads every file, so it makes the cloud service fetch all of them.
 
 ## Plan
 - None.
