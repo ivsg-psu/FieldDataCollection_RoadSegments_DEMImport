@@ -271,7 +271,7 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 ## Release notes
 
-This code is still in development (alpha testing), and has no release yet. The changes so far are listed in [Documentation_DEMImport_ReleaseNotes.md](Documents/Documentation_DEMImport_ReleaseNotes.md).
+This code is still in development (alpha testing), and has no release yet. The changes so far are listed in [Documentation_DEMImport_ReleaseNotes.md](Documents/Documentation_DEMImport_ReleaseNotes.md). Ideas for later, tried on the laser scan of the test track: [Documentation_DEMImport_laserScanIdeas.md](Documents/Documentation_DEMImport_laserScanIdeas.md).
 
 This repo follows the IVSG template, release v1.11. How a release is made: see "Making a release" in the README of [Errata_MATLAB_Templates](https://github.com/ivsg-psu/Errata_MATLAB_Templates).
 

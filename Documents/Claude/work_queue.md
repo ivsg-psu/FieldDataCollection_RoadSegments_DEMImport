@@ -1,5 +1,5 @@
 # Work queue: DEMImport   (updated 2027-01-01)
-Next IDs: Q021 · S001 · W022 · D010 · T006 · B014 · L001 · R001
+Next IDs: Q023 · S001 · W025 · D010 · T006 · B015 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -15,11 +15,27 @@ Next IDs: Q021 · S001 · W022 · D010 · T006 · B014 · L001 · R001
 - **Download guard**: `fcn_DEMImport_downloadFile`, which stops unless downloads are allowed by a setting.
 
 ## Priorities
-*As of: 2027-01-01 02:15*
+*As of: 2027-01-01 02:30*
 *One card per topic, its open W- and T-items inside, ranked in the user's order (#1 first); 7 cards or fewer recommended. Only this repo's own work. Fields and rules: skill session-handoff, cards.md.*
 
-### #1 The release check passes
-*Sean has tried everything by hand, and no bug is known. What is left before a release is the release check itself, and moving the notes of the first release under its name.*
+### #1 A query on a bridge gives a height that makes sense
+*On a bridge, a query gives the ground under it: 6.5 m too low at point 10 of the test track (bug B014, Sean). The elevation tiles do not contain bridges; the laser scan does. A trial with the scan gave 0.29 m.*
+- **Status:** Waiting
+- **Goal:** G1
+- **What:** Either a way to ask for the height on top, from a laser scan, or a clear statement that elevation tiles give the ground under a bridge.
+- **Why:** Vehicles drive on top of bridges, and the answer comes without a warning.
+- **Next by:** Sean
+- **Next:** Answer Q022: fix it before the first release, or state it as a limit
+- **Sean's part:** Light: one answer, 1 min
+- **Duration:** Claude 2 h, Sean 1 min
+- **Can start:** after the answer
+- **Waits on:** Sean's answer to Q022
+- **As of:** 2027-01-01 02:30
+- **W-items:**
+  - W022 (Claude, waiting): heights on top of a bridge come from a laser scan; steps in Documents/Documentation_DEMImport_laserScanIdeas.md, section 2. Resumes when: Q022 is answered
+
+### #2 The release check passes
+*Sean has tried everything by hand, and one bug is open, the height at bridges (card #1). What is left before a release is the release check itself, and moving the notes of the first release under its name.*
 - **Status:** Now
 - **Goal:** G2
 - **What:** Run fcn_DebugTools_testRepoForRelease with the 20 real files, fix what it finds, and prepare the release request (skill merge-and-release).
@@ -29,26 +45,28 @@ Next IDs: Q021 · S001 · W022 · D010 · T006 · B014 · L001 · R001
 - **Sean's part:** Light: later, the merge and the release
 - **Duration:** Claude 30 min, Sean 10 min
 - **Can start:** now
-- **As of:** 2027-01-01 02:15
+- **As of:** 2027-01-01 02:30
 - **W-items:**
   - W020 (Claude, now): the release check passes; next: run it in a copy of the repo
 
-### #2 Roads can be found in a laser scan
-*Sean asked on 2027-01-01 whether smooth ground shows the roads. A quick try says: smooth alone no, smooth and dark together yes. Numbers in the item notes.*
+### #3 Laser scans show roads, colors and a driver's view
+*Ideas of Sean, 2027-01-01. Finding roads and the driver's view worked in a quick trial; colors from aerial photos need a download first. All steps and results: Documents/Documentation_DEMImport_laserScanIdeas.md.*
 - **Status:** Someday
 - **Goal:** G1
-- **What:** Decide whether this becomes a function or a fifth demo; first test it against road positions that are known from another source.
-- **Why:** It could find roads quickly in any scan.
+- **What:** Turn the trials into functions or demos, one at a time.
+- **Why:** Roads could be found quickly in any scan, and the view from above hides much of the height information.
 - **Next by:** Sean
-- **Next:** Say whether to go on
-- **Sean's part:** Light: one answer, 1 min
-- **Duration:** Claude 2 h, Sean 1 min
+- **Next:** Say which one to start, and when
+- **Sean's part:** Light: one answer, 1 min; later, judge the pictures
+- **Duration:** Claude 2 h each, Sean 5 min each
 - **Can start:** someday
-- **As of:** 2027-01-01 02:15
+- **As of:** 2027-01-01 02:30
 - **W-items:**
-  - W021 (Claude, someday): the method is tested against known road positions, in a second scan
+  - W021 (Claude, someday): roads found by smooth and dark ground, scored against known road positions in a second scan
+  - W023 (Claude, someday): the scan colored from PASDA's aerial photos of 2022; the first square is a download of 762 MB and needs Sean's yes
+  - W024 (Claude, someday): a driver's view along the test track, with finer cells near the road
 
-### #3 The remaining wish of the demo's TO-DO list is done
+### #4 The remaining wish of the demo's TO-DO list is done
 *Sean's TO-DO of 2026-04-13: clearer names, and a margin input, for the function that picks tiles by area.*
 - **Status:** Someday
 - **Goal:** G1
@@ -67,7 +85,7 @@ Next IDs: Q021 · S001 · W022 · D010 · T006 · B014 · L001 · R001
 *Only what is still undecided or untested; answered items come off as soon as they are read. A BUG answer closes the test and the fix becomes a card.*
 ### Questions
 *Self-contained: files, items, options (recommended first), what each leads to. Asked in this repo's own chat (the Kit's KIT-D105).*
-- none
+- **Q022** (2027-01-01): a query on a bridge gives the ground below it (B014). The elevation tiles hold no bridges, so the library cannot get this right from a tile. How should the first release handle it? (A) State it as a limit, in the README and the help of the query functions; the height on top from laser scans comes later. (B) Fix it first: the release waits for a new function that takes the height on top from a laser scan, where one exists.
 
 ### Tests to run
 *T-step ranges and the design file they are in.*
@@ -75,7 +93,9 @@ Next IDs: Q021 · S001 · W022 · D010 · T006 · B014 · L001 · R001
 
 ## Bugs (open)
 *Full B-items are kept here until closed (skill debugging).*
-- none known.
+- **B014** (Sean, 2027-01-01): "The scan returns for bridges, in the functions as built, often give the height of the location under the bridge, even when the location queried is on top of the bridge."
+  Repro: demo 1, point 10 (40.8642186, -77.8372341). Expected: about 368.2 m, the road. Actual: 6.5 m lower.
+  Cause: the elevation tiles are maps of the ground, without bridges. Status: open, waits for Q022. Found earlier as B009 and closed once the bridge was known as the reason; Sean counts the height itself as a bug.
 
 ## Rules learned (to place into the kit)
 *`L### (<who>, YYYY-MM-DD HH:MM) "<their words>" → proposed layer: global / skill / project`*
@@ -83,13 +103,13 @@ Next IDs: Q021 · S001 · W022 · D010 · T006 · B014 · L001 · R001
 
 ## Item notes
 *Longer records of cards, by ID, when a card would grow too long.*
-- **W021, the quick try:** roughness = spread of the points around a plane fitted to 3 by 3 m. Test track (22 points per square meter): 0.7 to 1.7 cm at 10 of the 12 surveyed points; the other two are at the bridge. Dark ground, mostly asphalt: median 1.1 cm; bright ground, mostly grass: 1.6 cm, so a limit of 1.5 cm keeps 73% of the first but also 44% of the second. Smooth (below 2 cm) and dark (intensity below 450) shows the loop and the roads nearly alone, with the parking lots. Allegheny County (2.8 points per square meter): the same idea shows the streets, in broken pieces, with other limits (3 cm, intensity below 46). Judged by eye: no PennDOT road point lies in either scan. Pictures and scripts: `Project_DEMImport\scratch\smooth.png`, `smooth2.png`, `claudeRun_smooth.m`, `claudeRun_smooth2.m`.
 - **Real files for the tests:** the 20 files of `Data/testFiles.csv` are staged, whole and hashed, in `C:\Users\snb10\Desktop\Claude\Project_DEMImport\SharedTestFiles_DEMImport`, for Sean to copy to the shared folder of the team.
 - **The copy of LargeData on drive D:** (Sean, 2027-01-01; read only): of 13,931 elevation tiles that PASDA lists with data, 6,167 have the right size, 7,306 are not there (all of the South, and North/2006/20000000), and 458 are empty files (298 in North/2008/30000000, 160 in North/2008/40000000). Their names: `Project_DEMImport\copy_of_LargeData_wrong_sizes.txt`. It is a temporary scratch drive; 14 test files were added to it on 2027-01-01. It is a spinning disk: a first access after a pause can fail with "fatal device hardware error" while it spins up, which is normal and not a fault (Sean, relayed by the Kit, 2027-01-01 2:00 AM). Wait, then try once more; only an error while it is already running is worth reporting.
 - **Looked wrong, is not** (2026-12-31): (1) 37,401 of the 51,332 elevation entries in the list state no area: PASDA keeps empty files for squares not flown that year. All 40,000 PennDOT road points tried (of 370,023, over the whole state) lie in a tile with a known area. (2) The XML reader gives one answer for a list of files: they are alternatives for one tile.
 - `XMLsWithProblems/` holds the same tiles two or three times (three runs in April 2026). It is data of this repo, so it stays.
 
 ## Finished (newest first)
+- 2027-01-01 Laser scan ideas tried and written down: roads, bridges, photos, driver's view (Documents/Documentation_DEMImport_laserScanIdeas.md). No library code changed.
 - 2027-01-01 T004 (Sean): demo 4 "looks clear"; the download question and the NaN are "very clear"; the second computer waits (T005).
 - 2027-01-01 W019: a second try after 5 seconds when a data drive does not answer (Q020, D009): unzipping a tile, making folders, the hash check, the earlier results of the area job. Also seen on the real drive D: while it was asleep: the first read of a good tile failed with "Invalid ZIP file", the second worked (24.7 s in all; 0.2 s once awake). Tests: 404 sections pass, 7 of them skipped.
 - 2027-01-01 W018: the repo no longer needs the full drive (D008). 20 real files for testing, listed with sizes and hashes; a shared folder; test cases without their file say SKIPPED. Tests: 390 sections pass with the 20 files, 7 of them skipped; with no real files 31 are skipped and none fails.
