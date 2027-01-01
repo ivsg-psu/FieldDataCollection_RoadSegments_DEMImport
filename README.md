@@ -168,6 +168,7 @@ Gives the elevations at points within one tile, from the zip file of that tile.
 * fcn_DEMImport_ensureLocalZipFromPASDAPath - gives the local path of a tile, and downloads the tile if it is missing.
 * fcn_DEMImport_findLocalFile - finds a PASDA file on the computer, in the LargeData folder or in the shared folder of a team.
 * fcn_DEMImport_checkTestFiles - checks the size and the contents of the real files that the tests use.
+* fcn_DEMImport_retryOnce - tries an access to a file a second time after 5 seconds, since a large external drive that is asleep gives an error at first.
 * fcn_DEMImport_importZipFromURL - copies one file from PASDA into the same folder structure on the computer.
 * fcn_DEMImport_extractLimitsFromZipFile - gives the area that a tile covers. It calls fcn_DEMImport_extractLatLonLimitsFromXML or fcn_DEMImport_extractLatLonLimitsFromLASPRJ, depending on the files in the zip file.
 * fcn_DEMImport_plotLatLonLimits - draws the area of tiles on a map.

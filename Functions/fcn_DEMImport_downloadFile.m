@@ -33,7 +33,7 @@ function saveTime = fcn_DEMImport_downloadFile(thisURL, localFile, options)
 %
 % DEPENDENCIES:
 %
-%      (none)
+%      fcn_DEMImport_retryOnce
 %
 % EXAMPLES:
 %
@@ -59,6 +59,8 @@ function saveTime = fcn_DEMImport_downloadFile(thisURL, localFile, options)
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_downloadFile
 %   % * The message says first that nothing is broken
+%   % * If a data drive does not answer, for example since it is starting up,
+%   %   % waits and tries once more (Q020)
 
 % TO-DO:
 %
@@ -106,7 +108,7 @@ end
 
 localFolder = fileparts(localFile);
 if ~isempty(localFolder) && ~isfolder(localFolder)
-    mkdir(localFolder);
+    fcn_DEMImport_retryOnce(@() mkdir(localFolder));
 end
 
 % Download under a temporary name first, so that a download that breaks off

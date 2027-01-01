@@ -72,4 +72,9 @@ Affects: W004, W009, W013, W015, W017, W018, B001 to B012, CLAUDE.md, README.md.
 Why: all PASDA data is about 20 TB.
 Affects: W018, T001, T002, T003, Data/testFiles.csv, README.md, CLAUDE.md.
 
+## D009 · 2027-01-01 02:04 ET · Sean Brennan (in this repo's own chat)
+If a read from a drive fails, the code waits about 5 seconds and tries once more.  ← Q020 ("Yes, add the retry")
+Why: "This is a spinning drive, so it takes about 2 to 3 seconds after a pause or first request for data to come through. Unfortunately, windows doesn't typically wait and will return an access error. A retry nearly always works."
+Affects: W019, fcn_DEMImport_retryOnce and the functions that call it.
+
 Claude's own choices under D007, open to Sean's correction: fcn_DEMImport_extractLimitsFromZipFile has a third, optional output, the folder of the unzipped files (needed for B007); a tile file of 0 bytes counts as missing (B012); the look of the two plots (B003, B010).

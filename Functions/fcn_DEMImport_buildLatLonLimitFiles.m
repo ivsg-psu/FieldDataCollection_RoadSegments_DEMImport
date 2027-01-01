@@ -75,6 +75,11 @@ function [LatLonLimits,zipPaths, FtLimits] = fcn_DEMImport_buildLatLonLimitFiles
 % - In fcn_DEMImport_buildLatLonLimitFiles
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_buildLatLonLimitFiles
+%   % * If a data drive does not answer, for example since it is starting up,
+%   %   % waits and tries once more (Q020)
 
 % TO-DO:
 %
@@ -204,7 +209,7 @@ subfoldersInThisFolder = filesAndFoldersInThisFolder([filesAndFoldersInThisFolde
 limitsFileName = fullfile(rootPathName,'latlonLimitsThisBranch.mat');
 flagLimitsFileFound = false;
 if exist(limitsFileName,'file') && (flagIgnoreLoadFiles<=0)
-    vars = who('-file', limitsFileName);        % cell array of variable names in file
+    vars = fcn_DEMImport_retryOnce(@() who('-file', limitsFileName));        % cell array of variable names in file
     exists = ismember('LatLonLimits', vars) && ismember('FtLimits', vars) && ismember('zipPaths', vars);
     if exists
         load(limitsFileName,'LatLonLimits','FtLimits','zipPaths');

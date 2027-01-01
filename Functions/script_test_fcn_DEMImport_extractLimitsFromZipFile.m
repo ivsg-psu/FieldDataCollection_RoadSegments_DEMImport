@@ -29,6 +29,7 @@
 %   % * Cases 20002 and 20003: with -2 there is no plot; the check expected one
 %   % * Cases that need real PASDA files are skipped, and say so, if the files
 %   %   % are not on this computer (Sean, 2027-01-01)
+%   % * Added case 20006: a tile that cannot be read at first (Q020)
 
 % TO-DO:
 %
@@ -267,6 +268,25 @@ rmdir(folder1,'s');
 rmdir(folder2,'s');
 rmdir(testFolder,'s');
 
+
+%% TEST case: a tile that cannot be read at first is tried again
+figNum = 20006;
+titleString = sprintf('TEST case: a tile that cannot be read at first is tried again');
+fprintf(1,'Figure %.0f: %s\n',figNum, titleString);
+
+% A drive that is asleep gives an error at the first read. Here the file is no zip
+% file at first, and is replaced by a good one while the function waits
+testFolder = tempname;
+goodFile = fullfile(testFolder,'good','99990001PAN_dem.zip');
+zipFile = fullfile(testFolder,'99990001PAN_dem.zip');
+trueLimits = fcn_DEMImport_fillSampleTile(goodFile, 1000*ones(5,5));
+writelines("not a zip file", zipFile);
+lateCopy = timer('StartDelay',2, 'TimerFcn',@(~,~) copyfile(goodFile, zipFile));
+start(lateCopy);
+limitsLatLon = fcn_DEMImport_extractLimitsFromZipFile(zipFile, (-1));
+delete(lateCopy);
+rmdir(testFolder,'s');
+assert(max(abs(limitsLatLon - trueLimits)) < 1e-6);
 
 %% Fast Mode Tests
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%

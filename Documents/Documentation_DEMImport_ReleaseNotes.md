@@ -20,6 +20,10 @@ By Sean Brennan, drafted with Claude.
 - In fcn_DEMImport_checkTestFiles, and its test script
   % * New: compares the size and SHA-256 hash of the tests' real files with the
   %   % list in Data/testFiles.csv
+- In fcn_DEMImport_retryOnce, and its test script
+  % * New: if a file cannot be read or written, waits 5 seconds and tries once
+  %   % more. A large spinning drive that is asleep gives an error at the first
+  %   % access. Used wherever the code first touches a data drive
 - In the test scripts
   % * Cases whose real file is not on the computer say SKIPPED
 - In script_demo_DEMImport_laserScan

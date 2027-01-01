@@ -1,5 +1,5 @@
 # Work queue: DEMImport   (updated 2027-01-01)
-Next IDs: Q020 · S001 · W019 · D009 · T005 · B014 · L001 · R001
+Next IDs: Q021 · S001 · W020 · D010 · T005 · B014 · L001 · R001
 <!-- Kit v0.9. The kit's startup hook shows Claude this file from the top down to the Item notes, Finished or Done section, each line cut at about 260 characters: keep the important parts near the top, and every card shown (the start-up text ends with "cut for length" when it is not; long sections go below Item notes). The priorities are cards: skill session-handoff and its cards.md (template, fields, rules; Kit W084). Claude updates the ID ledger in the same edit that assigns an ID. -->
 
 ## Goals
@@ -76,6 +76,7 @@ Next IDs: Q020 · S001 · W019 · D009 · T005 · B014 · L001 · R001
 - `XMLsWithProblems/` holds the same tiles two or three times (three runs in April 2026). It is data of this repo, so it stays.
 
 ## Finished (newest first)
+- 2027-01-01 W019: a second try after 5 seconds when a data drive does not answer (Q020, D009): unzipping a tile, making folders, the hash check, the earlier results of the area job. Also seen on the real drive D: while it was asleep: the first read of a good tile failed with "Invalid ZIP file", the second worked (24.7 s in all; 0.2 s once awake). Tests: 404 sections pass, 7 of them skipped.
 - 2027-01-01 W018: the repo no longer needs the full drive (D008). 20 real files for testing, listed with sizes and hashes; a shared folder; test cases without their file say SKIPPED. Tests: 390 sections pass with the 20 files, 7 of them skipped; with no real files 31 are skipped and none fails.
 - 2027-01-01 B013 (Sean, T003): a query for a tile that was not on the computer stopped with a red error. Expected: a question. Cause: the download guard stops with an error, by design. Fix: fcn_DEMImport_queryElevationsFromMatchedTiles asks Y/N first. Guard: its test case 20006.
 - 2027-01-01 T001, T002, T003 (Sean): the README looks good; the demos look good, but demo 4 should show a real place (done); B013. The base station in the plots is the right one.

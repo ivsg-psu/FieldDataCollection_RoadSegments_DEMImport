@@ -30,6 +30,7 @@ function flagsFileIsRight = fcn_DEMImport_checkTestFiles(localRootFolder, option
 % DEPENDENCIES:
 %
 %      fcn_DEMImport_findLocalFile
+%      fcn_DEMImport_retryOnce
 %
 % EXAMPLES:
 %
@@ -46,6 +47,8 @@ function flagsFileIsRight = fcn_DEMImport_checkTestFiles(localRootFolder, option
 % 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
 % - In fcn_DEMImport_checkTestFiles
 %   % * First write of function
+%   % * If a data drive does not answer, for example since it is starting up,
+%   %   % waits and tries once more (Q020)
 
 % TO-DO:
 %
@@ -93,7 +96,7 @@ for ith_file = 1:Nfiles
         result = 'MISSING';
     elseif fileInfo.bytes~=testFiles.Bytes(ith_file)
         result = sprintf('WRONG SIZE: %.0f bytes, not %.0f', fileInfo.bytes, testFiles.Bytes(ith_file));
-    elseif ~strcmpi(fcn_INTERNAL_hashFile(thisFile), testFiles.Sha256(ith_file))
+    elseif ~strcmpi(fcn_DEMImport_retryOnce(@() fcn_INTERNAL_hashFile(thisFile, fileInfo.bytes)), testFiles.Sha256(ith_file))
         result = 'DAMAGED: right size, other contents';
     else
         result = 'ok';
@@ -119,17 +122,27 @@ end % Ends main function
 %% Functions follow
 
 %% fcn_INTERNAL_hashFile
-function hashText = fcn_INTERNAL_hashFile(fileName)
+function hashText = fcn_INTERNAL_hashFile(fileName, expectedBytes)
 % The SHA-256 hash of a file, as 64 letters and digits. Reads the file in pieces, so
-% that a large file does not fill the memory.
+% that a large file does not fill the memory. Stops with an error if not all of it
+% could be read: that says nothing about its contents.
 digester = java.security.MessageDigest.getInstance('SHA-256');
 fileID = fopen(fileName,'r');
+if fileID<0
+    error('DEMImport:unableToRead','Unable to open %s', fileName);
+end
+bytesRead = 0;
 cleanupObject = onCleanup(@() fclose(fileID));
 while ~feof(fileID)
     piece = fread(fileID, 64*2^20, '*uint8');
-    if ~isempty(piece)
-        digester.update(piece);
+    if isempty(piece)
+        break; % the end, or a drive that stopped answering: the count below tells
     end
+    digester.update(piece);
+    bytesRead = bytesRead + length(piece);
+end
+if bytesRead~=expectedBytes
+    error('DEMImport:unableToRead','Only %.0f of %.0f bytes could be read from %s', bytesRead, expectedBytes, fileName);
 end
 hashText = lower(reshape(dec2hex(typecast(digester.digest,'uint8'),2)',1,[]));
 end % Ends fcn_INTERNAL_hashFile

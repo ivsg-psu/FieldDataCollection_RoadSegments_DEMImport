@@ -78,6 +78,8 @@ function [limitsLatLon, limitsFt, extractFolder] = fcn_DEMImport_extractLimitsFr
 %   %   % was deleted. Each call now has a folder of its own in the temporary
 %   %   % folder, removed also after a damaged zip file (B007)
 %   % * Added a third output, the folder that figNum of -2 keeps
+%   % * If a data drive does not answer, for example since it is starting up,
+%   %   % waits and tries once more (Q020)
 
 % TO-DO:
 %
@@ -225,10 +227,10 @@ if filesize_bytes==0
 	return;
 else
 	try
-		unzip(zipFile, tmpFolder);
-    catch
+		fcn_DEMImport_retryOnce(@() unzip(zipFile, tmpFolder));
+    catch ME
         warning('backtrace','on');
-		warning('Invalid zip file found (skipping): %s\n',zipFile);
+		warning('Unable to unzip this file (skipping): %s\n Reason: %s\n',zipFile, ME.message);
 		return;
 
 	end

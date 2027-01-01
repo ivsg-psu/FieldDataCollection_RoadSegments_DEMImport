@@ -81,6 +81,11 @@ function saveTime = fcn_DEMImport_importZipFromURL(URLtoImport, varargin)
 % - In fcn_DEMImport_importZipFromURL
 %   % * Moved to IVSG template v1.11: section titles and the ends of inner
 %   %   % functions as in the template; no change to the results
+%
+% 2027_01_01 by Sean Brennan, sbrennan@psu.edu (drafted with Claude)
+% - In fcn_DEMImport_importZipFromURL
+%   % * If a data drive does not answer, for example since it is starting up,
+%   %   % waits and tries once more (Q020)
 
 % TO-DO:
 %
@@ -364,13 +369,7 @@ folderStructureString = extractAfter(thisURLPrefix,PASDA_URL_Prefix);
 cellArrayOfFolders = strsplit(folderStructureString,'/');
 
 if ~exist(rootOfPath,'dir')
-    [status,msg,msgID] = mkdir(rootOfPath);
-    if status~=1
-        warning('Attempt to make directory:\n\t%s\nfailed. Details are below:\n',rootOfPath);
-        fprintf(1,'\tmsg: \t%s\n',msg);
-        fprintf(1,'\tmsgID: \t%s\n',msgID);
-        error('unable to continue - exiting.');
-    end
+    fcn_DEMImport_retryOnce(@() mkdir(rootOfPath));
 end
 
 % Build folder sequence up from URL
@@ -380,13 +379,7 @@ for ith_folder = 1:length(cellArrayOfFolders)
     if ~isempty(thisFolder)
         folderPathLargeData = fullfile(folderPathLargeData,thisFolder);
         if ~exist(folderPathLargeData,'dir')
-            [status,msg,msgID] = mkdir(folderPathLargeData);
-            if status~=1
-                warning('Attempt to make directory:\n\t%s\nfailed. Details are below:\n',folderPathLargeData);
-                fprintf(1,'\tmsg: \t%s\n',msg);
-                fprintf(1,'\tmsgID: \t%s\n',msgID);
-                error('unable to continue - exiting.');
-            end
+            fcn_DEMImport_retryOnce(@() mkdir(folderPathLargeData));
         end
     end
 end

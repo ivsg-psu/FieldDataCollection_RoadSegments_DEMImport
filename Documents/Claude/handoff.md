@@ -1,5 +1,5 @@
-# Handoff — 2027-01-01 02:01 ET
-Was doing: W018, no dependence on the full drive (shared folder, question before downloads, list of 20 test files with hashes), and demo 4 at the real test track: built, tested hidden, committed on `claude/2026-12-27-kit-add` (see git log)
+# Handoff — 2027-01-01 02:11 ET
+Was doing: W019, a second try when a data drive is asleep (fcn_DEMImport_retryOnce), after W018, no dependence on the full drive (shared folder, question before downloads, list of 20 test files with hashes), and demo 4 at the real test track: built, tested hidden, committed on `claude/2026-12-27-kit-add` (see git log)
 Files touched (uncommitted): none after that commit
 Running now: nothing
 Next step: T004 (Sean: demo 4, the download question, the shared folder on a second computer). What Sean finds becomes a B-item. Then the steps before a release, Documents/Documentation_DEMImport_templateUpdate.md, section 5.
